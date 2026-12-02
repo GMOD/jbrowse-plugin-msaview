@@ -1,3 +1,4 @@
+import { isMsaView } from '../MsaViewPanel/isMsaView'
 import { launchMsaView } from '../utils/launchMsaView'
 
 import type { BlastParams, OrthologParams } from '../MsaViewPanel/model'
@@ -218,8 +219,9 @@ export default function LaunchMsaViewExtensionPointF(
         querySeqName,
       }
       const { expandSpec } = await import('react-msaview')
-      await launchMsaView(session, {
-        ...expandSpec({ ...rest, query }),
+      const spec = expandSpec({ ...rest, query })
+      const view = await launchMsaView(session, {
+        ...spec,
         ...(searchParams ? { blastParams: searchParams } : {}),
         data,
         ...(treeFileLocation
@@ -232,6 +234,16 @@ export default function LaunchMsaViewExtensionPointF(
           : {}),
         ...(Object.values(init).some(v => v !== undefined) ? { init } : {}),
       })
+      if (isMsaView(view) && view.snapshotInput) {
+        const read = new Set(view.snapshotInput.keys)
+        for (const [key, value] of Object.entries(spec)) {
+          if (key !== 'placement' && value !== undefined && !read.has(key)) {
+            view.addWarning(
+              `${key} is react-msaview 11's spelling, which the view read as its 12.0 one; docs/launching.md lists the 12.0 parameters`,
+            )
+          }
+        }
+      }
 
       return args
     },

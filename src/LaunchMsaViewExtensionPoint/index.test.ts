@@ -198,6 +198,33 @@ test('a launch in the 12.0 spellings, naming plugin keys, opens with no notice',
   expect(view.notices).toEqual([])
 })
 
+test('an 11.x-spelled launch opens as before and notes each 11.x key', async () => {
+  const view = await launchedView({
+    data: { msa },
+    residueColor: { scale: { scheme: 'percent_identity_dynamic' } },
+    drawNodeBubbles: false,
+    labelsAlignRight: true,
+    showBranchLen: false,
+  })
+  expect(view.residues).toEqual({
+    encoding: { fill: { scale: { scheme: 'percent_identity_dynamic' } } },
+  })
+  expect(view.labelsAlign).toBe('right')
+  expect(view.nodesShown).toBe(false)
+  expect(view.branchLengths).toBe(false)
+  expect(view.notices).toEqual(
+    [
+      'residueColor',
+      'drawNodeBubbles',
+      'labelsAlignRight',
+      'showBranchLen',
+    ].map(
+      key =>
+        `${key} is react-msaview 11's spelling, which the view read as its 12.0 one; docs/launching.md lists the 12.0 parameters`,
+    ),
+  )
+})
+
 test('a launch key nothing reads is a notice', async () => {
   const view = await launchedView({ data: { msa }, colourScheme: 'clustal' })
   expect(view.notices).toEqual([
