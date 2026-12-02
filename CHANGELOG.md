@@ -1,3 +1,10 @@
+## [5.21.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v5.20.0...v5.21.0) (2026-12-02)
+
+### Other Changes
+
+- Take react-msaview 11.3.0 and send protein3d the domains the alignment's marks draw ([072b636](https://github.com/GMOD/jbrowse-plugin-msaview/commit/072b6360d8c53bf092fbd5572339782d73c80a1b))
+- Read the features each mark draws, not its bands, so hidden columns keep a domain whole ([2d0d0c6](https://github.com/GMOD/jbrowse-plugin-msaview/commit/2d0d0c603750db392f712d565fd90002b09a7a29))
+
 ## [5.20.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v5.19.0...v5.20.0) (2026-11-25)
 
 ### Bug Fixes
