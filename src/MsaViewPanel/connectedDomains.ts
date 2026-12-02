@@ -57,12 +57,17 @@ export function annotationKind(featureType: string | undefined): DomainKind {
   return isSiteType(featureType) ? 'site' : 'domain'
 }
 
+/** One alignment mark as drawn: its spans per row and each feature's fill. */
+export interface DrawnMark {
+  bands: ReadonlyMap<string, readonly { annotation: Annotation }[]>
+  colors: ReadonlyMap<Annotation, { fill: string }>
+}
+
 export interface DomainSource extends SeqPosModel {
   showDomains: boolean
   querySeqName: string
-  annotationsByRow: Record<string, Annotation[]>
+  resolvedMarks: readonly DrawnMark[]
   annotationTypes: Map<string, Annotation>
-  featureColors: Map<Annotation, { fill: string }>
 }
 
 function mergeAdjacent(regions: GenomeRegion[]) {
@@ -94,20 +99,37 @@ export function residuesToGenomeRegions(
 }
 
 /**
- * The query row's domains as the alignment shows them, one per accession, so
- * a CDD site's scattered residues are one feature. Empty while the domain
- * overlay is off.
+ * Each feature of the query row some alignment mark draws, with the fill of
+ * the first mark drawing it. While `marks` is unset one mark draws every
+ * feature in the overlay's colors.
+ */
+function drawnFills(model: DomainSource) {
+  const fills = new Map<Annotation, string>()
+  for (const mark of model.showDomains ? model.resolvedMarks : []) {
+    for (const { annotation } of mark.bands.get(model.querySeqName) ?? []) {
+      const fill = mark.colors.get(annotation)?.fill
+      if (fill && !fills.has(annotation)) {
+        fills.set(annotation, fill)
+      }
+    }
+  }
+  return fills
+}
+
+/**
+ * The query row's domains as the alignment draws them, one per accession, so
+ * a CDD site's scattered residues are one feature, in the fill of the first
+ * one drawn. Empty while the domain overlay is off.
  */
 export function connectedDomains(model: DomainSource): ConnectedDomains {
+  const fills = drawnFills(model)
   const byAccession = new Map<string, Annotation[]>()
-  if (model.showDomains) {
-    for (const annotation of model.annotationsByRow[model.querySeqName] ?? []) {
-      const list = byAccession.get(annotation.accession)
-      if (list) {
-        list.push(annotation)
-      } else {
-        byAccession.set(annotation.accession, [annotation])
-      }
+  for (const annotation of fills.keys()) {
+    const list = byAccession.get(annotation.accession)
+    if (list) {
+      list.push(annotation)
+    } else {
+      byAccession.set(annotation.accession, [annotation])
     }
   }
   const placed = [...byAccession]
@@ -120,7 +142,7 @@ export function connectedDomains(model: DomainSource): ConnectedDomains {
         }
       }
       const first = annotations[0]!
-      const fill = model.featureColors.get(first)?.fill
+      const fill = fills.get(first)
       const regions = residuesToGenomeRegions(model, positions)
       return fill && regions.length > 0
         ? [

@@ -35,6 +35,24 @@ function annotation(
   }
 }
 
+function bandsByRow(annotations: Annotation[]) {
+  const bands = new Map<string, { annotation: Annotation }[]>()
+  for (const a of annotations) {
+    bands.set(a.id, [...(bands.get(a.id) ?? []), { annotation: a }])
+  }
+  return bands
+}
+
+function drawnMark(
+  annotations: Annotation[],
+  fill = (a: Annotation) => `fill-${a.accession}`,
+) {
+  return {
+    bands: bandsByRow(annotations),
+    colors: new Map(annotations.map(a => [a, { fill: fill(a) }])),
+  }
+}
+
 function source(
   annotations: Annotation[],
   overrides: Partial<DomainSource> = {},
@@ -43,18 +61,12 @@ function source(
     showDomains: true,
     querySeqName: 'QUERY',
     transcriptToMsaMap: reverseTranscript,
-    annotationsByRow: Object.groupBy(annotations, a => a.id) as Record<
-      string,
-      Annotation[]
-    >,
+    resolvedMarks: [drawnMark(annotations)],
     annotationTypes: new Map(
       annotations.map(a => [
         a.accession,
         { ...a, name: `legend ${a.accession}` },
       ]),
-    ),
-    featureColors: new Map(
-      annotations.map(a => [a, { fill: `fill-${a.accession}` }]),
     ),
     ...overrides,
   }
@@ -198,4 +210,31 @@ test.each([
   [undefined, 'domain'],
 ])('annotationKind(%s) is %s', (featureType, kind) => {
   expect(annotationKind(featureType)).toBe(kind)
+})
+
+test("only the features a mark draws are sent, each accession in the first drawing mark's fill", () => {
+  const kinase = annotation('kinase', 1, 3)
+  const sh2 = annotation('sh2', 4, 5)
+  const { features, color } = connectedDomains(
+    source([kinase, sh2], {
+      resolvedMarks: [
+        drawnMark([kinase], () => '#123456'),
+        drawnMark([kinase, sh2]),
+      ],
+    }),
+  )
+  expect(features.map(f => f.accession).toSorted()).toEqual(['kinase', 'sh2'])
+  expect(
+    Object.fromEntries(
+      color.scale.domain.map((a, i) => [a, color.scale.range[i]]),
+    ),
+  ).toEqual({ kinase: '#123456', sh2: 'fill-sh2' })
+  expect(
+    connectedDomains(
+      source([kinase, sh2], { resolvedMarks: [drawnMark([kinase])] }),
+    ).features.map(f => f.accession),
+  ).toEqual(['kinase'])
+  expect(
+    connectedDomains(source([kinase, sh2], { resolvedMarks: [] })).features,
+  ).toEqual([])
 })
