@@ -1,3 +1,14 @@
+## [5.22.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v5.21.0...v5.22.0) (2026-12-02)
+
+### Documentation
+
+- Launching.md and the README links spell react-msaview 12.0's parts ([8972a41](https://github.com/GMOD/jbrowse-plugin-msaview/commit/8972a4184c9748f816524499918267ca01f52f2f))
+
+### Features
+
+- Take react-msaview 12.0, the launch dialogs and the launch API writing its parts ([deca512](https://github.com/GMOD/jbrowse-plugin-msaview/commit/deca512693b6040238944e783bcf53c96356dab3))
+- A launch in react-msaview 11's spelling opens, and its notices name each 11.x key ([4fefd4f](https://github.com/GMOD/jbrowse-plugin-msaview/commit/4fefd4f2cf84caca107ee629e05faadba96baae0))
+
 ## [5.21.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v5.20.0...v5.21.0) (2026-12-02)
 
 ### Other Changes
