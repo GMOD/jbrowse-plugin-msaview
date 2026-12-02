@@ -72,11 +72,12 @@ The two plugins talk through the genome view both are connected to, matched by
   the genome regions of the hovered column's codon, and lights the residue they
   translate to. That getter is a cross-plugin contract, as is
   `connectedHighlights`, which jbrowse-plugin-mafviewer reads.
-- **Domains to structure**: protein3d reads `connectedDomains` and draws each
-  domain on the residues its regions translate to, through the domains' color
-  object. The getter is a cross-plugin contract too; see below.
+- **Domains to structure**: protein3d reads `connectedDomains` and
+  `connectedMarks` and colors each residue by a field of the domain over it,
+  through the color objects the alignment paints with. The getters are a
+  cross-plugin contract too; see below.
 
-## Domains: `connectedDomains`
+## Domains: `connectedDomains` and `connectedMarks`
 
 `connectedDomains` holds the domains the alignment draws on the query row
 (`querySeqName`) as data plus one color object:
@@ -88,6 +89,7 @@ interface ConnectedDomains {
     accession: string
     kind: 'domain' | 'site'
     regions: { refName: string; start: number; end: number }[]
+    [field: string]: unknown // each field an alignment mark reads, such as type
   }[]
   color: {
     field: 'accession'
@@ -106,7 +108,7 @@ channel, a categorical scale over `accession` spelt as a JBrowse display's
 has a color field:
 
 - the genome track below uses it as its display's `encoding.color`
-- protein3d's structure layers, its overview rows and its legend read it
+- protein3d's `accession` columns and its overview rows read it
 
 The data:
 
@@ -138,6 +140,45 @@ The data:
   inclusive. Residue `i` maps through `querySeqOffset` and `p2gCodon`, or one
   base per residue on a MAF view; residues past the transcript drop out, and so
   does a domain left with none
+
+- A feature carries the value of each field an alignment mark's `filter` tests
+  or its color reads, the mark's own `encoding.color` or the top-level one it
+  inherits, as the mark reads it: an annotation's property, such as
+  `featureType`, or a GFF attribute or a `features` record's field, as a string.
+  The four members above win over a field of the same name, and a field no mark
+  reads is left out, so with `marks` unset and no top-level `encoding.color` a
+  feature is the four members alone
+
+`connectedMarks` holds the alignment's marks, in drawing order, each with the
+color object it paints through:
+
+```ts
+type ConnectedMarks = {
+  filter?: FeatureFilter[] // the mark's filter, as written
+  encoding: {
+    color:
+      | {
+          field: string
+          scale: ColorScale // pinned to what the alignment dealt
+          legend: { title: string } // the alignment's key title for it
+        }
+      | { value: string }
+  }
+}[]
+```
+
+- A mark's color is its own `encoding.color`, else the top-level one, else the
+  accession palette, which reads as `field: 'accession'` over the accessions of
+  the query row's features the mark draws, titled Domains
+- A categorical scale is pinned to the values, colors and names the alignment's
+  key lists for it, so a consumer coloring by the same field paints the same
+  colors under the same names; a ramp passes as written
+- It is empty while the domain overlay is off
+
+protein3d 4.0 colors a structure by a field of these features through the scale
+of the first mark reading it, and by `accession` through `color`. protein3d 3.0
+reads `connectedDomains` alone and drops a feature's other fields, so it draws
+as before against this release.
 
 `test/domainContract.test.ts` loads this build beside protein3d's published
 `latest` and checks the structure reads the domains, so a shape change on either
