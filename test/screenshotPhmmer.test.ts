@@ -75,7 +75,6 @@ run('phmmer screenshots', () => {
           displayName: VIEW_TITLE,
           colWidth: 8,
           rowHeight: 14,
-          drawNodeBubbles: true,
           treeWidth: 260,
           data: {
             msa: fixture('phmmer-albumin-msa.fa'),

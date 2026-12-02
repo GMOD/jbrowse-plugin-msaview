@@ -23,11 +23,11 @@ function makeModel() {
       writes.push(`setError:${e instanceof Error ? e.message : String(e)}`),
     setRid: (arg: string) => writes.push(`setRid:${arg}`),
     setData: () => writes.push('setData'),
-    rows: [] as string[][],
+    rowSequences: [] as string[][],
     calculateNeighborJoiningTreeFromMSA: () => writes.push('neighborJoining'),
   } as unknown as JBrowsePluginMsaViewModel & {
     launchController: AbortController | undefined
-    rows: string[][]
+    rowSequences: string[][]
     calculateNeighborJoiningTreeFromMSA: () => void
   }
   return { model, writes }
@@ -183,7 +183,7 @@ describe('a launch whose alignment is too big to build a tree from', () => {
   test('keeps the alignment and reports the refusal', async () => {
     const { model, writes } = makeModel()
     vi.spyOn(console, 'error').mockImplementation(() => {})
-    model.rows = [
+    model.rowSequences = [
       ['a', 'MK'],
       ['b', 'MK'],
     ]
@@ -209,7 +209,7 @@ describe('a launch whose alignment is too big to build a tree from', () => {
 
   test('builds the tree when the alignment came back without one', async () => {
     const { model, writes } = makeModel()
-    model.rows = [
+    model.rowSequences = [
       ['a', 'MK'],
       ['b', 'MK'],
     ]

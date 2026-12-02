@@ -259,9 +259,9 @@ export function abortDomainLoad(self: object) {
 }
 
 export function autoLoadProteinDomains(self: JBrowsePluginMsaViewModel) {
-  const { rows, domainsRequested, annotations, rowData } = self
+  const { rowSequences, domainsRequested, annotations, rowData } = self
   if (
-    rows.length > 0 &&
+    rowSequences.length > 0 &&
     annotations.length === 0 &&
     !domainsRequested &&
     Object.values(rowData).some(row => row?.Accession)

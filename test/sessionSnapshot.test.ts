@@ -68,7 +68,7 @@ interface MsaViewHandle {
   id: string
   type: string
   error?: unknown
-  rows: unknown[]
+  rowSequences: unknown[]
   rowMap: Map<string, string>
   querySeqName: string
   highlights?: unknown[]
@@ -125,7 +125,7 @@ async function waitForRows(page: Page, id: string) {
       const view = (
         window as unknown as { JBrowseSession: { views: MsaViewHandle[] } }
       ).JBrowseSession.views.find(v => v.id === viewId)
-      return !!view && (view.rows.length > 0 || !!view.error)
+      return !!view && (view.rowSequences.length > 0 || !!view.error)
     },
     { timeout: 60_000 },
     id,
@@ -139,7 +139,7 @@ async function readView(page: Page, id: string) {
     ).JBrowseSession.views.find(v => v.id === viewId)!
     return {
       error: view.error ? `${view.error}` : undefined,
-      rows: view.rows.length,
+      rows: view.rowSequences.length,
       hasQueryRow: view.rowMap.has(view.querySeqName),
       highlights: view.highlights?.length ?? 0,
       annotations: view.annotations.length,

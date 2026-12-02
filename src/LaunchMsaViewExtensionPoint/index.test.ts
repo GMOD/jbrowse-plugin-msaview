@@ -1,11 +1,28 @@
-import { expect, test } from 'vitest'
+import { expect, test, vi } from 'vitest'
 
+import stateModelFactory from '../MsaViewPanel/model'
 import LaunchMsaViewExtensionPointF from './index'
 
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { AbstractSessionModel } from '@jbrowse/core/util'
 
-async function launch(args: Record<string, unknown>) {
+vi.mock('@jbrowse/core/util', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  getSession: () => ({ views: [], hovered: undefined }),
+}))
+vi.mock('../MsaViewPanel/msaDataStore', () => ({
+  cleanupOldData: vi.fn(async () => {}),
+  generateDataStoreId: vi.fn(),
+  retrieveMsaData: vi.fn(),
+  storeMsaData: vi.fn(async () => true),
+}))
+
+async function launch(
+  args: Record<string, unknown>,
+  create: (snapshot: Record<string, unknown>) => object = () => ({
+    id: 'view-1',
+  }),
+) {
   let run: ((args: unknown) => unknown) | undefined
   LaunchMsaViewExtensionPointF({
     addToExtensionPoint(_name: string, cb: (args: unknown) => unknown) {
@@ -16,11 +33,21 @@ async function launch(args: Record<string, unknown>) {
   const session = {
     async launchView(_type: string, snapshot: Record<string, unknown>) {
       added.push(snapshot)
-      return { id: 'view-1' }
+      return create(snapshot)
     },
   } as unknown as AbstractSessionModel
   await run!({ session, ...args })
   return added[0]!
+}
+
+async function launchedView(args: Record<string, unknown>) {
+  const views: ReturnType<ReturnType<typeof stateModelFactory>['create']>[] = []
+  await launch(args, snapshot => {
+    const view = stateModelFactory().create({ ...snapshot, type: 'MsaView' })
+    views.push(view)
+    return view
+  })
+  return views[0]!
 }
 
 test('inline data carries no init, which the panel would read as a launch in flight', async () => {
@@ -135,9 +162,45 @@ test('highlights, region and column tracks expand onto the query row', async () 
     {
       id: 'clinvar',
       name: 'ClinVar',
-      kind: 'bar',
+      mark: 'bar',
       row: 'Human',
       values: [0, 0, 2, 1],
     },
+  ])
+})
+
+const msa = '>Human\nMEEPQSDPSV\n>Mouse\nMEE-QSDPSV\n'
+
+test('a launch in the 12.0 spellings, naming plugin keys, opens with no notice', async () => {
+  const view = await launchedView({
+    data: { msa },
+    query: 'Human',
+    displayName: 'p53',
+    connectedViewId: 'lgv1',
+    querySeqOffset: 3,
+    domainsOnGenome: true,
+    zoomToBaseLevel: true,
+    embeddedMode: false,
+    placement: 'stack',
+    allowedGappyness: 80,
+    highlights: [3],
+    residues: {
+      encoding: { fill: { scale: { scheme: 'percent_identity_dynamic' } } },
+    },
+    nodes: { show: false },
+    labels: { align: 'right' },
+    branches: { lengths: false },
+    tracks: { conservation: { show: false } },
+  })
+  expect(view.labelsAlign).toBe('right')
+  expect(view.nodesShown).toBe(false)
+  expect(view.branchLengths).toBe(false)
+  expect(view.notices).toEqual([])
+})
+
+test('a launch key nothing reads is a notice', async () => {
+  const view = await launchedView({ data: { msa }, colourScheme: 'clustal' })
+  expect(view.notices).toEqual([
+    'colourScheme is no property of the view, so nothing reads it',
   ])
 })

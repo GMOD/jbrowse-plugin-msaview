@@ -10,7 +10,6 @@ import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
 /** how a view whose alignment the plugin builds opens */
 export const builtAlignmentLook = {
-  drawNodeBubbles: true,
   colWidth: 10,
   rowHeight: 12,
 }

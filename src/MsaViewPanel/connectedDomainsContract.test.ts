@@ -1,0 +1,87 @@
+import { expect, test, vi } from 'vitest'
+
+import stateModelFactory from './model'
+
+vi.mock('@jbrowse/core/util', async importOriginal => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  getSession: () => ({ views: [], hovered: undefined }),
+}))
+vi.mock('./msaDataStore', () => ({
+  cleanupOldData: vi.fn(async () => {}),
+  generateDataStoreId: vi.fn(),
+  retrieveMsaData: vi.fn(),
+  storeMsaData: vi.fn(async () => true),
+}))
+
+const connectedFeature = {
+  refName: 'chr1',
+  strand: -1,
+  start: 100,
+  end: 208,
+  subfeatures: [
+    { refName: 'chr1', type: 'CDS', start: 100, end: 107, phase: 0 },
+    { refName: 'chr1', type: 'CDS', start: 200, end: 208, phase: 0 },
+  ],
+}
+
+function annotation(
+  accession: string,
+  start: number,
+  end: number,
+  featureType?: string,
+) {
+  return {
+    id: 'QUERY',
+    accession,
+    name: `name ${accession}`,
+    description: '',
+    start,
+    end,
+    featureType,
+  }
+}
+
+test('connectedDomains, as protein3d reads it off the view', () => {
+  const view = stateModelFactory().create({
+    type: 'MsaView',
+    id: 'msaview1',
+    querySeqName: 'QUERY',
+    connectedFeature,
+    data: { msa: '>QUERY\nMKVAW\n>B\nMKVAW\n' },
+  })
+  view.setAnnotations([
+    annotation('cd00001', 1, 5, 'Region'),
+    annotation('heme', 2, 2, 'Site'),
+    annotation('heme', 4, 4, 'Site'),
+  ])
+  expect(view.connectedDomains).toEqual({
+    features: [
+      {
+        name: 'name cd00001',
+        accession: 'cd00001',
+        kind: 'domain',
+        regions: [
+          { refName: 'chr1', start: 100, end: 107 },
+          { refName: 'chr1', start: 200, end: 208 },
+        ],
+      },
+      {
+        name: 'name heme',
+        accession: 'heme',
+        kind: 'site',
+        regions: [
+          { refName: 'chr1', start: 103, end: 106 },
+          { refName: 'chr1', start: 202, end: 205 },
+        ],
+      },
+    ],
+    color: {
+      field: 'accession',
+      scale: {
+        domain: ['cd00001', 'heme'],
+        range: ['#8fb3d9', '#0f6e52'],
+        names: ['name cd00001', 'name heme'],
+      },
+    },
+  })
+})
