@@ -185,7 +185,9 @@ pluginManager.evaluateExtensionPoint('LaunchView-MsaView', {
   session,
   data: { msa: clustalOutput, tree: newickTree },
   displayName: 'My MSA',
-  residueColor: { scale: { scheme: 'percent_identity_dynamic' } },
+  residues: {
+    encoding: { fill: { scale: { scheme: 'percent_identity_dynamic' } } },
+  },
 })
 ```
 
@@ -230,25 +232,33 @@ one at launch ([alignments from a gene](alignments-from-a-gene.md)).
 | `mafRegion`           | Genome bases a MAF query row spans, columns mapping base for base      |
 | `embeddedMode`        | `false` for the labeled toolbar; the default draws its menus as icons  |
 | `displayName`         | Custom view display name                                               |
-| `residueColor`        | Cell color, e.g. `{scale: {scheme: 'percent_identity_dynamic'}}`       |
+| `residues`            | Cell color, e.g. `{encoding: {fill: {scale: {scheme: 'clustal'}}}}`    |
 | `colWidth`            | Column width in pixels                                                 |
 | `rowHeight`           | Row height in pixels                                                   |
 | `allowedGappyness`    | Hide any column gappier than this percent, 100 to keep                 |
 | `treeAreaWidth`       | Tree area width; unset fits the labels and the tree                    |
 | `treeWidth`           | Tree width                                                             |
-| `drawNodeBubbles`     | Show node bubbles on tree                                              |
-| `labelsAlignRight`    | Align labels to the right                                              |
-| `showBranchLen`       | Show branch lengths                                                    |
+| `nodes`               | `{show: false}` leaves out the bubble on each internal node            |
+| `labels`              | `{align: 'right'}` aligns the row labels to the right                  |
+| `branches`            | `{lengths: false}` draws a cladogram, `{show: false}` no tree          |
+| `overview`            | `{show: true}` adds the tree overview                                  |
 | `highlightColumns`    | Visible column indices to highlight on open                            |
 | `highlights`          | Labeled residue, column, or row highlights                             |
 | `region`              | Residues or columns to open zoomed onto                                |
 | `columnTracks`        | Per-column tracks supplied as data (bar values or a text row)          |
 | `placement`           | Where the view lands: `stack` (default), `splitRight`, `newTab`        |
 
-`clades`, `encodings`, `rowPanels`, `relativeTo`, `residueMappings`,
-`trackHeights`, `turnedOffFeatures`, `gffFilehandle` and
+`clades`, `rows`, `facet`, `encoding`, `rowPanels`, `relativeTo`,
+`residueMappings`, `tracks`, `turnedOffFeatures`, `gffFilehandle` and
 `treeMetadataFilehandle` pass through untouched as react-msaview snapshot
 properties; react-msaview's `docs/layers.md` documents them.
+
+A launch written for react-msaview 11 still opens as it did: the view reads
+`residueColor`, `drawNodeBubbles`, `labelsAlignRight`, `showBranchLen`,
+`encodings`, `trackHeights` and the other 11.x keys into their 12.0 spellings,
+and lists each one it read in [notices](#notices). The
+[Upgrading from 11](https://github.com/GMOD/react-msaview/blob/main/docs/layers.md#upgrading-from-11)
+tables map every 11.x spelling to its 12.0 one.
 
 Write every argument directly on the view entry. The MsaView model keeps the
 sources that need resolving at launch (`msaFileLocation`, `msaIndexedLocation`)
@@ -301,7 +311,7 @@ lists, and the long forms above keep working.
 | a highlight `175`          | residue 175 of the query row, labeled from the sequence: "R175"                           |
 | a highlight `"102-292 DB"` | residues 102-292 of the query row, labeled "DB"                                           |
 | `region: "170-290"`        | residues 170-290 of the query row                                                         |
-| a column track             | `id` from `name`, `kind` from `values`/`data`/`arcs`, `start` for an offset               |
+| a column track             | `id` from `name`, `mark` from `values`/`arcs`/`features`, `start` for an offset           |
 
 `"row": null` on an object entry puts it back on alignment columns. A host whose
 store serves an older plugin release ignores the short forms.
@@ -387,6 +397,8 @@ reading without them:
 - The protein domains failed to load from NCBI, or loaded for some rows only.
 - What a launch left out, such as species names NCBI did not answer for, and
   parts of a stored view that expired from browser storage.
+- A launch key in react-msaview 11's spelling, which the view read into its 12.0
+  one, and a launch key no property of the view reads, which does nothing.
 
 A lookup that cannot start says what is missing rather than waiting: no
 `connectedViewId`, no view with that id, an id naming a view that is not a
