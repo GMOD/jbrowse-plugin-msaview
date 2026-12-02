@@ -57,17 +57,15 @@ export function annotationKind(featureType: string | undefined): DomainKind {
   return isSiteType(featureType) ? 'site' : 'domain'
 }
 
-/** One alignment mark as drawn: its spans per row and each feature's fill. */
-export interface DrawnMark {
-  bands: ReadonlyMap<string, readonly { annotation: Annotation }[]>
-  colors: ReadonlyMap<Annotation, { fill: string }>
-}
-
 export interface DomainSource extends SeqPosModel {
   showDomains: boolean
   querySeqName: string
-  resolvedMarks: readonly DrawnMark[]
+  annotationsByRow: Record<string, Annotation[]>
   annotationTypes: Map<string, Annotation>
+  /** the features each alignment mark draws, whatever columns are shown */
+  markFeatures: readonly (readonly Annotation[])[]
+  /** each mark's fill per feature, in `markFeatures`' order */
+  markStyles: readonly { colors: ReadonlyMap<Annotation, { fill: string }> }[]
 }
 
 function mergeAdjacent(regions: GenomeRegion[]) {
@@ -99,18 +97,25 @@ export function residuesToGenomeRegions(
 }
 
 /**
- * Each feature of the query row some alignment mark draws, with the fill of
- * the first mark drawing it. While `marks` is unset one mark draws every
- * feature in the overlay's colors.
+ * Each feature of the query row some alignment mark draws, in file order, with
+ * the fill of the first mark drawing it. While `marks` is unset one mark draws
+ * every feature in the overlay's colors. Hidden columns do not narrow it, so
+ * a domain keeps all its residues on the genome and the structure.
  */
 function drawnFills(model: DomainSource) {
+  const marks = model.showDomains
+    ? model.markFeatures.map((features, i) => ({
+        drawn: new Set(features),
+        colors: model.markStyles[i]?.colors,
+      }))
+    : []
   const fills = new Map<Annotation, string>()
-  for (const mark of model.showDomains ? model.resolvedMarks : []) {
-    for (const { annotation } of mark.bands.get(model.querySeqName) ?? []) {
-      const fill = mark.colors.get(annotation)?.fill
-      if (fill && !fills.has(annotation)) {
-        fills.set(annotation, fill)
-      }
+  for (const annotation of model.annotationsByRow[model.querySeqName] ?? []) {
+    const fill = marks
+      .find(m => m.drawn.has(annotation))
+      ?.colors?.get(annotation)?.fill
+    if (fill) {
+      fills.set(annotation, fill)
     }
   }
   return fills

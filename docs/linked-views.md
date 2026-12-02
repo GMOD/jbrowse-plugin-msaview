@@ -115,7 +115,9 @@ The data:
 - They hold what the alignment's `marks` draw on the query row: every feature
   while `marks` is unset, and only those some mark's `filter` passes when it is
   set, so `marks: []` sends none. An accession takes the fill of the first mark
-  drawing it, and a mark's own `encoding.fill` wins over the overlay's colors
+  drawing it, and a mark's own `encoding.fill` wins over the overlay's colors.
+  Hidden columns (gappiness, trim to selection) do not narrow them, so a domain
+  keeps all its residues
 - One feature gathers every annotation of an accession, so a CDD site, which
   arrives as one annotation per run of residues, lists once
 - `kind` is `site` for a set of functional residues and `domain` for anything
