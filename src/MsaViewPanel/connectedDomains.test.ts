@@ -69,6 +69,14 @@ function source(
     showDomains: true,
     querySeqName: 'QUERY',
     transcriptToMsaMap: reverseTranscript,
+    alignmentMarks: [{}],
+    scaleOf: channel => ({
+      key: channel.field,
+      title: channel.field,
+      kind: 'ordinal',
+      colorOf: () => undefined,
+      items: [],
+    }),
     annotationsByRow: byRow(annotations),
     ...marksOf([drawnMark(annotations)]),
     annotationTypes: new Map(
@@ -266,6 +274,8 @@ test('a domain in columns the view hides still reaches the genome and the struct
       annotationTypes: model.annotationTypes,
       markFeatures: model.markFeatures,
       markStyles: model.markStyles,
+      alignmentMarks: model.alignmentMarks,
+      scaleOf: (channel, table) => model.scaleOf(channel, table),
       transcriptToMsaMap: { refName: 'chr1', p2gCodon },
     }).features.map(f => f.accession)
   expect(read()).toEqual(['dom', 'ins'])

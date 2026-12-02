@@ -85,3 +85,115 @@ test('connectedDomains, as protein3d reads it off the view', () => {
     },
   })
 })
+
+test('connectedMarks and the fields they read, as protein3d reads them off the view', () => {
+  const view = stateModelFactory().create({
+    type: 'MsaView',
+    id: 'msaview2',
+    querySeqName: 'QUERY',
+    connectedFeature,
+    data: { msa: '>QUERY\nMKVAW\n>B\nMKVAW\n' },
+  })
+  view.setAnnotations([
+    annotation('cd00001', 1, 5, 'Region'),
+    annotation('heme', 2, 2, 'Site'),
+    annotation('heme', 4, 4, 'Site'),
+  ])
+  view.setMarks([
+    {
+      mark: 'features',
+      encoding: {
+        color: {
+          field: 'featureType',
+          scale: { domain: ['Region', 'Site'], range: ['#aaaaaa', '#d62728'] },
+          legend: { title: 'Feature type' },
+        },
+      },
+    },
+    {
+      mark: 'features',
+      filter: [{ field: 'featureType', equal: 'Site' }],
+      encoding: { color: { value: '#000000' } },
+    },
+  ])
+  expect(view.connectedDomains).toEqual({
+    features: [
+      {
+        name: 'name cd00001',
+        accession: 'cd00001',
+        kind: 'domain',
+        featureType: 'Region',
+        regions: [
+          { refName: 'chr1', start: 100, end: 107 },
+          { refName: 'chr1', start: 200, end: 208 },
+        ],
+      },
+      {
+        name: 'name heme',
+        accession: 'heme',
+        kind: 'site',
+        featureType: 'Site',
+        regions: [
+          { refName: 'chr1', start: 103, end: 106 },
+          { refName: 'chr1', start: 202, end: 205 },
+        ],
+      },
+    ],
+    color: {
+      field: 'accession',
+      scale: {
+        domain: ['cd00001', 'heme'],
+        range: ['#aaaaaa', '#d62728'],
+        names: ['name cd00001', 'name heme'],
+      },
+    },
+  })
+  expect(view.connectedMarks).toEqual([
+    {
+      encoding: {
+        color: {
+          field: 'featureType',
+          scale: {
+            domain: ['Region', 'Site'],
+            range: ['#aaaaaa', '#d62728'],
+            names: ['Region', 'Site'],
+          },
+          legend: { title: 'Feature type' },
+        },
+      },
+    },
+    {
+      filter: [{ field: 'featureType', equal: 'Site' }],
+      encoding: { color: { value: '#000000' } },
+    },
+  ])
+})
+
+test('connectedMarks with marks unset: one mark in the accession palette', () => {
+  const view = stateModelFactory().create({
+    type: 'MsaView',
+    id: 'msaview3',
+    querySeqName: 'QUERY',
+    connectedFeature,
+    data: { msa: '>QUERY\nMKVAW\n>B\nMKVAW\n' },
+  })
+  view.setAnnotations([
+    annotation('cd00001', 1, 5, 'Region'),
+    annotation('heme', 2, 2, 'Site'),
+  ])
+  expect(view.connectedMarks).toEqual([
+    {
+      encoding: {
+        color: {
+          field: 'accession',
+          scale: {
+            domain: ['cd00001', 'heme'],
+            range: ['#8fb3d9', '#0f6e52'],
+            names: ['name cd00001', 'name heme'],
+          },
+          legend: { title: 'Domains' },
+        },
+      },
+    },
+  ])
+})

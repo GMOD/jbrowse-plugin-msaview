@@ -1,26 +1,40 @@
 /**
- * The query row's domains on the genome, as data plus one color object. A
+ * The query row's domains on the genome, as data plus color objects. A
  * cross-plugin contract: jbrowse-plugin-protein3d reads it off the view.
  *
- * In grammar-of-graphics terms, `features` is the data and `kind` the field a
- * consumer filters its layers on (protein3d draws `domain` as cartoon and
- * `site` as side chains). `color` is the color channel: a categorical scale
+ * In grammar-of-graphics terms, `features` is the data: each feature's
+ * accession, name, `kind` and regions, and the value of every field an
+ * alignment mark reads. `color` is one color channel: a categorical scale
  * over `accession`, whose `scale.domain` lists the accessions, `scale.range`
  * the fills the alignment draws them in, and `scale.names` what a guide (a
- * legend) names them. Every surface reads that one object: the genome track's
- * display, the structure's layers, its overview rows and each legend.
+ * legend) names them. The genome track's display and the structure's overview
+ * rows read it. `connectedMarks` is the alignment's marks, each its filter
+ * and the color object it paints through, pinned to the colors the alignment
+ * dealt, which a consumer coloring by one of those fields reads.
  */
 import { isSiteType } from 'react-msaview'
 
 import { seqPosToGenomeRegions } from './msaCoordToGenomeCoord'
 
 import type { GenomeRegion, SeqPosModel } from './msaCoordToGenomeCoord'
-import type { Annotation } from 'react-msaview'
+import type {
+  AlignmentMark,
+  Annotation,
+  ColorChannel,
+  ColorScale,
+  FeatureEncodingSpec,
+  FeatureFilter,
+  SharedScale,
+} from 'react-msaview'
 
 export type DomainKind = 'domain' | 'site'
 
-/** One accession the alignment draws on the query row. */
+/**
+ * One accession the alignment draws on the query row, with the value its
+ * first feature gives each field an alignment mark reads, such as `type`.
+ */
 export interface ConnectedDomain {
+  [field: string]: unknown
   /** the label the alignment's legend shows for the accession */
   name: string
   accession: string
@@ -53,6 +67,21 @@ export interface ConnectedDomains {
   color: DomainColor
 }
 
+/**
+ * The color object one alignment mark paints through: a field's, its
+ * categorical scale pinned to the values and colors the alignment dealt and
+ * a ramp as written, or one color
+ */
+export type ConnectedColor =
+  | { field: string; scale: ColorScale; legend: { title: string } }
+  | { value: string }
+
+/** One alignment mark, in drawing order */
+export interface ConnectedMark {
+  filter?: FeatureFilter[]
+  encoding: { color: ConnectedColor }
+}
+
 export function annotationKind(featureType: string | undefined): DomainKind {
   return isSiteType(featureType) ? 'site' : 'domain'
 }
@@ -66,6 +95,52 @@ export interface DomainSource extends SeqPosModel {
   markFeatures: readonly (readonly Annotation[])[]
   /** each mark's fill per feature, in `markFeatures`' order */
   markStyles: readonly { colors: ReadonlyMap<Annotation, { fill: string }> }[]
+  /** the alignment's marks, in drawing order */
+  alignmentMarks: readonly Pick<AlignmentMark, 'filter' | 'encoding'>[]
+  /** the color a mark naming none paints through */
+  encoding?: FeatureEncodingSpec
+  /** the scale a mark's field color resolves to, shared with its legend */
+  scaleOf: (channel: ColorChannel, table: 'features') => SharedScale
+}
+
+// a feature's value for a field, as react-msaview's marks read it: an
+// Annotation property, else a GFF attribute or a features record's field
+function featureField(annotation: Annotation, field: string) {
+  const own: unknown = Reflect.get(annotation, field)
+  const value = own ?? annotation.attributes?.[field]
+  return typeof value === 'string' ? value : undefined
+}
+
+function fieldColorOf(
+  model: DomainSource,
+  mark: DomainSource['alignmentMarks'][number],
+) {
+  const color = mark.encoding?.color ?? model.encoding?.color
+  return color && 'field' in color ? color : undefined
+}
+
+/** every field a mark's filter tests or its color reads */
+function markFields(model: DomainSource) {
+  return [
+    ...new Set(
+      model.alignmentMarks.flatMap(mark => {
+        const color = fieldColorOf(model, mark)
+        return [
+          ...(mark.filter ?? []).map(p => p.field),
+          ...(color ? [color.field] : []),
+        ]
+      }),
+    ),
+  ]
+}
+
+function fieldValues(annotation: Annotation, fields: readonly string[]) {
+  return Object.fromEntries(
+    fields.flatMap(field => {
+      const value = featureField(annotation, field)
+      return value === undefined ? [] : [[field, value]]
+    }),
+  )
 }
 
 function mergeAdjacent(regions: GenomeRegion[]) {
@@ -128,6 +203,7 @@ function drawnFills(model: DomainSource) {
  */
 export function connectedDomains(model: DomainSource): ConnectedDomains {
   const fills = drawnFills(model)
+  const fields = markFields(model)
   const byAccession = new Map<string, Annotation[]>()
   for (const annotation of fills.keys()) {
     const list = byAccession.get(annotation.accession)
@@ -153,6 +229,7 @@ export function connectedDomains(model: DomainSource): ConnectedDomains {
         ? [
             {
               feature: {
+                ...fieldValues(first, fields),
                 name: model.annotationTypes.get(accession)?.name ?? first.name,
                 accession,
                 kind: annotationKind(first.featureType),
@@ -176,4 +253,76 @@ export function connectedDomains(model: DomainSource): ConnectedDomains {
       },
     },
   }
+}
+
+// the accessions of the query row's features a mark draws, each in its fill
+function accessionColor(model: DomainSource, i: number): ConnectedColor {
+  const drawn = new Set(model.markFeatures[i])
+  const colors = model.markStyles[i]?.colors
+  const fills = new Map<string, { fill: string; name: string }>()
+  for (const annotation of model.annotationsByRow[model.querySeqName] ?? []) {
+    const fill = colors?.get(annotation)?.fill
+    if (drawn.has(annotation) && fill && !fills.has(annotation.accession)) {
+      fills.set(annotation.accession, {
+        fill,
+        name:
+          model.annotationTypes.get(annotation.accession)?.name ??
+          annotation.name,
+      })
+    }
+  }
+  return {
+    field: 'accession',
+    scale: {
+      domain: [...fills.keys()],
+      range: [...fills.values()].map(f => f.fill),
+      names: [...fills.values()].map(f => f.name),
+    },
+    legend: { title: 'Domains' },
+  }
+}
+
+function pinnedColor(
+  channel: ColorChannel,
+  scale: SharedScale,
+): ConnectedColor {
+  const items = scale.items.flatMap(({ value, label, color }) =>
+    value !== undefined && color !== undefined ? [{ value, label, color }] : [],
+  )
+  return {
+    field: channel.field,
+    scale:
+      scale.kind === 'ordinal'
+        ? {
+            domain: items.map(item => item.value),
+            range: items.map(item => item.color),
+            names: items.map(item => item.label),
+          }
+        : (channel.scale ?? {}),
+    legend: { title: scale.title },
+  }
+}
+
+/**
+ * The alignment's marks while the overlay is on, each with the color object
+ * it paints through: its own `encoding.color`, else the view's top-level one,
+ * else the accession palette over the query row's features it draws
+ */
+export function connectedMarks(model: DomainSource): ConnectedMark[] {
+  return model.showDomains
+    ? model.alignmentMarks.map((mark, i) => {
+        const written = mark.encoding?.color ?? model.encoding?.color
+        const field = fieldColorOf(model, mark)
+        return {
+          ...(mark.filter ? { filter: mark.filter } : {}),
+          encoding: {
+            color: field
+              ? pinnedColor(field, model.scaleOf(field, 'features'))
+              : written?.value !== undefined
+                ? { value: written.value }
+                : accessionColor(model, i),
+          },
+        }
+      })
+    : []
 }
