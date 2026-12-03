@@ -146,6 +146,9 @@ interface LaunchMsaViewArgs {
   placement?: MsaViewPlacement
 }
 
+/** what a session spec's `MsaView` entry may write */
+export type MsaViewSessionSpec = Omit<LaunchMsaViewArgs, 'session'>
+
 /**
  * `msa` and `tree` onto the plugin's own sources, so a url still goes through
  * `init.msaUrl` and its format sniffing, and `query` onto `querySeqName`

@@ -31,6 +31,8 @@ genome connection.
 | `pnpm test`             | Unit tests plus the e2e suite on a freshly fetched nightly JBrowse |
 | `pnpm host-compat`      | Boots `dist/` on hosted JBrowse `main`                             |
 | `pnpm check-host-floor` | Builds against what JBrowse v5.0.0-beta.18 serves to plugins       |
+| `pnpm schema:check`     | `schema/` matches the MsaView model's and the session spec's types |
+| `pnpm statedocs:check`  | `docs/models/` matches the model's doc comments                    |
 
 ### Opt-in e2e suites
 
@@ -58,6 +60,27 @@ SCREENSHOT_DOMAINS=1 pnpm vitest run test/domainContract.test.ts
 `host-compat` exists because a published bundle reaches configs already in the
 wild, and the failures that matter there pass tsc and lint. The build is an ES
 module for JBrowse 5; v4 hosts keep the 3.10.0 UMD from pinned urls.
+
+## Generated references
+
+`schema/` holds a JSON Schema and a one-line-per-member markdown reference for
+the MsaView view snapshot and the session spec, and `docs/models/` the state
+model's members. Both come from the source: `pnpm schema` reads the types and
+their doc comments through `scripts/tsconfig.schema.json`, which points
+react-msaview at the source its npm package ships, and `pnpm statedocs` reads
+the `#property`, `#getter` and `#action` doc comments. Rerun them after changing
+a model property or a launch parameter.
+
+`schema/jbrowse-plugin-msaview.manifest.json` lists the adapters and the `msa`
+config slot for
+`jbrowse validate config.json --plugin-manifest schema/jbrowse-plugin-msaview.manifest.json`.
+It is read from the built bundle by jbrowse-components'
+`scripts/generateConfigManifest.ts`:
+
+```sh
+pnpm build
+JBROWSE_COMPONENTS=../jbrowse-components pnpm schema:manifest
+```
 
 ## Screenshots
 

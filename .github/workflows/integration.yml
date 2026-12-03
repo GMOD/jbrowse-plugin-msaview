@@ -46,6 +46,10 @@ jobs:
         run: pnpm lint:eslint
       - name: Format
         run: pnpm check-format
+      - name: The snapshot schema matches the model's types
+        run: pnpm schema:check
+      - name: The model docs match the model's doc comments
+        run: pnpm statedocs:check
       - name: No source file git would call binary
         run: pnpm check-text-source
       - name: EBI still accepts every database and tool the panel offers

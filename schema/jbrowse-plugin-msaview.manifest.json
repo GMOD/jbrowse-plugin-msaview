@@ -1,0 +1,1701 @@
+{
+  "plugins": ["dist/jbrowse-plugin-msaview.esm.js"],
+  "jbrowse": "5.0.0-beta.24",
+  "adapters": {
+    "BgzipFastaMsaAdapter": {
+      "slots": [
+        {
+          "name": "type",
+          "type": "\"BgzipFastaMsaAdapter\""
+        },
+        {
+          "name": "fastaLocation",
+          "type": "(LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation)"
+        },
+        {
+          "name": "faiLocation",
+          "type": "(LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation)"
+        },
+        {
+          "name": "metadataLocation",
+          "type": "((LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation) | undefined)"
+        },
+        {
+          "name": "gziLocation",
+          "type": "(LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation)"
+        },
+        {
+          "name": "msaRegex",
+          "type": "string"
+        },
+        {
+          "name": "msaIndexLocation",
+          "type": "(LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation)"
+        }
+      ],
+      "shorthandKeys": ["uri", "baseUri"]
+    },
+    "OrthoFinderMsaAdapter": {
+      "slots": [
+        {
+          "name": "type",
+          "type": "\"OrthoFinderMsaAdapter\""
+        },
+        {
+          "name": "resultsLocation",
+          "type": "(LocalPathLocation | UriLocation | BlobLocation | FileHandleLocation)"
+        }
+      ],
+      "shorthandKeys": []
+    }
+  },
+  "tracks": {},
+  "displays": {},
+  "textSearchAdapters": {},
+  "connections": {},
+  "internetAccounts": {},
+  "views": {
+    "MsaView": {
+      "stateModelProps": [
+        "id",
+        "displayName",
+        "minimized",
+        "treeAreaWidth",
+        "treeWidth",
+        "overview",
+        "residues",
+        "showColumnStats",
+        "msaFormat",
+        "showDomains",
+        "showDomainLegend",
+        "hideGaps",
+        "trimToSelection",
+        "allowedGappyness",
+        "type",
+        "embeddedMode",
+        "scrollZoom",
+        "scrollZoomAxis",
+        "height",
+        "rowHeight",
+        "scrollY",
+        "scrollX",
+        "colWidth",
+        "treeFilehandle",
+        "msaFilehandle",
+        "treeMetadataFilehandle",
+        "gffFilehandle",
+        "currentAlignment",
+        "collapsed",
+        "rotated",
+        "showOnly",
+        "cladesSeeded",
+        "tracks",
+        "columnTracks",
+        "residueMappings",
+        "rowCoordinates",
+        "data",
+        "turnedOffFeatures",
+        "relativeTo",
+        "consensusInGaps",
+        "keepReferenceColumns",
+        "highlightColumns",
+        "highlights",
+        "features",
+        "selection",
+        "region",
+        "clades",
+        "labels",
+        "branches",
+        "nodes",
+        "encoding",
+        "hiddenCategories",
+        "rowPanels",
+        "rows",
+        "facet",
+        "marks",
+        "snapshotInput",
+        "connectedViewId",
+        "connectedFeature",
+        "connectedTranscript",
+        "blastParams",
+        "orthologParams",
+        "querySeqName",
+        "querySeqOffset",
+        "uniprotId",
+        "zoomToBaseLevel",
+        "init",
+        "dataStoreId",
+        "launchCompleted",
+        "mafRegion",
+        "domainsOnGenome"
+      ],
+      "launchKeys": []
+    }
+  },
+  "schema": {
+    "properties": {
+      "msa": {
+        "$ref": "#/$defs/MSA"
+      }
+    },
+    "$defs": {
+      "BgzipFastaMsaAdapterSlots": {
+        "type": "object",
+        "properties": {
+          "fastaLocation": {
+            "default": {
+              "uri": "/path/to/seq.fa.gz",
+              "locationType": "UriLocation"
+            },
+            "if": {
+              "type": "null"
+            },
+            "else": {
+              "$ref": "#/$defs/FileLocation"
+            }
+          },
+          "faiLocation": {
+            "default": {
+              "uri": "/path/to/seq.fa.gz.fai",
+              "locationType": "UriLocation"
+            },
+            "if": {
+              "type": "null"
+            },
+            "else": {
+              "$ref": "#/$defs/FileLocation"
+            }
+          },
+          "metadataLocation": {
+            "description": "Optional metadata file.",
+            "if": {
+              "type": "null"
+            },
+            "else": {
+              "$ref": "#/$defs/FileLocation"
+            }
+          },
+          "gziLocation": {
+            "default": {
+              "uri": "/path/to/seq.fa.gz.gzi",
+              "locationType": "UriLocation"
+            },
+            "if": {
+              "type": "null"
+            },
+            "else": {
+              "$ref": "#/$defs/FileLocation"
+            }
+          },
+          "msaRegex": {
+            "default": "_",
+            "if": {
+              "type": "null"
+            },
+            "else": {
+              "$ref": "#/$defs/PlainString"
+            }
+          },
+          "msaIndexLocation": {
+            "description": "`.idx` of name, offset and length per alignment, which lists the set and reads each alignment as one block in place of the per-row .fai. Found beside the FASTA when unset.",
+            "default": {
+              "uri": "",
+              "locationType": "UriLocation"
+            },
+            "if": {
+              "type": "null"
+            },
+            "else": {
+              "$ref": "#/$defs/FileLocation"
+            }
+          },
+          "uri": {
+            "type": "string",
+            "description": "Shorthand: the data file, from which the location slots (and the index location) are derived."
+          },
+          "baseUri": {
+            "type": "string",
+            "description": "Shorthand: a base URL `uri` resolves against."
+          }
+        }
+      },
+      "BgzipFastaMsaAdapter": {
+        "title": "BgzipFastaMsaAdapter",
+        "type": "object",
+        "x-closed": true,
+        "allOf": [
+          {
+            "$ref": "#/$defs/BgzipFastaMsaAdapterSlots"
+          }
+        ],
+        "properties": {
+          "type": {
+            "const": "BgzipFastaMsaAdapter"
+          }
+        },
+        "required": ["type"],
+        "patternProperties": {
+          "^_+comment": {}
+        },
+        "unevaluatedProperties": false
+      },
+      "OrthoFinderMsaAdapterSlots": {
+        "type": "object",
+        "properties": {
+          "resultsLocation": {
+            "description": "the Results_* folder of an OrthoFinder run, holding Orthogroups/, MultipleSequenceAlignments/ and Resolved_Gene_Trees/.",
+            "default": {
+              "uri": "/path/to/Results",
+              "locationType": "UriLocation"
+            },
+            "if": {
+              "type": "null"
+            },
+            "else": {
+              "$ref": "#/$defs/FileLocation"
+            }
+          }
+        }
+      },
+      "OrthoFinderMsaAdapter": {
+        "title": "OrthoFinderMsaAdapter",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/$defs/OrthoFinderMsaAdapterSlots"
+          }
+        ],
+        "properties": {
+          "type": {
+            "const": "OrthoFinderMsaAdapter"
+          }
+        },
+        "required": ["type"],
+        "patternProperties": {
+          "^_+comment": {}
+        },
+        "unevaluatedProperties": false
+      },
+      "Adapter": {
+        "type": "object",
+        "description": "Where a track's data comes from: an adapter for the file format, whose `type` picks the slots the rest of the object may carry.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Which registered type this is. A name the core plugins do not register (one a plugin adds) passes with its keys unchecked.",
+            "anyOf": [
+              {
+                "enum": [
+                  "CytobandAdapter",
+                  "CramAdapter",
+                  "BamAdapter",
+                  "SamAdapter",
+                  "HtsgetBamAdapter",
+                  "BigBedAdapter",
+                  "BedAdapter",
+                  "BedpeAdapter",
+                  "BedTabixAdapter",
+                  "BedGraphAdapter",
+                  "BedGraphTabixAdapter",
+                  "FromConfigAdapter",
+                  "FromConfigRegionsAdapter",
+                  "FromConfigSequenceAdapter",
+                  "RefNameAliasAdapter",
+                  "NcbiSequenceReportAliasAdapter",
+                  "GtfAdapter",
+                  "GtfTabixAdapter",
+                  "Gff3TabixAdapter",
+                  "Gff3Adapter",
+                  "GenbankAdapter",
+                  "GenbankSequenceAdapter",
+                  "NCListAdapter",
+                  "SPARQLAdapter",
+                  "TwoBitAdapter",
+                  "BgzipFastaAdapter",
+                  "ChromSizesAdapter",
+                  "IndexedFastaAdapter",
+                  "UnindexedFastaAdapter",
+                  "SequenceSearchAdapter",
+                  "CrisprGuideAdapter",
+                  "MotifListAdapter",
+                  "VcfAdapter",
+                  "VcfTabixAdapter",
+                  "SplitVcfTabixAdapter",
+                  "PlinkLDAdapter",
+                  "PlinkLDTabixAdapter",
+                  "StarFusionAdapter",
+                  "MultiWiggleAdapter",
+                  "BigWigAdapter",
+                  "GCContentAdapter",
+                  "BgzipMafAdapter",
+                  "BgzipTaffyAdapter",
+                  "BigMafAdapter",
+                  "MafTabixAdapter",
+                  "HicAdapter",
+                  "MultiGenomePAFAdapter",
+                  "MultiGenomeIndexedPAFAdapter",
+                  "PAFAdapter",
+                  "PairwiseIndexedPAFAdapter",
+                  "MultiPairwiseSyntenyAdapter",
+                  "DeltaAdapter",
+                  "ChainAdapter",
+                  "MCScanAnchorsAdapter",
+                  "MCScanBlocksAdapter",
+                  "MCScanSimpleAnchorsAdapter",
+                  "MashMapAdapter",
+                  "BlastTabularAdapter",
+                  "GWASAdapter",
+                  "BgzipFastaMsaAdapter",
+                  "OrthoFinderMsaAdapter"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "required": [],
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "CytobandAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/CytobandAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "CramAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/CramAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BamAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BamAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "SamAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/SamAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "HtsgetBamAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/HtsgetBamAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BigBedAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BigBedAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BedAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BedAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BedpeAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BedpeAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BedTabixAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BedTabixAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BedGraphAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BedGraphAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BedGraphTabixAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BedGraphTabixAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "FromConfigAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/FromConfigAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "FromConfigRegionsAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/FromConfigRegionsAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "FromConfigSequenceAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/FromConfigSequenceAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "RefNameAliasAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/RefNameAliasAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "NcbiSequenceReportAliasAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/NcbiSequenceReportAliasAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "GtfAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/GtfAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "GtfTabixAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/GtfTabixAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "Gff3TabixAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/Gff3TabixAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "Gff3Adapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/Gff3Adapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "GenbankAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/GenbankAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "GenbankSequenceAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/GenbankSequenceAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "NCListAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/NCListAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "SPARQLAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/SPARQLAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "TwoBitAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/TwoBitAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BgzipFastaAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BgzipFastaAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "ChromSizesAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/ChromSizesAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "IndexedFastaAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/IndexedFastaAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "UnindexedFastaAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/UnindexedFastaAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "SequenceSearchAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/SequenceSearchAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "CrisprGuideAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/CrisprGuideAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "MotifListAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/MotifListAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "VcfAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/VcfAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "VcfTabixAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/VcfTabixAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "SplitVcfTabixAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/SplitVcfTabixAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "PlinkLDAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/PlinkLDAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "PlinkLDTabixAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/PlinkLDTabixAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "StarFusionAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/StarFusionAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "MultiWiggleAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/MultiWiggleAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BigWigAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BigWigAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "GCContentAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/GCContentAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BgzipMafAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BgzipMafAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BgzipTaffyAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BgzipTaffyAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BigMafAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BigMafAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "MafTabixAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/MafTabixAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "HicAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/HicAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "MultiGenomePAFAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/MultiGenomePAFAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "MultiGenomeIndexedPAFAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/MultiGenomeIndexedPAFAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "PAFAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/PAFAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "PairwiseIndexedPAFAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/PairwiseIndexedPAFAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "MultiPairwiseSyntenyAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/MultiPairwiseSyntenyAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "DeltaAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/DeltaAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "ChainAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/ChainAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "MCScanAnchorsAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/MCScanAnchorsAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "MCScanBlocksAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/MCScanBlocksAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "MCScanSimpleAnchorsAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/MCScanSimpleAnchorsAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "MashMapAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/MashMapAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BlastTabularAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BlastTabularAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "GWASAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/GWASAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BgzipFastaMsaAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BgzipFastaMsaAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "OrthoFinderMsaAdapter"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/OrthoFinderMsaAdapter"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "not": {
+                "required": ["type"]
+              }
+            },
+            "then": {
+              "$ref": "#/$defs/UntypedAdapter"
+            }
+          }
+        ]
+      },
+      "MsaViewKeys": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "displayName": {
+            "type": "string"
+          },
+          "minimized": {
+            "type": "boolean"
+          },
+          "treeAreaWidth": {
+            "type": "number"
+          },
+          "treeWidth": {
+            "type": "number"
+          },
+          "overview": {},
+          "residues": {},
+          "showColumnStats": {
+            "type": "boolean"
+          },
+          "msaFormat": {
+            "enum": ["stockholm", "a3m", "fasta", "emf", "clustal"]
+          },
+          "showDomains": {
+            "type": "boolean"
+          },
+          "showDomainLegend": {
+            "type": "boolean"
+          },
+          "hideGaps": {
+            "type": "boolean"
+          },
+          "trimToSelection": {
+            "type": "boolean"
+          },
+          "allowedGappyness": {
+            "type": "number"
+          },
+          "embeddedMode": {
+            "type": "boolean"
+          },
+          "scrollZoom": {
+            "type": "boolean"
+          },
+          "scrollZoomAxis": {
+            "enum": ["both", "horizontal", "vertical"]
+          },
+          "height": {
+            "type": "number"
+          },
+          "rowHeight": {
+            "type": "number"
+          },
+          "scrollY": {
+            "type": "number"
+          },
+          "scrollX": {
+            "type": "number"
+          },
+          "colWidth": {
+            "type": "number"
+          },
+          "treeFilehandle": {
+            "$ref": "#/$defs/FileLocation"
+          },
+          "msaFilehandle": {
+            "$ref": "#/$defs/FileLocation"
+          },
+          "treeMetadataFilehandle": {
+            "$ref": "#/$defs/FileLocation"
+          },
+          "gffFilehandle": {
+            "$ref": "#/$defs/FileLocation"
+          },
+          "currentAlignment": {
+            "type": "number"
+          },
+          "collapsed": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rotated": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "showOnly": {
+            "type": "string"
+          },
+          "cladesSeeded": {
+            "type": "boolean"
+          },
+          "tracks": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "show": {
+                  "type": "boolean"
+                },
+                "height": {
+                  "type": "number"
+                }
+              },
+              "patternProperties": {
+                "^_+comment": {}
+              },
+              "additionalProperties": false
+            }
+          },
+          "columnTracks": {
+            "type": "array",
+            "items": {}
+          },
+          "residueMappings": {
+            "type": "array",
+            "items": {}
+          },
+          "rowCoordinates": {
+            "type": "array",
+            "items": {}
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "tree": {
+                "type": "string"
+              },
+              "msa": {
+                "type": "string"
+              },
+              "treeMetadata": {
+                "type": "string"
+              },
+              "gff": {
+                "type": "string"
+              }
+            },
+            "patternProperties": {
+              "^_+comment": {}
+            },
+            "additionalProperties": false
+          },
+          "turnedOffFeatures": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "boolean"
+            }
+          },
+          "relativeTo": {
+            "type": "string"
+          },
+          "consensusInGaps": {
+            "type": "boolean"
+          },
+          "keepReferenceColumns": {
+            "type": "boolean"
+          },
+          "highlightColumns": {},
+          "highlights": {
+            "type": "array",
+            "items": {}
+          },
+          "features": {
+            "type": "array",
+            "items": {}
+          },
+          "selection": {},
+          "region": {},
+          "clades": {
+            "type": "array",
+            "items": {}
+          },
+          "labels": {},
+          "branches": {},
+          "nodes": {},
+          "encoding": {},
+          "hiddenCategories": {
+            "type": "array",
+            "items": {}
+          },
+          "rowPanels": {
+            "type": "array",
+            "items": {}
+          },
+          "rows": {},
+          "facet": {},
+          "marks": {},
+          "snapshotInput": {},
+          "connectedViewId": {
+            "type": "string"
+          },
+          "connectedFeature": {},
+          "connectedTranscript": {
+            "type": "string"
+          },
+          "blastParams": {},
+          "orthologParams": {},
+          "querySeqName": {
+            "type": "string"
+          },
+          "querySeqOffset": {
+            "type": "number"
+          },
+          "uniprotId": {
+            "type": "string"
+          },
+          "zoomToBaseLevel": {
+            "type": "boolean"
+          },
+          "init": {},
+          "dataStoreId": {
+            "type": "string"
+          },
+          "launchCompleted": {
+            "type": "boolean"
+          },
+          "mafRegion": {},
+          "domainsOnGenome": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MsaView": {
+        "title": "MsaView",
+        "description": "A MsaView in a session: its launch keys (resolved on open) and the state model's own properties.",
+        "type": "object",
+        "allOf": [
+          {
+            "$ref": "#/$defs/MsaViewKeys"
+          }
+        ],
+        "properties": {
+          "type": {
+            "const": "MsaView"
+          },
+          "init": {
+            "deprecated": true,
+            "description": "Deprecated nesting: write every setting directly on the view object.",
+            "type": "object",
+            "title": "MsaView",
+            "allOf": [
+              {
+                "$ref": "#/$defs/MsaViewKeys"
+              }
+            ],
+            "properties": {},
+            "patternProperties": {
+              "^_+comment": {}
+            },
+            "unevaluatedProperties": false
+          }
+        },
+        "required": ["type"],
+        "patternProperties": {
+          "^_+comment": {}
+        },
+        "unevaluatedProperties": false
+      },
+      "View": {
+        "type": "object",
+        "description": "A view in a session. Its `type` picks the view, and the rest of the object is that view's launch keys and state. A synteny row written without a `type` is a recipe its parent resolves.",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "Which registered type this is. A name the core plugins do not register (one a plugin adds) passes with its keys unchecked.",
+            "anyOf": [
+              {
+                "enum": [
+                  "LinearGenomeView",
+                  "CircularView",
+                  "DotplotView",
+                  "LinearSyntenyView",
+                  "SpreadsheetView",
+                  "SvInspectorView",
+                  "BreakpointSplitView",
+                  "MsaView"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "LinearGenomeView"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/LinearGenomeView"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "CircularView"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/CircularView"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "DotplotView"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/DotplotView"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "LinearSyntenyView"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/LinearSyntenyView"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "SpreadsheetView"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/SpreadsheetView"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "SvInspectorView"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/SvInspectorView"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "BreakpointSplitView"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/BreakpointSplitView"
+            }
+          },
+          {
+            "if": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "const": "MsaView"
+                }
+              },
+              "required": ["type"]
+            },
+            "then": {
+              "$ref": "#/$defs/MsaView"
+            }
+          }
+        ]
+      },
+      "MSAEntry": {
+        "title": "MSAEntry",
+        "type": "object",
+        "properties": {
+          "datasetId": {
+            "default": "",
+            "if": {
+              "type": "null"
+            },
+            "else": {
+              "$ref": "#/$defs/PlainString"
+            }
+          },
+          "description": {
+            "default": "",
+            "if": {
+              "type": "null"
+            },
+            "else": {
+              "$ref": "#/$defs/PlainString"
+            }
+          },
+          "name": {
+            "default": "",
+            "if": {
+              "type": "null"
+            },
+            "else": {
+              "$ref": "#/$defs/PlainString"
+            }
+          },
+          "adapter": {
+            "if": {
+              "type": "null"
+            },
+            "else": {
+              "$ref": "#/$defs/Adapter"
+            }
+          }
+        },
+        "patternProperties": {
+          "^_+comment": {}
+        },
+        "additionalProperties": false
+      },
+      "MSA": {
+        "title": "MSA",
+        "type": "object",
+        "properties": {
+          "datasets": {
+            "if": {
+              "type": "null"
+            },
+            "else": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/MSAEntry"
+              }
+            }
+          }
+        },
+        "patternProperties": {
+          "^_+comment": {}
+        },
+        "additionalProperties": false
+      }
+    }
+  }
+}

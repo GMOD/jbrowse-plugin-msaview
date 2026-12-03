@@ -16,3 +16,9 @@ checks that guard it: `agent-docs/host-compatibility.md`.
   failure.
 - **Probe the exact URL's CORS headers before relying on a remote service**;
   they differ per endpoint, even on one host (`agent-docs/remote-services.md`).
+- **Read `schema/MsaView.md` before writing an MsaView session view, and
+  `schema/MsaViewSessionSpec.md` before writing a session spec entry.** Each
+  lists every member with its type, default and doc comment, and the
+  `.schema.json` beside it validates one. `pnpm schema` and `pnpm statedocs`
+  regenerate them and `docs/models/` from the source, and CI fails on a stale
+  file; DEVELOPERS.md covers the config manifest.
