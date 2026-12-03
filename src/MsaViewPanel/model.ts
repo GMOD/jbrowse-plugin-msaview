@@ -188,7 +188,7 @@ export default function stateModelFactory() {
          * through. A launch from a gene feature writes it; a session spec can name
          * `connectedTranscript` instead
          */
-        connectedFeature: types.frozen(),
+        connectedFeature: types.frozen<Record<string, unknown> | undefined>(),
         /**
          * #property
          * the short form of `connectedFeature`: a transcript id (NM_000546.6)
@@ -816,7 +816,7 @@ export default function stateModelFactory() {
         ) {
           return
         }
-        const feature = connectedFeature as Record<string, unknown> | undefined
+        const feature = connectedFeature
         const label = [feature?.gene_name, feature?.gene, feature?.name].find(
           (v): v is string => typeof v === 'string' && v !== '',
         )

@@ -36,7 +36,7 @@ launch from a gene feature writes it; a session spec can name
 `connectedTranscript` instead
 
 ```ts
-connectedFeature: types.frozen()
+connectedFeature: types.frozen<Record<string, unknown> | undefined>()
 ```
 
 #### property: connectedTranscript

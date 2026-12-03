@@ -23,7 +23,7 @@
     "residues": {
       "description": "the residues, `{encoding: {fill, color}}`: `fill` paints each cell and\n`color` each letter, each the letter through a scheme or a `domain`\nand `range`. A `fill` reading `feature`, the default, gives the cells\nto the feature marks while one draws a feature.\n`resolvedResidues` has each channel in effect. See docs/layers.md",
       "$ref": "#/$defs/Residues",
-      "x-default": "defaultResidues"
+      "default": {}
     },
     "showColumnStats": {
       "description": "show a tooltip with the hovered column's value for a track while\nhovering that track: the conservation scores, the logo's composition,\nan arc's partner columns",
@@ -641,7 +641,9 @@
       "type": "string"
     },
     "connectedFeature": {
-      "description": "the transcript feature, as plain JSON, that columns map to the genome\nthrough. A launch from a gene feature writes it; a session spec can name\n`connectedTranscript` instead"
+      "description": "the transcript feature, as plain JSON, that columns map to the genome\nthrough. A launch from a gene feature writes it; a session spec can name\n`connectedTranscript` instead",
+      "type": "object",
+      "additionalProperties": {}
     },
     "connectedTranscript": {
       "description": "the short form of `connectedFeature`: a transcript id (NM_000546.6)\nlooked up in the connected genome view's tracks at launch, so a\nsession spec can name the transcript instead of carrying its whole\nexon model. Resolved once into `connectedFeature` and left in place.",
