@@ -122,7 +122,7 @@ test('connectedMarks and the fields they read, as protein3d reads them off the v
         name: 'name cd00001',
         accession: 'cd00001',
         kind: 'domain',
-        featureType: 'Region',
+        fields: { featureType: 'Region' },
         regions: [
           { refName: 'chr1', start: 100, end: 107 },
           { refName: 'chr1', start: 200, end: 208 },
@@ -132,7 +132,7 @@ test('connectedMarks and the fields they read, as protein3d reads them off the v
         name: 'name heme',
         accession: 'heme',
         kind: 'site',
-        featureType: 'Site',
+        fields: { featureType: 'Site' },
         regions: [
           { refName: 'chr1', start: 103, end: 106 },
           { refName: 'chr1', start: 202, end: 205 },
@@ -165,6 +165,46 @@ test('connectedMarks and the fields they read, as protein3d reads them off the v
     {
       filter: [{ field: 'featureType', equal: 'Site' }],
       encoding: { color: { value: '#000000' } },
+    },
+  ])
+})
+
+test("a feature's fields sit in their own member, so a GFF kind or name keeps its value beside the contract's", () => {
+  const view = stateModelFactory().create({
+    type: 'MsaView',
+    id: 'msaview4',
+    querySeqName: 'QUERY',
+    connectedFeature,
+    data: { msa: '>QUERY\nMKVAW\n>B\nMKVAW\n' },
+  })
+  view.setAnnotations([
+    {
+      ...annotation('cd00001', 1, 5, 'Region'),
+      attributes: { kind: 'catalytic' },
+    },
+  ])
+  view.setMarks([
+    {
+      mark: 'features',
+      filter: [{ field: 'kind', equal: 'catalytic' }],
+      encoding: {
+        color: {
+          field: 'name',
+          scale: { domain: ['name cd00001'], range: ['#d62728'] },
+        },
+      },
+    },
+  ])
+  expect(view.connectedDomains.features).toEqual([
+    {
+      name: 'name cd00001',
+      accession: 'cd00001',
+      kind: 'domain',
+      fields: { kind: 'catalytic', name: 'name cd00001' },
+      regions: [
+        { refName: 'chr1', start: 100, end: 107 },
+        { refName: 'chr1', start: 200, end: 208 },
+      ],
     },
   ])
 })

@@ -3,8 +3,8 @@
  * cross-plugin contract: jbrowse-plugin-protein3d reads it off the view.
  *
  * In grammar-of-graphics terms, `features` is the data: each feature's
- * accession, name, `kind` and regions, and the value of every field an
- * alignment mark reads. `color` is one color channel: a categorical scale
+ * accession, name, `kind` and regions, and in `fields` the value of every
+ * field an alignment mark reads. `color` is one color channel: a categorical scale
  * over `accession`, whose `scale.domain` lists the accessions, `scale.range`
  * the fills the alignment draws them in, and `scale.names` what a guide (a
  * legend) names them. The genome track's display and the structure's overview
@@ -29,12 +29,8 @@ import type {
 
 export type DomainKind = 'domain' | 'site'
 
-/**
- * One accession the alignment draws on the query row, with the value its
- * first feature gives each field an alignment mark reads, such as `type`.
- */
+/** One accession the alignment draws on the query row. */
 export interface ConnectedDomain {
-  [field: string]: unknown
   /** the label the alignment's legend shows for the accession */
   name: string
   accession: string
@@ -49,6 +45,11 @@ export interface ConnectedDomain {
    * transcript's refName spelling
    */
   regions: GenomeRegion[]
+  /**
+   * the value its first feature gives each field an alignment mark reads,
+   * such as `type`; absent where it gives none
+   */
+  fields?: Record<string, string>
 }
 
 /** A categorical color channel, spelt as a JBrowse display's `encoding.color`. */
@@ -225,15 +226,16 @@ export function connectedDomains(model: DomainSource): ConnectedDomains {
       const first = annotations[0]!
       const fill = fills.get(first)
       const regions = residuesToGenomeRegions(model, positions)
+      const values = fieldValues(first, fields)
       return fill && regions.length > 0
         ? [
             {
               feature: {
-                ...fieldValues(first, fields),
                 name: model.annotationTypes.get(accession)?.name ?? first.name,
                 accession,
                 kind: annotationKind(first.featureType),
                 regions,
+                ...(Object.keys(values).length > 0 ? { fields: values } : {}),
               },
               fill,
               residues: positions.size,
