@@ -709,14 +709,18 @@
       "type": "boolean"
     },
     "connectedViewId": {
+      "description": "id of the LinearGenomeView this view is linked to: hovers, highlights and\ncolumn clicks pass between the two",
       "type": "string"
     },
-    "connectedFeature": {},
+    "connectedFeature": {
+      "description": "the transcript feature, as plain JSON, that columns map to the genome\nthrough. A launch from a gene feature writes it; a session spec can name\n`connectedTranscript` instead"
+    },
     "connectedTranscript": {
       "description": "The short form of `connectedFeature`: a transcript id looked up in the\nconnected genome view's open tracks at launch, and translated to become\nthe query row of a `searchParams` or `orthologParams` launch that names\nno `proteinSequence` of its own.",
       "type": "string"
     },
     "blastParams": {
+      "description": "the blastp or phmmer search that builds this view's alignment, which a\nsession spec writes as `searchParams`; `launchCompleted` records that\nit has run",
       "$ref": "#/$defs/BlastParams"
     },
     "orthologParams": {
@@ -724,6 +728,7 @@
       "$ref": "#/$defs/OrthologParams"
     },
     "querySeqName": {
+      "description": "the row holding the connected transcript's protein, which columns map to\nthe genome through. A session spec can write it as `query`",
       "type": "string",
       "default": "QUERY"
     },
@@ -733,16 +738,20 @@
       "default": 0
     },
     "uniprotId": {
+      "description": "the query's UniProt accession, for the view's report; an AlphaFold\nalignment url sets it",
       "type": "string"
     },
     "zoomToBaseLevel": {
+      "description": "a column click zooms the connected genome view to the codon, where by\ndefault it only centers the view there",
       "type": "boolean",
       "default": false
     },
     "init": {
+      "description": "an alignment source resolved at launch: a url (`msaUrl`), or one entry\n(`msaName`) of a bgzip-indexed FASTA (`msaIndexedLocation`). The\nextension point fills it in from a session spec's flat keys, so a\nspec never writes it",
       "$ref": "#/$defs/MsaViewInitState"
     },
     "dataStoreId": {
+      "description": "the key of the browser-storage row holding the alignment data this view\nkeeps out of the session, read back on restore",
       "type": "string"
     },
     "launchCompleted": {
@@ -750,6 +759,7 @@
       "type": "boolean"
     },
     "mafRegion": {
+      "description": "the genome bases a MAF query row spans; columns map to them base for\nbase, in place of a transcript",
       "$ref": "#/$defs/MafRegion"
     },
     "embeddedMode": {

@@ -195,28 +195,44 @@ comment. A type name refers to a section under Types.
   or assembly names being used if none is specified
 - `minimized`: `boolean` — collapse the view to its header bar and keep it in
   the session
-- `connectedViewId`: `string`
-- `connectedFeature`: `any`
+- `connectedViewId`: `string` — id of the LinearGenomeView this view is linked
+  to: hovers, highlights and column clicks pass between the two
+- `connectedFeature`: `any` — the transcript feature, as plain JSON, that
+  columns map to the genome through. A launch from a gene feature writes it; a
+  session spec can name `connectedTranscript` instead
 - `connectedTranscript`: `string` — the short form of `connectedFeature`: a
   transcript id (NM_000546.6) looked up in the connected genome view's tracks at
   launch, so a session spec can name the transcript instead of carrying its
   whole exon model. Resolved once into `connectedFeature` and left in place.
-- `blastParams`: `BlastParams`
-- `orthologParams`: `OrthologParams`
-- `querySeqName`: `string`, default `"QUERY"`
+- `blastParams`: `BlastParams` — the blastp or phmmer search that builds this
+  view's alignment, which a session spec writes as `searchParams`;
+  `launchCompleted` records that it has run
+- `orthologParams`: `OrthologParams` — the NCBI, PANTHER or UniRef homolog set
+  that builds this view's alignment; `launchCompleted` records that it has run
+- `querySeqName`: `string`, default `"QUERY"` — the row holding the connected
+  transcript's protein, which columns map to the genome through. A session spec
+  can write it as `query`
 - `querySeqOffset`: `number`, default `0` — transcript residues before the query
   row's first residue, so a transcript position is a row position plus this. A
   pasted alignment often carries only the aligned region of the query -- BLAST
   reports what it aligned -- and mapping that row's first residue to the
   transcript's first residue put every click off by the trimmed amount. Negative
   when the row runs past the transcript's start.
-- `uniprotId`: `string`
-- `zoomToBaseLevel`: `boolean`, default `false`
-- `init`: `MsaViewInitState`
-- `dataStoreId`: `string`
+- `uniprotId`: `string` — the query's UniProt accession, for the view's report;
+  an AlphaFold alignment url sets it
+- `zoomToBaseLevel`: `boolean`, default `false` — a column click zooms the
+  connected genome view to the codon, where by default it only centers the view
+  there
+- `init`: `MsaViewInitState` — an alignment source resolved at launch: a url
+  (`msaUrl`), or one entry (`msaName`) of a bgzip-indexed FASTA
+  (`msaIndexedLocation`). The extension point fills it in from a session spec's
+  flat keys, so a spec never writes it
+- `dataStoreId`: `string` — the key of the browser-storage row holding the
+  alignment data this view keeps out of the session, read back on restore
 - `launchCompleted`: `boolean` — whether the request above has already produced
   this view's alignment.
-- `mafRegion`: `MafRegion`
+- `mafRegion`: `MafRegion` — the genome bases a MAF query row spans; columns map
+  to them base for base, in place of a transcript
 - `embeddedMode`: `boolean` — react-msaview draws the toolbar's menus and
   Settings as icons, since a JBrowse view shares its row with other panels. A
   session spec sets it false for the labeled toolbar.

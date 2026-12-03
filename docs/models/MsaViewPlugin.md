@@ -22,11 +22,18 @@ objects in our source code.
 
 #### property: blastParams
 
+the blastp or phmmer search that builds this view's alignment, which a session
+spec writes as `searchParams`; `launchCompleted` records that it has run
+
 ```ts
 blastParams: types.frozen<BlastParams | undefined>()
 ```
 
 #### property: connectedFeature
+
+the transcript feature, as plain JSON, that columns map to the genome through. A
+launch from a gene feature writes it; a session spec can name
+`connectedTranscript` instead
 
 ```ts
 connectedFeature: types.frozen()
@@ -45,11 +52,17 @@ connectedTranscript: types.maybe(types.string)
 
 #### property: connectedViewId
 
+id of the LinearGenomeView this view is linked to: hovers, highlights and column
+clicks pass between the two
+
 ```ts
 connectedViewId: types.maybe(types.string)
 ```
 
 #### property: dataStoreId
+
+the key of the browser-storage row holding the alignment data this view keeps
+out of the session, read back on restore
 
 ```ts
 dataStoreId: types.maybe(types.string)
@@ -77,6 +90,10 @@ embeddedMode: true
 
 #### property: init
 
+an alignment source resolved at launch: a url (`msaUrl`), or one entry
+(`msaName`) of a bgzip-indexed FASTA (`msaIndexedLocation`). The extension point
+fills it in from a session spec's flat keys, so a spec never writes it
+
 ```ts
 init: types.frozen<MsaViewInitState | undefined>()
 ```
@@ -102,17 +119,26 @@ launchCompleted: false
 
 #### property: mafRegion
 
+the genome bases a MAF query row spans; columns map to them base for base, in
+place of a transcript
+
 ```ts
 mafRegion: types.frozen<MafRegion | undefined>()
 ```
 
 #### property: orthologParams
 
+the NCBI, PANTHER or UniRef homolog set that builds this view's alignment;
+`launchCompleted` records that it has run
+
 ```ts
 orthologParams: types.frozen<OrthologParams | undefined>()
 ```
 
 #### property: querySeqName
+
+the row holding the connected transcript's protein, which columns map to the
+genome through. A session spec can write it as `query`
 
 ```ts
 querySeqName: types.stripDefault(types.string, 'QUERY')
@@ -132,11 +158,17 @@ querySeqOffset: types.stripDefault(types.number, 0)
 
 #### property: uniprotId
 
+the query's UniProt accession, for the view's report; an AlphaFold alignment url
+sets it
+
 ```ts
 uniprotId: types.maybe(types.string)
 ```
 
 #### property: zoomToBaseLevel
+
+a column click zooms the connected genome view to the codon, where by default it
+only centers the view there
 
 ```ts
 zoomToBaseLevel: types.stripDefault(types.boolean, false)
