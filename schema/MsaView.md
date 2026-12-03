@@ -229,13 +229,13 @@ comment. A type name refers to a section under Types.
   flat keys, so a spec never writes it
 - `dataStoreId`: `string` — the key of the browser-storage row holding the
   alignment data this view keeps out of the session, read back on restore
-- `launchCompleted`: `boolean` — whether the request above has already produced
-  this view's alignment.
+- `launchCompleted`: `boolean`, default `false` — whether the request above has
+  already produced this view's alignment.
 - `mafRegion`: `MafRegion` — the genome bases a MAF query row spans; columns map
   to them base for base, in place of a transcript
-- `embeddedMode`: `boolean` — react-msaview draws the toolbar's menus and
-  Settings as icons, since a JBrowse view shares its row with other panels. A
-  session spec sets it false for the labeled toolbar.
+- `embeddedMode`: `boolean`, default `true` — react-msaview draws the toolbar's
+  menus and Settings as icons, since a JBrowse view shares its row with other
+  panels. A session spec sets it false for the labeled toolbar.
 - `domainsOnGenome`: `boolean`, default `false` — a launch asking for the
   domains on the genome: once the connected view and the query row's domains are
   both there, the view adds the domain track and clears this

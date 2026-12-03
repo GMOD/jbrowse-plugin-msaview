@@ -758,7 +758,8 @@
     },
     "launchCompleted": {
       "description": "whether the request above has already produced this view's alignment.\n\nThe params used to be cleared to mark that, which threw away the only\nstatement of what the view is: browser storage expires an alignment\nafter 7 days, and the view could then only tell the user to start\nover from the gene. A flag says the same thing and duplicates\nnothing, where a kept copy of the request put a second protein\nsequence and a second exon model in every saved session.\n\nA snapshot property rather than a volatile, because the case it\nexists for is by construction a later session: expiry is discovered\nby `loadStoredData` on restore, and a volatile would be false there\nand refire the whole search unasked.",
-      "type": "boolean"
+      "type": "boolean",
+      "default": false
     },
     "mafRegion": {
       "description": "the genome bases a MAF query row spans; columns map to them base for\nbase, in place of a transcript",
@@ -766,7 +767,8 @@
     },
     "embeddedMode": {
       "description": "react-msaview draws the toolbar's menus and Settings as icons, since\na JBrowse view shares its row with other panels. A session spec sets\nit false for the labeled toolbar.",
-      "type": "boolean"
+      "type": "boolean",
+      "default": true
     },
     "domainsOnGenome": {
       "description": "Add the query row's domains to the connected genome view as a track, once\nthey have loaded",
