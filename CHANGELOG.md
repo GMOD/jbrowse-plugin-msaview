@@ -1,3 +1,21 @@
+## [5.23.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v5.22.0...v5.23.0) (2026-12-03)
+
+### Bug Fixes
+
+- A feature carries the fields the alignment's marks read in its own fields member, so a GFF kind or name keeps its value beside the contract's ([84875c4](https://github.com/GMOD/jbrowse-plugin-msaview/commit/84875c4ce2553c55a792fd848716ca1e80c5ccc4))
+
+### Documentation
+
+- Linked-views spells connectedMarks and the fields a feature carries for the alignment's marks ([94fe83c](https://github.com/GMOD/jbrowse-plugin-msaview/commit/94fe83c8912e504182f235e6663651ee773aed02))
+
+### Features
+
+- The structure contract gains connectedMarks, each alignment mark's filter and pinned color object, and each feature carries the fields the marks read ([a915934](https://github.com/GMOD/jbrowse-plugin-msaview/commit/a915934c1bc15e9504c9bcb1104b5337b8e08cf8))
+
+### Tests
+
+- The domain contract reads His92's site from protein3d 3.1's alignmentSite column as an accession, and from 3.0's placed sites as an index while 3.0 is the store's latest ([39b1e9c](https://github.com/GMOD/jbrowse-plugin-msaview/commit/39b1e9cc674e25da6944f7b62001dcacd3a20009))
+
 ## [5.22.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v5.21.0...v5.22.0) (2026-12-02)
 
 ### Documentation
