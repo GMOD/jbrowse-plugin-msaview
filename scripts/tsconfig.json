@@ -10,5 +10,5 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["generateSchema.ts", "snapshotSchema.ts", "statedocs/*.ts"]
+  "include": ["autogen.ts", "autogen/*.ts", "configManifest.ts"]
 }

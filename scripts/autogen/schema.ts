@@ -1,23 +1,17 @@
 // Writes schema/*.schema.json and schema/*.md from the types of the MsaView
-// snapshot and the session spec. `--check` writes nothing and fails on a stale
-// file.
-//
-//   pnpm schema
-//   pnpm schema:check
-//
-// scripts/tsconfig.schema.json points react-msaview at the source the npm
-// package ships, which keeps its members' defaults and doc comments.
+// snapshot and the session spec. scripts/tsconfig.schema.json points
+// react-msaview at the source the npm package ships, which keeps its members'
+// defaults and doc comments.
 
-import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
-import path from 'node:path'
 
+import { formatter, writeFiles } from '@jbrowse/autogen'
+import {
+  generateSchemas,
+  schemaMarkdown,
+} from '@jbrowse/autogen/snapshot-schema'
 import * as ts from 'typescript'
 
-import { generateSchemas, schemaMarkdown } from './snapshotSchema.ts'
-
-const OUT_DIR = 'schema'
-const REGENERATE = 'pnpm schema'
 const expandedPackages = ['/react-msaview/', '/msa-parsers/']
 
 function liftedKeys() {
@@ -81,43 +75,21 @@ const generated = generateSchemas('scripts/tsconfig.schema.json', [
   },
 ])
 
-function formatted(file: string, content: string) {
-  return execFileSync('node_modules/.bin/oxfmt', [`--stdin-filepath=${file}`], {
-    input: content,
-    encoding: 'utf8',
-  })
-}
-
-const outputs = generated
-  .flatMap(entry => [
-    {
-      file: path.join(OUT_DIR, `${entry.target.name}.schema.json`),
-      content: `${JSON.stringify(entry.schema, null, 2)}\n`,
-    },
-    {
-      file: path.join(OUT_DIR, `${entry.target.name}.md`),
-      content: schemaMarkdown(
-        entry,
-        REGENERATE,
-        generated.find(base => base.target.name === entry.target.extends),
-      ),
-    },
-  ])
-  .map(({ file, content }) => ({ file, content: formatted(file, content) }))
-
-if (process.argv.includes('--check')) {
-  const stale = outputs.filter(
-    ({ file, content }) =>
-      !fs.existsSync(file) || fs.readFileSync(file, 'utf8') !== content,
-  )
-  for (const { file } of stale) {
-    console.error(`${file} is stale: run \`${REGENERATE}\``)
-  }
-  process.exitCode = stale.length > 0 ? 1 : 0
-} else {
-  fs.mkdirSync(OUT_DIR, { recursive: true })
-  for (const { file, content } of outputs) {
-    fs.writeFileSync(file, content)
-    console.log(file)
-  }
-}
+writeFiles(
+  generated
+    .flatMap(entry => [
+      {
+        file: `schema/${entry.target.name}.schema.json`,
+        content: `${JSON.stringify(entry.schema, null, 2)}\n`,
+      },
+      {
+        file: `schema/${entry.target.name}.md`,
+        content: schemaMarkdown(
+          entry,
+          'pnpm autogen',
+          generated.find(base => base.target.name === entry.target.extends),
+        ),
+      },
+    ])
+    .map(formatter('node_modules/.bin/oxfmt')),
+)
