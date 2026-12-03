@@ -103,9 +103,11 @@ function sessionUrl(msa: string, treeMetadata: string, protein: string) {
   return `${HOST}?config=${encodeURIComponent(CONFIG)}&session=encoded-${encoded}`
 }
 
+// protein3d 3.0 places each residue's index into the color object's domain,
+// 3.1 the accession itself
 interface Placed {
   entityId: string
-  byLabelSeqId: Map<number, number>
+  byLabelSeqId: Map<number, number | string>
 }
 
 interface ContractWindow {
@@ -129,7 +131,10 @@ interface ContractWindow {
         statusMessage?: string
         mappedEntity?: { entityId: string; seq: string; seqIds: number[] }
         placedValues?: Placed
+        // protein3d 3.0 alone
         alignmentDomainStatus?: { placedSites?: Placed }
+        // in 3.1, the sites are the alignmentSite lookup column here
+        variantEffectStatuses?: Record<string, { placed?: Placed } | undefined>
       }[]
       molstarPluginContext?: {
         state: {
@@ -154,7 +159,10 @@ function readContract(page: Page) {
     const structure = protein?.structures?.[0]
     const entity = structure?.mappedEntity
     const placed = structure?.placedValues
-    const sites = structure?.alignmentDomainStatus?.placedSites
+    const sitesFrom31 = !!structure && !('alignmentDomainStatus' in structure)
+    const sites = sitesFrom31
+      ? structure.variantEffectStatuses?.alignmentSite?.placed
+      : structure?.alignmentDomainStatus?.placedSites
     const cells = protein?.molstarPluginContext?.state.data.cells
     const sessionTracks = JSON.parse(
       JSON.stringify(session?.sessionTracks ?? []),
@@ -186,13 +194,19 @@ function readContract(page: Page) {
         entityId: placed.entityId,
         byLabelSeqId: Object.fromEntries(placed.byLabelSeqId),
       },
+      sitesFrom31,
       sites: sites && {
         entityId: sites.entityId,
         byLabelSeqId: Object.fromEntries(sites.byLabelSeqId),
       },
+      // 3.0 draws the sites under its own tag, 3.1 as a residue mark
       sticks: cells
         ? [...cells.values()].filter(c =>
-            c.transform.tags?.includes('jbrowse-alignment-sites'),
+            c.transform.tags?.some(
+              tag =>
+                tag === 'jbrowse-alignment-sites' ||
+                tag === 'jbrowse-residue-marks',
+            ),
           ).length
         : 0,
     }
@@ -313,13 +327,15 @@ run('the connectedDomains contract with protein3d', () => {
   })
 
   test('the heme site draws as sticks, His92 in its color', () => {
-    const { entity, sites, features, color, sticks } = state
+    const { entity, sites, sitesFrom31, features, color, sticks } = state
     expect(sticks).toBeGreaterThan(0)
     const heme = features.find(f => /heme binding/i.test(f.name))!
     expect(entity?.seq[entity.seqIds.indexOf(HEME_HIS)]).toBe('H')
     expect(sites?.entityId).toBe(entity?.entityId)
     expect(sites?.byLabelSeqId[HEME_HIS]).toBe(
-      color?.scale.domain.indexOf(heme.accession),
+      sitesFrom31
+        ? heme.accession
+        : color?.scale.domain.indexOf(heme.accession),
     )
   })
 })
