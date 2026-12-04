@@ -597,6 +597,13 @@ alignment, `encoding.color` paints each label and `encoding.text` names the
 - `blob`: `string`
 - `handleId`: `string`
 
+### LiftedSpelling
+
+an 11.x member a lift read, and the 12.0 spelling the viewer reads it as
+
+- `from` (required): `string`
+- `to` (required): `string`
+
 ### LiveFeature
 
 `object`
@@ -908,12 +915,13 @@ the tree beside the rows: the order its children draw in, and its root
 
 ### SnapshotInput
 
-What a snapshot wrote at its top level that a lift did not read: `keys`, which
-the model checks against its own properties, and `notes` on an 11.x key written
-beside its 12.0 spelling
+What a snapshot wrote at its top level: `keys`, the ones a lift did not read,
+which the model checks against its own properties, `notes` on an 11.x key
+written beside its 12.0 spelling, and `lifted`, each 11.x member a lift read
 
 - `keys` (required): `string[]`
 - `notes` (required): `string[]`
+- `lifted` (required): `LiftedSpelling[]`
 
 ### SpanSpec
 

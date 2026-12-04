@@ -1496,6 +1496,20 @@
       },
       "additionalProperties": false
     },
+    "LiftedSpelling": {
+      "description": "an 11.x member a lift read, and the 12.0 spelling the viewer reads it as",
+      "type": "object",
+      "properties": {
+        "from": {
+          "type": "string"
+        },
+        "to": {
+          "type": "string"
+        }
+      },
+      "required": ["from", "to"],
+      "additionalProperties": false
+    },
     "LiveFeature": {
       "type": "object",
       "additionalProperties": false
@@ -2150,7 +2164,7 @@
       "enum": ["linear", "log", "ordinal", "threshold", "identity"]
     },
     "SnapshotInput": {
-      "description": "What a snapshot wrote at its top level that a lift did not read: `keys`,\nwhich the model checks against its own properties, and `notes` on an 11.x\nkey written beside its 12.0 spelling",
+      "description": "What a snapshot wrote at its top level: `keys`, the ones a lift did not\nread, which the model checks against its own properties, `notes` on an\n11.x key written beside its 12.0 spelling, and `lifted`, each 11.x member\na lift read",
       "type": "object",
       "properties": {
         "keys": {
@@ -2164,9 +2178,15 @@
           "items": {
             "type": "string"
           }
+        },
+        "lifted": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/LiftedSpelling"
+          }
         }
       },
-      "required": ["keys", "notes"],
+      "required": ["keys", "notes", "lifted"],
       "additionalProperties": false
     },
     "SpanSpec": {
