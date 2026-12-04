@@ -20,5 +20,5 @@ checks that guard it: `agent-docs/host-compatibility.md`.
   `schema/MsaViewSessionSpec.md` before writing a session spec entry.** Each
   lists every member with its type, default and doc comment, and the
   `.schema.json` beside it validates one. `pnpm autogen` regenerates them and
-  `docs/models/` from the source, and CI fails on a stale file; DEVELOPERS.md
+  `docs/models/` from the source, and CI fails on a stale file; DEVELOPING.md
   covers the config manifest.

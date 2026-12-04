@@ -253,13 +253,6 @@ one at launch ([alignments from a gene](alignments-from-a-gene.md)).
 `treeMetadataFilehandle` pass through untouched as react-msaview snapshot
 properties; react-msaview's `docs/layers.md` documents them.
 
-A launch written for react-msaview 11 still opens as it did: the view reads
-`residueColor`, `drawNodeBubbles`, `labelsAlignRight`, `showBranchLen`,
-`encodings`, `trackHeights` and the other 11.x keys into their 12.0 spellings,
-and lists each one it read in [notices](#notices). The
-[Upgrading from 11](https://github.com/GMOD/react-msaview/blob/main/docs/layers.md#upgrading-from-11)
-tables map every 11.x spelling to its 12.0 one.
-
 Write every argument directly on the view entry. The MsaView model keeps the
 sources that need resolving at launch (`msaFileLocation`, `msaIndexedLocation`)
 in an internal `init` property that the extension point fills in, so a spec
@@ -284,13 +277,15 @@ never names `init` itself. The same holds for the genome view beside it: JBrowse
 
 ### `searchParams`
 
-| Field           | Required | Description                                                          |
-| --------------- | -------- | -------------------------------------------------------------------- |
-| `searchProgram` | No       | `phmmer` or `blastp` (the default)                                   |
-| `blastDatabase` | Yes      | a database of that program's, see `consts.ts`                        |
-| `accession`     | No       | UniProt accession to fetch the query from                            |
-| `maxHits`       | No       | hits to keep, 100 when omitted                                       |
-| `msaAlgorithm`  | blastp   | the aligner for blastp's hits, `browser` included; phmmer needs none |
+| Field                | Required | Description                                                          |
+| -------------------- | -------- | -------------------------------------------------------------------- |
+| `searchProgram`      | No       | `phmmer` or `blastp` (the default)                                   |
+| `blastDatabase`      | Yes      | a database of that program's, see `consts.ts`                        |
+| `accession`          | No       | UniProt accession to fetch the query from                            |
+| `maxHits`            | No       | hits to keep, 100 when omitted                                       |
+| `proteinSequence`    | No       | the query itself, in place of `accession`                            |
+| `selectedTranscript` | No       | the transcript the query was translated from                         |
+| `msaAlgorithm`       | blastp   | the aligner for blastp's hits, `browser` included; phmmer needs none |
 
 The query comes from `proteinSequence`, else is fetched for `accession`, else is
 translated from the view's `connectedTranscript`. The name `searchParams` is the

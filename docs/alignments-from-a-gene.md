@@ -13,7 +13,7 @@ lights its codon.
 - **BLAST query**: search EBI with blastp or phmmer and align the hits. The
   route for a gene with no resolvable symbol. Its Manual option links out to
   NCBI's own BLAST page for `nr`, which no browser can query directly
-  ([BLAST](blast.md) explains why).
+  ([why the searches run at EBI](#searching-searchparams)).
 - **Pre-loaded MSA datasets**: alignments the site's config provides
   ([your own alignments](your-own-alignments.md#a-dataset-for-every-gene)).
 - **Manual upload**: an MSA or tree file of your own.
@@ -105,6 +105,50 @@ file layout.
 The dialog's BLAST tab reached declaratively: a similarity search of UniProtKB
 at EBI, then an alignment of what it found.
 
+The search runs at **EBI**, not NCBI: NCBI's `Blast.cgi` sends no
+`Access-Control-Allow-Origin` header to any origin but its own, so a browser
+cannot read a response from it. No plugin version can fix that.
+
+### The searches
+
+- **blastp** finds local alignments against a database. The plugin strips the
+  pairwise alignments and aligns the hits together afterwards.
+- **phmmer** scores every database sequence against a profile of your query, so
+  the hits come back already aligned, and it is more sensitive for remote
+  homologs. It returns fewer distinct targets than blastp.
+- A **UniRef cluster** is looked up, not searched, so it returns in seconds. It
+  reaches sequences within 50% or 90% identity, and nothing beyond.
+
+The default database is `swissprot`, about one curated entry per protein per
+species. `uniprotkb` is everything, mostly unreviewed near-duplicates;
+`uniprotrefprot` is one proteome per species; phmmer's `rp15` to `rp75` thin the
+reference proteomes so no two are more than 15% to 75% similar, which spreads
+the hits across the tree of life instead of piling them on mammals.
+
+The cost is EBI's queue, not the search: a blastp against swissprot took 36
+seconds, and phmmer jobs 12 to 15 minutes. For a launch that needs no job, use
+the Orthologs tab with the in-browser aligner.
+
+### NCBI's `nr`: the manual route
+
+Choose **Manual** on the BLAST tab. It opens NCBI's search page with your
+protein filled in. Run BLAST there, click "Multiple Alignment" for COBALT, and
+paste the `.aln` (and optionally the `.nh` tree) back into the dialog. The
+plugin finds the row holding your protein by its sequence, so nothing needs
+typing.
+
+### Contact email
+
+EBI wants a contact address on every job. The plugin ships with the JBrowse
+project's, which suits demo volume. A busy site sets its own in the BLAST
+settings dialog (gear icon), stored in `localStorage` as `msa-ebiContactEmail`
+and used for the alignment jobs too.
+
+The measurements and the reasons behind these choices are in
+[agent-docs/blast-design.md](../agent-docs/blast-design.md).
+
+### In a session spec
+
 phmmer's `rp15` database is the widest net the search offers: UniProt's
 reference proteomes thinned to representatives no more than 15% similar, so
 every hit is a different corner of the tree of life. phmmer aligns as it
@@ -121,5 +165,4 @@ session=spec-{"views":[{
 Search programs sit behind one interface, `SearchBackend` in
 `utils/homologSearch.ts`: a request in, hits out, aligned or not. A self-hosted
 DIAMOND or MMseqs2 endpoint would be a third entry in `searchBackends` returning
-bare hits, and nothing downstream of it would change. [BLAST](blast.md) covers
-why the searches run at EBI and what they cost.
+bare hits, and nothing downstream of it would change.

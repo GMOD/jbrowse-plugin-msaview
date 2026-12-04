@@ -207,4 +207,4 @@ offers it once the view is connected and the query row has domains.
   ([parameters](launching.md#everything-else))
 
 The README's demo connects all three views to one genome view;
-[launching](launching.md#the-galleries-first-link-taken-apart) takes it apart.
+[launching](launching.md#the-gallerys-first-link-taken-apart) takes it apart.
