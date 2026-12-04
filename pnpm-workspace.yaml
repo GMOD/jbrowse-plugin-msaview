@@ -19,4 +19,4 @@ minimumReleaseAgeExclude:
   - '@jbrowse/plugin-linear-genome-view@5.0.0-beta.19'
   - '@jbrowse/render-core@5.0.0-beta.19'
   - '@typescript-eslint/parser@8.74.0'
-  - '@jbrowse/autogen@1.1.0'
+  - '@jbrowse/autogen@1.2.1'

@@ -28,8 +28,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.15.0(supports-color@7.2.0))
       '@jbrowse/autogen':
-        specifier: ^1.1.0
-        version: 1.1.0
+        specifier: ^1.2.1
+        version: 1.2.1
       '@jbrowse/core':
         specifier: 5.0.0-beta.19
         version: 5.0.0-beta.19(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.0)(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.0)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)
@@ -579,8 +579,8 @@ packages:
   '@jbrowse/add-track-core@5.0.0-beta.22':
     resolution: {integrity: sha512-S5nWtTG2bb/aQHyEwjisGD6zRfnsXcyx+w4bLZnaaio+xTqQwiCZTl1cZ0/OcYBp8lzM4demTjgp6N8NpXgm3w==}
 
-  '@jbrowse/autogen@1.1.0':
-    resolution: {integrity: sha512-9CV5FsgjXfAMOytc+sjTJmy42LgbKjHxG9OInnpmOvIpVZgg/EkPpi3949ti8xd9SjvRIDxanY9e8FiI0n65xQ==}
+  '@jbrowse/autogen@1.2.1':
+    resolution: {integrity: sha512-pG3TmuHldH/2OCQ75Rfsh4BvX81Q2q4id/U08HIu9OPA9ty5ahXEmDsBdqW4R2Tbpj5OOj0HUqT/IzGKvFxTJw==}
     engines: {node: '>=22.15.0'}
 
   '@jbrowse/cigar-utils@5.0.0-beta.22':
@@ -3910,7 +3910,7 @@ snapshots:
 
   '@jbrowse/add-track-core@5.0.0-beta.22': {}
 
-  '@jbrowse/autogen@1.1.0': {}
+  '@jbrowse/autogen@1.2.1': {}
 
   '@jbrowse/cigar-utils@5.0.0-beta.22': {}
 
