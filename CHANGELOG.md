@@ -1,3 +1,22 @@
+## [5.24.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v5.23.0...v5.24.0) (2026-12-04)
+
+### Chores
+
+- Pnpm autogen writes schema/ and docs/models/ with @jbrowse/autogen 1.1.0, in place of the copied generators, and pnpm autogen --check replaces schema:check and statedocs:check in CI ([bf9fca1](https://github.com/GMOD/jbrowse-plugin-msaview/commit/bf9fca13a83e819a71d137bb7d3497020fbbcded))
+- @jbrowse/autogen 1.2.1, whose generators stop on an import of the repo's source that does not resolve, where its types used to print as any ([0cdfa77](https://github.com/GMOD/jbrowse-plugin-msaview/commit/0cdfa776e10084eb76a5cbde332ab920fd7008b5))
+
+### Documentation
+
+- Each MsaView property a session can hold has a doc comment, so schema/MsaView.md and docs/models describe connectedViewId, connectedFeature, the launch params, init and the rest ([99d8651](https://github.com/GMOD/jbrowse-plugin-msaview/commit/99d8651942a05ce0daccebbd28c75d02f30ab85c))
+
+### Features
+
+- Schema/ holds a JSON Schema and a one-line-per-member reference for the MsaView view snapshot and the session spec, and docs/models/ the state model's members, generated from the source ([9c4c2e0](https://github.com/GMOD/jbrowse-plugin-msaview/commit/9c4c2e070aa76dfffa7e53ed2332a3bf3c163bfb))
+- The schema generator can leave root members out and add constant ones, in step with react-msaview's copy ([dfec568](https://github.com/GMOD/jbrowse-plugin-msaview/commit/dfec5681fb74b1e246a44e706245cc2286f3b115))
+- ConnectedFeature is typed as the plain JSON record a launch writes, so the schema reads it as Record<string, any>, and the generator reads a parameter's default ([f75501d](https://github.com/GMOD/jbrowse-plugin-msaview/commit/f75501df523c93ff64ccbdbac0a4ff136c17484b))
+- LaunchCompleted and embeddedMode show their defaults, false and true, as the schema generator reads mobx-state-tree's shorthand defaults ([da5b18d](https://github.com/GMOD/jbrowse-plugin-msaview/commit/da5b18de711903399c0c935549943d5711dd7e48))
+- React-msaview 12.2.0, whose spec takes highlights, region and columnTracks in the shorthand or the snapshot's form, and whose unreadMembers lists each 11.x member a lift read ([06b15b6](https://github.com/GMOD/jbrowse-plugin-msaview/commit/06b15b6564f7f3dfc42cc5fb31bef7abd81b5e25))
+
 ## [5.23.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v5.22.0...v5.23.0) (2026-12-03)
 
 ### Bug Fixes
