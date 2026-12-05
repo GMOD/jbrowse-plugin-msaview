@@ -15,11 +15,11 @@ https://jbrowse.org/code/jb2/main/?config=config.json&session=spec-{"views":[{"t
 
 `msa` takes the url of a FASTA, Stockholm or Clustal file, and `tree` a Newick
 tree's. Either also takes the text itself. Each source has one spelling: `msa`,
-`tree`, `query`, `blastParams` and `connectedTranscript`. The long forms
-`msaFileLocation`, `data.msa`, `treeFileLocation`, `data.tree`, `querySeqName`,
-`searchParams` and `connectedFeature` are read with a [notice](#notices) naming
-the spelling to write, and two spellings of one source naming different values
-refuse the launch. [Parameters](#short-forms) lists the other short forms.
+`tree`, `blastParams` and `connectedTranscript`. The long forms
+`msaFileLocation`, `data.msa`, `treeFileLocation`, `data.tree`, `searchParams`
+and `connectedFeature` are read with a [notice](#notices) naming the spelling to
+write, and two spellings of one source naming different values refuse the
+launch. [Parameters](#short-forms) lists the other short forms.
 [Your own alignments](your-own-alignments.md) covers the other ways to hand the
 view an alignment you made.
 
@@ -43,9 +43,11 @@ session=spec-{"views":[
 ```
 
 For an alignment file, also name the row that is the transcript's protein with
-`query` (long form `querySeqName`). For an `orthologParams` or `blastParams`
-launch that names no `proteinSequence`, the translated transcript becomes the
-query row.
+`querySeqName`, or with `query`, which also makes it `relativeTo` and the row of
+every highlight, region and column track that names none. Where the two name
+different rows, `querySeqName` is the connected row and a notice says so. For an
+`orthologParams` or `blastParams` launch that names no `proteinSequence`, the
+translated transcript becomes the query row.
 
 A lookup that misses, or cannot run because the genome view is absent or has no
 gene track open, ends a search or ortholog launch with an error naming what is
@@ -224,6 +226,7 @@ one at launch ([alignments from a gene](alignments-from-a-gene.md)).
 | `query`               | The row the spec is about, see [short forms](#short-forms)             |
 | `connectedViewId`     | ID of the connected LinearGenomeView                                   |
 | `connectedTranscript` | A transcript id looked up in the connected view, the exon model        |
+| `querySeqName`        | The row that is the connected transcript's protein, `query`'s default  |
 | `querySeqOffset`      | Transcript residues before that row's first residue, for a trimmed row |
 | `domainsOnGenome`     | Add the query row's domains to the connected genome view once loaded   |
 | `zoomToBaseLevel`     | A column click zooms the genome view to the codon, not only centers it |
@@ -386,7 +389,7 @@ reading without them:
   message is the view's `error`.
 - The linked transcript does not map to the genome, with the reason: no CDS, no
   strand, a CDS spanning a chromosome.
-- `query` names no row of a linked alignment.
+- `querySeqName` names no row of a linked alignment.
 - The protein domains failed to load from NCBI, or loaded for some rows only.
 - What a launch left out, such as species names NCBI did not answer for, and
   parts of a stored view that expired from browser storage.

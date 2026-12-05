@@ -1,5 +1,6 @@
 import { isMsaView } from '../MsaViewPanel/isMsaView'
 import { launchMsaView } from '../utils/launchMsaView'
+import { transcriptIdMatches } from '../utils/transcriptId'
 
 import type {
   BlastParams,
@@ -14,7 +15,7 @@ import type { FacetSpec, HighlightShorthand, MsaSpec } from 'react-msaview'
 /**
  * The members a session spec's `MsaView` entry writes that the view's snapshot
  * does not hold, or holds in another type. Every other snapshot member passes
- * through as written. Each source has one spelling: `msa`, `tree`, `query`,
+ * through as written. Each source has one spelling: `msa`, `tree`,
  * `blastParams` and `connectedTranscript`; the long forms below are read with
  * a notice, and two spellings of one source naming different values refuse
  * the launch.
@@ -68,6 +69,16 @@ interface LaunchMembers {
   treeFileLocation?: { uri: string }
   /** @deprecated the spec's old name for `blastParams`: write that */
   searchParams?: BlastParams
+  /**
+   * @deprecated visible column indices, read as alignment columns in
+   * `highlights`: write those
+   */
+  highlightColumns?: number[]
+  /**
+   * @deprecated the long form of `connectedTranscript`, the transcript's exon
+   * model: write the transcript id there
+   */
+  connectedFeature?: Record<string, unknown>
 }
 
 /** what a session spec's `MsaView` entry may write */
@@ -82,14 +93,29 @@ type LaunchMsaViewArgs = MsaViewSessionSpec & {
  * The one value the spellings of a source give, refusing two that differ
  * rather than reading one in the other's place
  */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/** whether two JSON values hold the same members, in any key order */
+function sameValue(a: unknown, b: unknown): boolean {
+  return Array.isArray(a) && Array.isArray(b)
+    ? a.length === b.length && a.every((value, i) => sameValue(value, b[i]))
+    : isRecord(a) && isRecord(b)
+      ? Object.keys(a).length === Object.keys(b).length &&
+        Object.keys(a).every(key => sameValue(a[key], b[key]))
+      : a === b
+}
+
 function oneValue<T>(to: string, written: [string, T | undefined][]) {
   const given = written.filter((entry): entry is [string, T] => !!entry[1])
-  if (new Set(given.map(([, value]) => JSON.stringify(value))).size > 1) {
+  const first = given[0]?.[1]
+  if (given.some(([, value]) => !sameValue(value, first))) {
     throw new Error(
       `${given.map(([name]) => name).join(' and ')} name different sources: write ${to} alone`,
     )
   }
-  return given[0]?.[1]
+  return first
 }
 
 /** a notice on each long form a launch wrote, naming the spelling it is read as */
@@ -112,7 +138,6 @@ function oneSpelling({
   msaFileLocation,
   treeFileLocation,
   searchParams,
-  querySeqName,
   data,
   highlightColumns,
   ...args
@@ -137,20 +162,24 @@ function oneSpelling({
       ['data.tree', dataTree],
       ['treeFileLocation', treeFileLocation?.uri],
     ],
-    query: [
-      ['query', args.query],
-      ['querySeqName', querySeqName],
-    ],
   } satisfies Record<string, [string, string | undefined][]>
   const blast: [string, BlastParams | undefined][] = [
     ['blastParams', args.blastParams],
     ['searchParams', searchParams],
   ]
-  const { connectedTranscript, connectedFeature } = args
+  const { connectedTranscript, connectedFeature, query, querySeqName } = args
   if (
     connectedTranscript &&
     connectedFeature &&
-    !Object.values(connectedFeature).includes(connectedTranscript)
+    !transcriptIdMatches(
+      [
+        connectedFeature.name,
+        connectedFeature.id,
+        connectedFeature.transcript_id,
+        connectedFeature.uniqueId,
+      ],
+      connectedTranscript,
+    )
   ) {
     throw new Error(
       `connectedTranscript ${connectedTranscript} and connectedFeature name different transcripts: write connectedTranscript alone`,
@@ -163,7 +192,6 @@ function oneSpelling({
       ...(highlights.length > 0 ? { highlights } : {}),
       msa: oneValue('msa', sources.msa),
       tree: oneValue('tree', sources.tree),
-      query: oneValue('query', sources.query),
       blastParams: oneValue('blastParams', blast),
     },
     notices: [
@@ -171,6 +199,11 @@ function oneSpelling({
         longFormNotices(written, to),
       ),
       ...longFormNotices(blast, 'blastParams'),
+      ...(query && querySeqName && query !== querySeqName
+        ? [
+            `querySeqName ${querySeqName} is the row connected to the genome, and query ${query} the row relativeTo, the highlights, the region and the column tracks read`,
+          ]
+        : []),
       ...(highlightColumns?.length
         ? [
             'highlightColumns names visible column indices, which the launch read as alignment columns in highlights: write highlights',
@@ -194,7 +227,7 @@ export default function LaunchMsaViewExtensionPointF(
       const { session, placement, msaIndexedLocation, msaName, ...written } =
         args
       const { spec, notices } = oneSpelling(written)
-      const { msa, query, blastParams, ...rest } = spec
+      const { msa, querySeqName, blastParams, ...rest } = spec
 
       // `orthologParams` and `blastParams` name no alignment at all: the view
       // builds one at launch, the dialog's Orthologs and BLAST tabs reached
@@ -210,10 +243,15 @@ export default function LaunchMsaViewExtensionPointF(
       // expandSpec writes. An init whose every field is undefined still reads
       // as a launch in flight, so a launch needing none carries none.
       const msaUrl = msa && !msa.includes('\n') ? msa : undefined
-      const init = { msaUrl, msaIndexedLocation, msaName, querySeqName: query }
+      const init = {
+        msaUrl,
+        msaIndexedLocation,
+        msaName,
+        querySeqName: querySeqName ?? rest.query,
+      }
       const { expandSpec } = await import('react-msaview')
       const view = await launchMsaView(session, {
-        ...expandSpec({ ...rest, query, ...(msaUrl ? {} : { msa }) }),
+        ...expandSpec({ ...rest, ...(msaUrl ? {} : { msa }) }),
         placement,
         ...(blastParams ? { blastParams } : {}),
         ...(Object.values(init).some(v => v !== undefined) ? { init } : {}),

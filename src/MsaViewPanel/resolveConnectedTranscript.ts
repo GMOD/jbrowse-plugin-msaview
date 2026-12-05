@@ -6,6 +6,7 @@ import { transaction, untracked } from 'mobx'
 
 import { fetchSeq } from '../LaunchMsaView/components/fetchSeq'
 import { getTranscriptFeatures } from '../LaunchMsaView/util'
+import { transcriptIdMatches } from '../utils/transcriptId'
 import { errorMessage } from './util'
 
 import type {
@@ -42,18 +43,16 @@ interface GenomeView {
   dynamicBlocks?: { contentBlocks?: Region[] }
 }
 
-function stripVersion(id: string) {
-  return id.replace(/\.\d+$/, '')
-}
-
 function transcriptMatches(transcript: Feature, id: string) {
-  const target = stripVersion(id)
-  return [
-    transcript.get('name'),
-    transcript.get('id'),
-    transcript.get('transcript_id'),
-    transcript.id(),
-  ].some(c => typeof c === 'string' && (c === id || stripVersion(c) === target))
+  return transcriptIdMatches(
+    [
+      transcript.get('name'),
+      transcript.get('id'),
+      transcript.get('transcript_id'),
+      transcript.id(),
+    ],
+    id,
+  )
 }
 
 function plainRegions(regions: Region[]) {

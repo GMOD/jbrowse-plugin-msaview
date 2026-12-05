@@ -229,18 +229,31 @@ test('each long form of a source is read with a notice naming its one spelling',
   const view = await launchedView({
     data: { msa },
     treeFileLocation: { uri: 'https://example.com/t.nh' },
-    querySeqName: 'Human',
+    searchParams: { blastDatabase: 'rp15', accession: 'P04637' },
   })
-  expect(view.querySeqName).toBe('Human')
-  expect(view.relativeTo).toBe('Human')
   expect(view.notices).toEqual([
     'data.msa is the long form of msa, which the launch read: write msa',
     'treeFileLocation is the long form of tree, which the launch read: write tree',
-    'querySeqName is the long form of query, which the launch read: write query',
+    'searchParams is the long form of blastParams, which the launch read: write blastParams',
   ])
 })
 
-test('two spellings of one source naming different values refuse the launch, and alike they read as one', async () => {
+test('querySeqName names the connected row alone, as 5.24 read it, and query the row the spec is about', async () => {
+  const connected = await launch({ msa, querySeqName: 'Human' })
+  expect(connected.init).toMatchObject({ querySeqName: 'Human' })
+  expect('relativeTo' in connected).toBe(false)
+  const view = await launchedView({
+    msa,
+    query: 'Mouse',
+    querySeqName: 'Human',
+  })
+  expect(view.relativeTo).toBe('Mouse')
+  expect(view.notices).toEqual([
+    'querySeqName Human is the row connected to the genome, and query Mouse the row relativeTo, the highlights, the region and the column tracks read',
+  ])
+})
+
+test('two spellings of one source naming different values refuse the launch, and alike in any key order they read as one', async () => {
   await expect(
     launch({ msa, msaFileLocation: { uri: 'https://example.com/a.fa' } }),
   ).rejects.toThrow(
@@ -253,8 +266,20 @@ test('two spellings of one source naming different values refuse the launch, and
       connectedFeature: { id: 'NM_2' },
     }),
   ).rejects.toThrow('name different transcripts')
-  const snapshot = await launch({ msa, query: 'Human', querySeqName: 'Human' })
-  expect(snapshot.relativeTo).toBe('Human')
+  const versioned = await launch({
+    msa,
+    connectedTranscript: 'NM_000546.6',
+    connectedFeature: { name: 'NM_000546' },
+  })
+  expect(versioned.connectedTranscript).toBe('NM_000546.6')
+  const searched = await launch({
+    blastParams: { blastDatabase: 'rp15', accession: 'P04637' },
+    searchParams: { accession: 'P04637', blastDatabase: 'rp15' },
+  })
+  expect(searched.blastParams).toEqual({
+    blastDatabase: 'rp15',
+    accession: 'P04637',
+  })
 })
 
 test('a launch key nothing reads is a notice', async () => {

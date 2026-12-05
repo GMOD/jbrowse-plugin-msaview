@@ -35,14 +35,14 @@ session=spec-{"views":[
   {"type":"MsaView","placement":"splitRight",
    "msa":"https://example.org/p53-family.afa",
    "tree":"https://example.org/p53-family.nh",
-   "connectedViewId":"lgv1","connectedTranscript":"NM_000546.6","query":"Human"}
+   "connectedViewId":"lgv1","connectedTranscript":"NM_000546.6","querySeqName":"Human"}
 ]}
 ```
 
-A link has no dialog to find the query row, so `query` names it. If that row
-starts partway into the protein, `querySeqOffset` gives the transcript residues
-before its first one, or the mapping is off by that many codons. The server
-hosting the files must send `Access-Control-Allow-Origin`.
+A link has no dialog to find the query row, so `querySeqName` names it. If that
+row starts partway into the protein, `querySeqOffset` gives the transcript
+residues before its first one, or the mapping is off by that many codons. The
+server hosting the files must send `Access-Control-Allow-Origin`.
 [Launching](launching.md) covers `highlights`, `region`, `columnTracks` and
 placement.
 
@@ -172,7 +172,7 @@ random-reads one alignment out of the same kind of file:
 
 ```
 {"type":"MsaView","msaIndexedLocation":{"uri":"https://example.org/genes.fa.gz"},"msaName":"TP53",
- "connectedViewId":"lgv1","connectedTranscript":"ENST00000269305.9","query":"hg38"}
+ "connectedViewId":"lgv1","connectedTranscript":"ENST00000269305.9","querySeqName":"hg38"}
 ```
 
 Beside `genes.fa.gz` the plugin expects `genes.fa.gz.gzi` and `genes.fa.gz.idx`,
