@@ -8,8 +8,9 @@ whole description.
 A snapshot of the plugin's MsaView model: a `views` entry of a JBrowse session,
 and what `session.addView('MsaView', snapshot)` takes. It holds react-msaview's
 MsaView members and the plugin's own (the connected genome view, the launch
-parameters). Keys the model does not declare are dropped on load without an
-error, so the schema rejects them.
+parameters). The model reads a retired react-msaview spelling into its current
+key on load and lists it in `liftedSpellings`, and reads no other key it does
+not declare, which `dataWarnings` names, so the schema rejects them.
 
 Each line reads `name`: `type`, default — the first paragraph of its doc
 comment. A type name refers to a section under Types.
@@ -187,10 +188,6 @@ comment. A type name refers to a section under Types.
 - `facet`: `RowFacet` — bands of rows under a label per value of a `rowData`
   field, `{field, sort?}`, where `sort` lists the values whose bands lead. A
   field name is shorthand for `{field}`. See docs/layers.md
-- `snapshotInput`: `SnapshotInput` — the top-level keys the loaded snapshot
-  wrote and notes on an 11.x key written beside its 12.0 spelling, set as the
-  model reads a snapshot and left out of the one it writes, so `dataWarnings`
-  can name a key no property reads
 - `displayName`: `string` — displayName is displayed in the header of the view,
   or assembly names being used if none is specified
 - `minimized`: `boolean` — collapse the view to its header bar and keep it in
@@ -239,69 +236,62 @@ comment. A type name refers to a section under Types.
 - `domainsOnGenome`: `boolean`, default `false` — a launch asking for the
   domains on the genome: once the connected view and the query row's domains are
   both there, the view adds the domain track and clears this
-- `residueColor` (deprecated): `any` — A react-msaview 11.x spelling: the model
-  reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts).
-  Write the 12.0 key.
-- `bgColor` (deprecated): `any` — A react-msaview 11.x spelling: the model reads
-  it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the
+- `residueColor` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
   12.0 key.
-- `colorSchemeName` (deprecated): `any` — A react-msaview 11.x spelling: the
-  model reads it into its 12.0 key on load (react-msaview's
-  src/liftSpellings.ts). Write the 12.0 key.
-- `customColorScheme` (deprecated): `any` — A react-msaview 11.x spelling: the
-  model reads it into its 12.0 key on load (react-msaview's
-  src/liftSpellings.ts). Write the 12.0 key.
-- `domainFill` (deprecated): `any` — A react-msaview 11.x spelling: the model
-  reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts).
-  Write the 12.0 key.
-- `subFeatureRows` (deprecated): `any` — A react-msaview 11.x spelling: the
-  model reads it into its 12.0 key on load (react-msaview's
-  src/liftSpellings.ts). Write the 12.0 key.
-- `turnedOffTracks` (deprecated): `any` — A react-msaview 11.x spelling: the
-  model reads it into its 12.0 key on load (react-msaview's
-  src/liftSpellings.ts). Write the 12.0 key.
-- `trackHeights` (deprecated): `any` — A react-msaview 11.x spelling: the model
-  reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts).
-  Write the 12.0 key.
-- `rowTransform` (deprecated): `any` — A react-msaview 11.x spelling: the model
-  reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts).
-  Write the 12.0 key.
-- `treeOrder` (deprecated): `any` — A react-msaview 11.x spelling: the model
-  reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts).
-  Write the 12.0 key.
-- `treeRoot` (deprecated): `any` — A react-msaview 11.x spelling: the model
-  reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts).
-  Write the 12.0 key.
-- `encodings` (deprecated): `any` — A react-msaview 11.x spelling: the model
-  reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts).
-  Write the 12.0 key.
-- `drawNodeBubbles` (deprecated): `any` — A react-msaview 11.x spelling: the
-  model reads it into its 12.0 key on load (react-msaview's
-  src/liftSpellings.ts). Write the 12.0 key.
-- `drawNodeLabels` (deprecated): `any` — A react-msaview 11.x spelling: the
-  model reads it into its 12.0 key on load (react-msaview's
-  src/liftSpellings.ts). Write the 12.0 key.
-- `drawLabels` (deprecated): `any` — A react-msaview 11.x spelling: the model
-  reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts).
-  Write the 12.0 key.
-- `labelsAlignRight` (deprecated): `any` — A react-msaview 11.x spelling: the
-  model reads it into its 12.0 key on load (react-msaview's
-  src/liftSpellings.ts). Write the 12.0 key.
-- `drawTree` (deprecated): `any` — A react-msaview 11.x spelling: the model
-  reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts).
-  Write the 12.0 key.
-- `showBranchLen` (deprecated): `any` — A react-msaview 11.x spelling: the model
-  reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts).
-  Write the 12.0 key.
-- `showTreeOverview` (deprecated): `any` — A react-msaview 11.x spelling: the
-  model reads it into its 12.0 key on load (react-msaview's
-  src/liftSpellings.ts). Write the 12.0 key.
-- `overviewHeight` (deprecated): `any` — A react-msaview 11.x spelling: the
-  model reads it into its 12.0 key on load (react-msaview's
-  src/liftSpellings.ts). Write the 12.0 key.
-- `drawMsaLetters` (deprecated): `any` — A react-msaview 11.x spelling: the
-  model reads it into its 12.0 key on load (react-msaview's
-  src/liftSpellings.ts). Write the 12.0 key.
+- `bgColor` (deprecated): `any` — react-msaview: An 11.x spelling: the model
+  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
+- `colorSchemeName` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
+  12.0 key.
+- `customColorScheme` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
+  12.0 key.
+- `domainFill` (deprecated): `any` — react-msaview: An 11.x spelling: the model
+  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
+- `subFeatureRows` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
+  12.0 key.
+- `turnedOffTracks` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
+  12.0 key.
+- `trackHeights` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
+  12.0 key.
+- `rowTransform` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
+  12.0 key.
+- `treeOrder` (deprecated): `any` — react-msaview: An 11.x spelling: the model
+  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
+- `treeRoot` (deprecated): `any` — react-msaview: An 11.x spelling: the model
+  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
+- `encodings` (deprecated): `any` — react-msaview: An 11.x spelling: the model
+  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
+- `drawNodeBubbles` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
+  12.0 key.
+- `drawNodeLabels` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
+  12.0 key.
+- `drawLabels` (deprecated): `any` — react-msaview: An 11.x spelling: the model
+  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
+- `labelsAlignRight` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
+  12.0 key.
+- `drawTree` (deprecated): `any` — react-msaview: An 11.x spelling: the model
+  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
+- `showBranchLen` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
+  12.0 key.
+- `showTreeOverview` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
+  12.0 key.
+- `overviewHeight` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
+  12.0 key.
+- `drawMsaLetters` (deprecated): `any` — react-msaview: An 11.x spelling: the
+  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
+  12.0 key.
 
 ## Types
 
@@ -596,13 +586,6 @@ alignment, `encoding.color` paints each label and `encoding.text` names the
 - `localPath`: `string`
 - `blob`: `string`
 - `handleId`: `string`
-
-### LiftedSpelling
-
-an 11.x member a lift read, and the 12.0 spelling the viewer reads it as
-
-- `from` (required): `string`
-- `to` (required): `string`
 
 ### LiveFeature
 
@@ -912,16 +895,6 @@ the tree beside the rows: the order its children draw in, and its root
 ### ScaleType
 
 `"linear" | "log" | "ordinal" | "threshold" | "identity"`
-
-### SnapshotInput
-
-What a snapshot wrote at its top level: `keys`, the ones a lift did not read,
-which the model checks against its own properties, `notes` on an 11.x key
-written beside its 12.0 spelling, and `lifted`, each 11.x member a lift read
-
-- `keys` (required): `string[]`
-- `notes` (required): `string[]`
-- `lifted` (required): `LiftedSpelling[]`
 
 ### SpanSpec
 

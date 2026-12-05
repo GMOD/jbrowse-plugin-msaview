@@ -270,9 +270,10 @@ connectedClickHighlights: IRegion[]
 
 #### getter: connectedDomains
 
-cross-plugin contract: the query row's domains on the genome, with the color
-object every surface paints them through. jbrowse-plugin-protein3d reads it to
-draw them on the structure
+cross-plugin contract: the query row's domains on the genome, with `colors`, the
+color object of `accession` and of each field an alignment mark colors by, which
+every surface paints them through. jbrowse-plugin-protein3d reads it to draw
+them on the structure
 
 ```ts
 connectedDomains: ConnectedDomains
@@ -295,16 +296,6 @@ instead of this wider codon band).
 
 ```ts
 connectedHoverHighlights: IRegion[]
-```
-
-#### getter: connectedMarks
-
-cross-plugin contract: the alignment's marks, each with the color object it
-paints through, which jbrowse-plugin-protein3d reads to color a structure by a
-field the alignment colors its features by
-
-```ts
-connectedMarks: ConnectedMark[]
 ```
 
 #### getter: connectedView

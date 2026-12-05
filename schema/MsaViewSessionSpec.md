@@ -19,71 +19,51 @@ comment. A type name refers to a section under Types.
 Every member of MsaView.md applies too; the members below replace the ones of
 the same name there.
 
-- `allowedGappyness`: `number`, default `100` — Hide any column gappier than
-  this percentage, 100 being "hide nothing". A native react-msaview property,
-  named here because it is the one setting that decides WHICH columns a freshly
-  launched view opens on: proteins that differ in length put one row's private
-  N-terminal extension at column 0, and everything else is gap there. Anything
-  else react-msaview takes as a snapshot property passes through the same way.
+- `treeFilehandle`:
+  `LegacyFileLocation | {locationType, localPath} | {locationType, name, blobId} | {locationType, name, handleId} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
+  — filehandle object for the tree
+- `msaFilehandle`:
+  `LegacyFileLocation | {locationType, localPath} | {locationType, name, blobId} | {locationType, name, handleId} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
+  — filehandle object for the MSA (which could contain a tree e.g. with
+  stockholm files)
 - `treeMetadataFilehandle`:
   `{uri} | LegacyFileLocation | {locationType, localPath} | {locationType, name, blobId} | {locationType, name, handleId} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
-  — filehandle object for tree metadata
+  — a bare `{ uri }` is enough
 - `gffFilehandle`:
   `{uri} | LegacyFileLocation | {locationType, localPath} | {locationType, name, blobId} | {locationType, name, handleId} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
-  — filehandle object for a GFF file of overlay annotations
+  — a bare `{ uri }` is enough
 - `columnTracks`: `ColumnTrackShorthand[] | ColumnTrackSpec[]`, default `[]` —
   per-column tracks supplied as data, see react-msaview's docs/layers.md
-- `data`: `{msa, tree} | {tree, msa, treeMetadata, gff}`, default `{}` — data
-  from the loaded tree/msa/treeMetadata, generally loaded by autorun
 - `highlights`: `HighlightShorthand[] | Highlight[]`, default `[]` — Labeled
   highlights in 1-based inclusive coordinates: `{row, start, end}` for residues
-  of that row, `{start, end}` for alignment columns, `{rows}` for whole rows.
-  Prefer this over `highlightColumns`: a residue range stays put when
-  `allowedGappyness` changes the visible columns.
+  of that row, `{start, end}` for alignment columns, `{rows}` for whole rows, or
+  react-msaview's string and number short forms
 - `region`: `RegionShorthand | Region` — Where the view opens, in `highlights`
   coordinates: `{row, start, end}` zooms onto residues of that row,
   `{start, end}` onto alignment columns. Applied once the alignment has loaded,
   then dropped from the session.
-- `clades`: `Clade[]`, default `[]` — Passed through untouched as react-msaview
-  snapshot properties; see its docs/layers.md. A bare `{ uri }` is enough for
-  the two filehandles.
-- `facet`: `FacetSpec | RowFacet` — bands of rows under a label per value of a
-  `rowData` field, `{field, sort?}`, where `sort` lists the values whose bands
-  lead. A field name is shorthand for `{field}`. See docs/layers.md
-- `connectedTranscript`: `string` — The short form of `connectedFeature`: a
-  transcript id looked up in the connected genome view's open tracks at launch,
-  and translated to become the query row of a `searchParams` or `orthologParams`
-  launch that names no `proteinSequence` of its own.
-- `orthologParams`: `OrthologParams` — Build the alignment from NCBI orthologs
-  at launch time instead of naming a file: `{ taxId, geneCandidates }` is
-  enough, and `taxa` and `proteinSequence` both default (see OrthologParams).
-  This is the launch dialog's Orthologs tab, reachable from a session spec — so
-  a link can say "NLRP1 across species" and the view builds it.
-- `querySeqOffset`: `number`, default `0` — Transcript residues before the query
-  row's first residue, for a row that carries only part of the protein -- what
-  BLAST reports when it trims the query to the aligned region. Genome navigation
-  is off by this much without it.
-- `domainsOnGenome`: `boolean`, default `false` — Add the query row's domains to
-  the connected genome view as a track, once they have loaded
-- `tree`: `string`
-- `msa`: `string` — Shorthand, see react-msaview's docs/layers.md: `msa` and
-  `tree` take a url or the text itself, and `query` names the row the spec is
-  about, the `querySeqName` and the `row` of every highlight, region and column
-  track that names none
-- `msaIndexedLocation`: `{uri}`
+- `facet`: `FacetSpec | RowFacet` — bands of rows by a `rowData` field, or the
+  field name alone
+- `msa`: `string` — The alignment: a url, which goes through the plugin's format
+  sniffing, or the alignment text itself when it spans more than one line
+- `tree`: `string` — The tree: a url, or a newick string when it starts with "("
+- `query`: `string` — The row the spec is about: the query row, `relativeTo`,
+  and the `row` of every highlight, region and column track that names none
+- `msaIndexedLocation`: `{uri}` — A bgzip-indexed FASTA of many alignments,
+  `msaName` naming the one to open
 - `msaName`: `string`
-- `query`: `string`
-- `msaFileLocation`: `{uri}`
-- `treeFileLocation`: `{uri}`
-- `searchParams`: `BlastParams` — Search for the alignment at launch: the
-  dialog's BLAST tab reached declaratively.
-  `{ searchProgram: 'phmmer', blastDatabase: 'rp15', accession: 'P04637' }` is a
-  whole request. The query comes from `proteinSequence`, else fetched for
-  `accession`, else translated from the view's `connectedTranscript`. Stored on
-  the model as `blastParams`, the name the dialog has always used.
 - `placement`: `MsaViewPlacement` — Where the view lands: `stack` (default),
-  `splitRight` or `newTab`. The declarative half of the launch — a link states
-  the arrangement it wants instead of the reader dragging the view into place.
+  `splitRight` or `newTab`. The default stays `stack`: it is what every link
+  written before this key existed does, and the only thing an embedded session
+  can do. A spec arranging more than two views uses the host's own `layout`,
+  which wins.
+- `msaFileLocation` (deprecated): `{uri}`
+- `treeFileLocation` (deprecated): `{uri}`
+- `searchParams` (deprecated): `BlastParams`
+- `snapshotInput`: `SnapshotInput` — the top-level keys the loaded snapshot
+  wrote and notes on an 11.x key written beside its 12.0 spelling, set as the
+  model reads a snapshot and left out of the one it writes, so `dataWarnings`
+  can name a key no property reads
 
 ## Types
 
@@ -114,6 +94,13 @@ the same name there.
 
 `string | number | {rows, mark, color, label, start, end, row}`
 
+### LiftedSpelling
+
+an 11.x member a lift read, and the 12.0 spelling the viewer reads it as
+
+- `from` (required): `string`
+- `to` (required): `string`
+
 ### MsaViewPlacement
 
 Where a launched MSA view lands. Every launch names one of these and stops
@@ -124,3 +111,13 @@ there, so a host that arranges views differently is one function to teach.
 ### RegionShorthand
 
 `string | {start, end, row}`
+
+### SnapshotInput
+
+What a snapshot wrote at its top level: `keys`, the ones a lift did not read,
+which the model checks against its own properties, `notes` on an 11.x key
+written beside its 12.0 spelling, and `lifted`, each 11.x member a lift read
+
+- `keys` (required): `string[]`
+- `notes` (required): `string[]`
+- `lifted` (required): `LiftedSpelling[]`

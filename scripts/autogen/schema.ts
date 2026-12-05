@@ -10,45 +10,34 @@ import {
   generateSchemas,
   schemaMarkdown,
 } from '@jbrowse/autogen/snapshot-schema'
-import * as ts from 'typescript'
 
 const expandedPackages = ['/react-msaview/', '/msa-parsers/']
 
-function liftedKeys() {
-  const file = 'node_modules/react-msaview/src/liftSpellings.ts'
-  const source = ts.createSourceFile(
-    file,
-    fs.readFileSync(file, 'utf8'),
-    ts.ScriptTarget.Latest,
-    true,
-  )
-  const keys: string[] = []
-  const visit = (node: ts.Node) => {
-    if (
-      ts.isVariableDeclaration(node) &&
-      ts.isIdentifier(node.name) &&
-      node.name.text === 'liftedKeys'
-    ) {
-      const collect = (inner: ts.Node) => {
-        if (ts.isStringLiteral(inner)) {
-          keys.push(inner.text)
-        }
-        ts.forEachChild(inner, collect)
-      }
-      collect(node)
-    } else {
-      ts.forEachChild(node, visit)
-    }
-  }
-  visit(source)
-  return keys
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-const retiredKeys = Object.fromEntries(
-  liftedKeys().map(key => [
-    key,
-    "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key.",
-  ]),
+/**
+ * each key react-msaview's shipped MsaView schema marks deprecated, with its
+ * description, so the plugin's schema retires what the model it composes lifts
+ */
+function retiredKeysOf(file: string) {
+  const parsed: unknown = JSON.parse(fs.readFileSync(file, 'utf8'))
+  const properties = isRecord(parsed) ? parsed.properties : undefined
+  return Object.fromEntries(
+    Object.entries(isRecord(properties) ? properties : {}).flatMap(
+      ([key, property]) =>
+        isRecord(property) &&
+        property.deprecated === true &&
+        typeof property.description === 'string'
+          ? [[key, `react-msaview: ${property.description}`]]
+          : [],
+    ),
+  )
+}
+
+const retiredKeys = retiredKeysOf(
+  'node_modules/react-msaview/schema/MsaView.schema.json',
 )
 
 const generated = generateSchemas('scripts/tsconfig.schema.json', [
@@ -59,8 +48,9 @@ const generated = generateSchemas('scripts/tsconfig.schema.json', [
     member: 'CreationType',
     title: 'MsaView view snapshot',
     description:
-      "A snapshot of the plugin's MsaView model: a `views` entry of a JBrowse session, and what `session.addView('MsaView', snapshot)` takes. It holds react-msaview's MsaView members and the plugin's own (the connected genome view, the launch parameters). Keys the model does not declare are dropped on load without an error, so the schema rejects them.",
+      "A snapshot of the plugin's MsaView model: a `views` entry of a JBrowse session, and what `session.addView('MsaView', snapshot)` takes. It holds react-msaview's MsaView members and the plugin's own (the connected genome view, the launch parameters). The model reads a retired react-msaview spelling into its current key on load and lists it in `liftedSpellings`, and reads no other key it does not declare, which `dataWarnings` names, so the schema rejects them.",
     retiredKeys,
+    omit: ['snapshotInput'],
     expandedPackages,
   },
   {

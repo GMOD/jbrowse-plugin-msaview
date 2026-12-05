@@ -69,7 +69,6 @@
       "default": false
     },
     "allowedGappyness": {
-      "description": "Hide any column gappier than this percentage, 100 being \"hide nothing\".\nA native react-msaview property, named here because it is the one setting\nthat decides WHICH columns a freshly launched view opens on: proteins that\ndiffer in length put one row's private N-terminal extension at column 0,\nand everything else is gap there. Anything else react-msaview takes as a\nsnapshot property passes through the same way.",
       "type": "number",
       "default": 100
     },
@@ -270,7 +269,7 @@
       ]
     },
     "treeMetadataFilehandle": {
-      "description": "filehandle object for tree metadata",
+      "description": "a bare `{ uri }` is enough",
       "anyOf": [
         {
           "type": "object",
@@ -363,7 +362,7 @@
       ]
     },
     "gffFilehandle": {
-      "description": "filehandle object for a GFF file of overlay annotations",
+      "description": "a bare `{ uri }` is enough",
       "anyOf": [
         {
           "type": "object",
@@ -537,39 +536,22 @@
     },
     "data": {
       "description": "data from the loaded tree/msa/treeMetadata, generally loaded by\nautorun",
-      "anyOf": [
-        {
-          "type": "object",
-          "properties": {
-            "msa": {
-              "type": "string"
-            },
-            "tree": {
-              "type": "string"
-            }
-          },
-          "required": ["msa"],
-          "additionalProperties": false
+      "type": "object",
+      "properties": {
+        "tree": {
+          "type": "string"
         },
-        {
-          "type": "object",
-          "properties": {
-            "tree": {
-              "type": "string"
-            },
-            "msa": {
-              "type": "string"
-            },
-            "treeMetadata": {
-              "type": "string"
-            },
-            "gff": {
-              "type": "string"
-            }
-          },
-          "additionalProperties": false
+        "msa": {
+          "type": "string"
+        },
+        "treeMetadata": {
+          "type": "string"
+        },
+        "gff": {
+          "type": "string"
         }
-      ],
+      },
+      "additionalProperties": false,
       "default": {}
     },
     "turnedOffFeatures": {
@@ -601,7 +583,7 @@
       }
     },
     "highlights": {
-      "description": "Labeled highlights in 1-based inclusive coordinates: `{row, start, end}`\nfor residues of that row, `{start, end}` for alignment columns, `{rows}`\nfor whole rows. Prefer this over `highlightColumns`: a residue range stays\nput when `allowedGappyness` changes the visible columns.",
+      "description": "Labeled highlights in 1-based inclusive coordinates: `{row, start, end}`\nfor residues of that row, `{start, end}` for alignment columns, `{rows}`\nfor whole rows, or react-msaview's string and number short forms",
       "anyOf": [
         {
           "type": "array",
@@ -642,7 +624,7 @@
       ]
     },
     "clades": {
-      "description": "Passed through untouched as react-msaview snapshot properties; see its\ndocs/layers.md. A bare `{ uri }` is enough for the two filehandles.",
+      "description": "clades of the tree with a mark drawn over them or an op applied to\ntheir node. `mrca` names tips\nwhose common ancestor is the clade, or `range` its first and last\ntip in display order, and `tips` is the leaf count the producer\nmeasured. `mark` is `band` or `bracket`, and `op` is `collapse`,\n`focus` or `rotate`. See docs/layers.md",
       "type": "array",
       "items": {
         "$ref": "#/$defs/Clade"
@@ -686,7 +668,7 @@
       "$ref": "#/$defs/Rows"
     },
     "facet": {
-      "description": "bands of rows under a label per value of a `rowData` field,\n`{field, sort?}`, where `sort` lists the values whose bands lead.\nA field name is shorthand for `{field}`. See docs/layers.md",
+      "description": "bands of rows by a `rowData` field, or the field name alone",
       "anyOf": [
         {
           "$ref": "#/$defs/FacetSpec"
@@ -695,10 +677,6 @@
           "$ref": "#/$defs/RowFacet"
         }
       ]
-    },
-    "snapshotInput": {
-      "description": "the top-level keys the loaded snapshot wrote and notes on an 11.x\nkey written beside its 12.0 spelling, set as the model reads a\nsnapshot and left out of the one it writes, so `dataWarnings` can\nname a key no property reads",
-      "$ref": "#/$defs/SnapshotInput"
     },
     "displayName": {
       "description": "displayName is displayed in the header of the view, or assembly names\nbeing used if none is specified",
@@ -718,7 +696,7 @@
       "additionalProperties": {}
     },
     "connectedTranscript": {
-      "description": "The short form of `connectedFeature`: a transcript id looked up in the\nconnected genome view's open tracks at launch, and translated to become\nthe query row of a `searchParams` or `orthologParams` launch that names\nno `proteinSequence` of its own.",
+      "description": "the short form of `connectedFeature`: a transcript id (NM_000546.6)\nlooked up in the connected genome view's tracks at launch, so a\nsession spec can name the transcript instead of carrying its whole\nexon model. Resolved once into `connectedFeature` and left in place.",
       "type": "string"
     },
     "blastParams": {
@@ -726,7 +704,7 @@
       "$ref": "#/$defs/BlastParams"
     },
     "orthologParams": {
-      "description": "Build the alignment from NCBI orthologs at launch time instead of naming a\nfile: `{ taxId, geneCandidates }` is enough, and `taxa` and\n`proteinSequence` both default (see OrthologParams). This is the launch\ndialog's Orthologs tab, reachable from a session spec — so a link can say\n\"NLRP1 across species\" and the view builds it.",
+      "description": "the NCBI, PANTHER or UniRef homolog set that builds this view's\nalignment; `launchCompleted` records that it has run",
       "$ref": "#/$defs/OrthologParams"
     },
     "querySeqName": {
@@ -735,7 +713,7 @@
       "default": "QUERY"
     },
     "querySeqOffset": {
-      "description": "Transcript residues before the query row's first residue, for a row that\ncarries only part of the protein -- what BLAST reports when it trims the\nquery to the aligned region. Genome navigation is off by this much without\nit.",
+      "description": "transcript residues before the query row's first residue, so a\ntranscript position is a row position plus this. A pasted alignment\noften carries only the aligned region of the query -- BLAST reports\nwhat it aligned -- and mapping that row's first residue to the\ntranscript's first residue put every click off by the trimmed\namount. Negative when the row runs past the transcript's start.",
       "type": "number",
       "default": 0
     },
@@ -771,102 +749,108 @@
       "default": true
     },
     "domainsOnGenome": {
-      "description": "Add the query row's domains to the connected genome view as a track, once\nthey have loaded",
+      "description": "a launch asking for the domains on the genome: once the connected\nview and the query row's domains are both there, the view adds the\ndomain track and clears this",
       "type": "boolean",
       "default": false
     },
     "residueColor": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "bgColor": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "colorSchemeName": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "customColorScheme": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "domainFill": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "subFeatureRows": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "turnedOffTracks": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "trackHeights": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "rowTransform": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "treeOrder": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "treeRoot": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "encodings": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "drawNodeBubbles": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "drawNodeLabels": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "drawLabels": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "labelsAlignRight": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "drawTree": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "showBranchLen": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "showTreeOverview": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "overviewHeight": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "drawMsaLetters": {
       "deprecated": true,
-      "description": "A react-msaview 11.x spelling: the model reads it into its 12.0 key on load (react-msaview's src/liftSpellings.ts). Write the 12.0 key."
-    },
-    "tree": {
-      "type": "string"
+      "description": "react-msaview: An 11.x spelling: the model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key."
     },
     "msa": {
-      "description": "Shorthand, see react-msaview's docs/layers.md: `msa` and `tree` take a\nurl or the text itself, and `query` names the row the spec is about, the\n`querySeqName` and the `row` of every highlight, region and column track\nthat names none",
+      "description": "The alignment: a url, which goes through the plugin's format sniffing, or\nthe alignment text itself when it spans more than one line",
+      "type": "string"
+    },
+    "tree": {
+      "description": "The tree: a url, or a newick string when it starts with \"(\"",
+      "type": "string"
+    },
+    "query": {
+      "description": "The row the spec is about: the query row, `relativeTo`, and the `row` of\nevery highlight, region and column track that names none",
       "type": "string"
     },
     "msaIndexedLocation": {
+      "description": "A bgzip-indexed FASTA of many alignments, `msaName` naming the one to open",
       "type": "object",
       "properties": {
         "uri": {
@@ -879,10 +863,12 @@
     "msaName": {
       "type": "string"
     },
-    "query": {
-      "type": "string"
+    "placement": {
+      "description": "Where the view lands: `stack` (default), `splitRight` or `newTab`. The\ndefault stays `stack`: it is what every link written before this key\nexisted does, and the only thing an embedded session can do. A spec\narranging more than two views uses the host's own `layout`, which wins.",
+      "$ref": "#/$defs/MsaViewPlacement"
     },
     "msaFileLocation": {
+      "deprecated": true,
       "type": "object",
       "properties": {
         "uri": {
@@ -893,6 +879,7 @@
       "additionalProperties": false
     },
     "treeFileLocation": {
+      "deprecated": true,
       "type": "object",
       "properties": {
         "uri": {
@@ -903,12 +890,12 @@
       "additionalProperties": false
     },
     "searchParams": {
-      "description": "Search for the alignment at launch: the dialog's BLAST tab reached\ndeclaratively. `{ searchProgram: 'phmmer', blastDatabase: 'rp15',\naccession: 'P04637' }` is a whole request. The query comes from\n`proteinSequence`, else fetched for `accession`, else translated from the\nview's `connectedTranscript`. Stored on the model as `blastParams`, the\nname the dialog has always used.",
+      "deprecated": true,
       "$ref": "#/$defs/BlastParams"
     },
-    "placement": {
-      "description": "Where the view lands: `stack` (default), `splitRight` or `newTab`. The\ndeclarative half of the launch — a link states the arrangement it wants\ninstead of the reader dragging the view into place.\n\nThe default is `stack` and has to stay `stack`: it is what every link\nwritten before this key existed already does, and the only thing an\nembedded session can do. The launch DIALOG defaults to `splitRight`\ninstead (see `DEFAULT_LAUNCH_PLACEMENT`), because a launch from a gene\nfeature is a connected pair and reads as a split.\n\nA spec that arranges more than these two views should use the host's own\n`layout` key instead, which states the whole tree and is applied after\nevery view in the spec has launched. Both may be given; `layout` wins,\nbeing the later and more specific statement.",
-      "$ref": "#/$defs/MsaViewPlacement"
+    "snapshotInput": {
+      "description": "the top-level keys the loaded snapshot wrote and notes on an 11.x\nkey written beside its 12.0 spelling, set as the model reads a\nsnapshot and left out of the one it writes, so `dataWarnings` can\nname a key no property reads",
+      "$ref": "#/$defs/SnapshotInput"
     }
   },
   "additionalProperties": false,
