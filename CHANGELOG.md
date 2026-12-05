@@ -1,3 +1,28 @@
+## [6.0.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v5.24.0...v6.0.0) (2026-12-05)
+
+### Bug Fixes
+
+- QuerySeqName names the connected row alone again, as 5.24 read it, init reading it before query and a notice naming each where the two differ; connectedTranscript beside connectedFeature matches through the resolver's own id matching, a version on either side optional; and two spellings of a source compare by their members, in any key order ([3aef479](https://github.com/GMOD/jbrowse-plugin-msaview/commit/3aef479f78729f78fffd7aebc900ee7dc4d94d97))
+- The session spec schema marks highlightColumns and connectedFeature deprecated, the long forms a launch reads with a notice, so jbrowse validate agrees with the launch ([993cd6a](https://github.com/GMOD/jbrowse-plugin-msaview/commit/993cd6a1541483dcce86ff0fc46d0678604c3487))
+
+### Chores
+
+- The schema takes its retired keys from react-msaview's shipped MsaView schema in place of parsing its source, leaves snapshotInput out, and says the model lifts a retired spelling and names any other unread key ([f80da29](https://github.com/GMOD/jbrowse-plugin-msaview/commit/f80da29b904011f0c88a43b958e388215f9cfaa9))
+
+### Documentation
+
+- Docs/ holds four hand-written pages beside the generated docs/models, as the BLAST page joins the searches it explains in alignments-from-a-gene.md; DEVELOPERS.md is DEVELOPING.md and gains the SCREENSHOT_PHMMER suite its table left out; launching.md drops its note on react-msaview 11 spellings and its searchParams table names proteinSequence and selectedTranscript; two heading anchors that pointed nowhere resolve; and test/docs.test.ts fails when a parameter table names a key the session spec schema lacks, or an environment-gated suite has no row ([e539cf4](https://github.com/GMOD/jbrowse-plugin-msaview/commit/e539cf4ba5aeb04a07f10abcb29842dbdf55afe9))
+- DEVELOPING.md links the connectedDomains section under its new heading ([a291c41](https://github.com/GMOD/jbrowse-plugin-msaview/commit/a291c41846247078f8271de9df58320055f76588))
+
+### Features
+
+- **BREAKING** ConnectedDomains is {features, colors}: colors.accession, always present, replaces color, and one ordinal color object per field an alignment mark colors by, pinned to the values and fills the alignment dealt on the query row, replaces the connectedMarks getter ([2dd589b](https://github.com/GMOD/jbrowse-plugin-msaview/commit/2dd589b12ca9f872d4514e46a43f69a84097ae7a))
+- **BREAKING** A launch spells each source once, msa, tree, query, blastParams and connectedTranscript, reading msaFileLocation, data.msa, treeFileLocation, data.tree, querySeqName, searchParams and connectedFeature with a notice naming that spelling and refusing two that differ; each react-msaview spelling the view lifted is a notice read off liftedSpellings in place of guessing from snapshotInput's keys; highlightColumns is read as alignment-column highlights with a notice and nothing seeds from the view's own; the tree goes through expandSpec; and the spec type holds only the members a snapshot does not, or holds in another type ([99c7ad5](https://github.com/GMOD/jbrowse-plugin-msaview/commit/99c7ad556591421c6cdeca28e1c719ddb2cf3f52))
+
+### Styling
+
+- DEVELOPING.md as oxfmt prints it ([48a375b](https://github.com/GMOD/jbrowse-plugin-msaview/commit/48a375b877d6e472b00cbc5d5149baf9deeae09b))
+
 ## [5.24.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v5.23.0...v5.24.0) (2026-12-04)
 
 ### Chores
