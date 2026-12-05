@@ -47,11 +47,11 @@ Suites that reach live services skip unless an environment variable is set:
 | `NCBI_LIVE_TESTS=1`    | `test/ncbiDomains.test.ts`                  | NCBI efetch                                                                                    |
 
 `domainContract` pins `connectedDomains`
-([docs/linked-views.md](docs/linked-views.md#domains-connecteddomains))
-against the published protein3d build. It needs no `.test-jbrowse`: it builds
-`dist/`, opens `https://jbrowse.org/code/jb2/main/`, and answers the store's
-MsaView build from `dist/`, as `host-compat` does. Hosted `main` moves, so a red
-there may be the host's; `main/version.txt` names the build it ran on.
+([docs/linked-views.md](docs/linked-views.md#domains-connecteddomains)) against
+the published protein3d build. It needs no `.test-jbrowse`: it builds `dist/`,
+opens `https://jbrowse.org/code/jb2/main/`, and answers the store's MsaView
+build from `dist/`, as `host-compat` does. Hosted `main` moves, so a red there
+may be the host's; `main/version.txt` names the build it ran on.
 
 ```bash
 SCREENSHOT_DOMAINS=1 pnpm vitest run test/domainContract.test.ts
