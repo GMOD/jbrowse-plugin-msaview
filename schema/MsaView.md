@@ -47,18 +47,18 @@ comment. A type name refers to a section under Types.
 - `id`: `string` — id of view, randomly generated if not provided
 - `height`: `number`, default `550` — height of the div containing the view, px
 - `showDomains`: `boolean`, default `true`
-- `showDomainLegend`: `boolean`, default `true` — whether the domain legend is
-  expanded. The legend floats over the top-right of the alignment and covers
-  residues, so a session or figure can open with it collapsed.
+- `legend`: `Legend` — the key floating over the top-right of the alignment,
+  which lists every scale's sections: `show: false` collapses it to its button,
+  so a session or figure can open with the residues it covers in view
 - `hideGaps`: `boolean`, default `true`
 - `trimToSelection`: `boolean`, default `false` — hide every column outside
   `selection`, the way `hideGaps` hides the gappy ones. Without a selection
   every column shows.
 - `allowedGappyness`: `number`, default `100`
-- `scrollZoom`: `boolean`, default `false` — zoom in/out on plain mouse-wheel
-  without holding ctrl
-- `scrollZoomAxis`: `"both" | "horizontal" | "vertical"`, default `"both"` —
-  which cell dimensions a wheel zoom scales, while `scrollZoom` is on
+- `scrollZoom`: `"both" | "horizontal" | "vertical" | false`, default `false` —
+  what a plain mouse wheel does without ctrl held: `false` scrolls, and an axis,
+  `both`, `horizontal` or `vertical`, zooms the cell dimensions it names, which
+  ctrl+wheel then zooms too
 - `rowHeight`: `number`, default `16` — height of each row, px
 - `scrollY`: `number`, default `0` — scroll position, Y-offset, px
 - `scrollX`: `number`, default `0` — scroll position, X-offset, px
@@ -118,11 +118,6 @@ comment. A type name refers to a section under Types.
 - `keepReferenceColumns`: `boolean`, default `false` — hiding gappy columns
   keeps every column the `relativeTo` row has a residue in, so only columns the
   reference lacks, such as rare insertions, are hidden
-- `highlightColumns`: `number[]` — declarative seed for the highlighted-columns
-  overlay (visible column indices). Unlike the volatile `highlightedColumns`
-  (driven by transient genome-hover sync), this persists in the snapshot/URL so
-  a shared link can open with specific columns highlighted. Applied once in
-  afterCreate.
 - `highlights`: `Highlight[]`, default `[]` — labeled highlights in 1-based
   inclusive coordinates: a column span `{start, end}`, a residue span
   `{row, start, end}` of a named row, or a row set `{rows}`, each with an
@@ -236,78 +231,90 @@ comment. A type name refers to a section under Types.
 - `domainsOnGenome`: `boolean`, default `false` — a launch asking for the
   domains on the genome: once the connected view and the query row's domains are
   both there, the view adds the domain track and clears this
-- `residueColor` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
-- `bgColor` (deprecated): `any` — react-msaview: An 11.x spelling: the model
-  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
-- `colorSchemeName` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
-- `customColorScheme` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
-- `domainFill` (deprecated): `any` — react-msaview: An 11.x spelling: the model
-  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
-- `subFeatureRows` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
-- `turnedOffTracks` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
-- `trackHeights` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
-- `rowTransform` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
-- `treeOrder` (deprecated): `any` — react-msaview: An 11.x spelling: the model
-  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
-- `treeRoot` (deprecated): `any` — react-msaview: An 11.x spelling: the model
-  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
-- `encodings` (deprecated): `any` — react-msaview: An 11.x spelling: the model
-  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
-- `drawNodeBubbles` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
-- `drawNodeLabels` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
-- `drawLabels` (deprecated): `any` — react-msaview: An 11.x spelling: the model
-  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
-- `labelsAlignRight` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
-- `drawTree` (deprecated): `any` — react-msaview: An 11.x spelling: the model
-  reads it into its 12.0 key on load (src/liftSpellings.ts). Write the 12.0 key.
-- `showBranchLen` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
-- `showTreeOverview` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
-- `overviewHeight` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
-- `drawMsaLetters` (deprecated): `any` — react-msaview: An 11.x spelling: the
-  model reads it into its 12.0 key on load (src/liftSpellings.ts). Write the
-  12.0 key.
+- `residueColor` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `bgColor` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `colorSchemeName` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `customColorScheme` (deprecated): `any` — react-msaview: A retired 11.x or
+  12.x spelling: the model reads it into its 13.0 key on load, and
+  `liftedSpellings` lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `domainFill` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `subFeatureRows` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `turnedOffTracks` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `trackHeights` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `rowTransform` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `treeOrder` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `treeRoot` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `encodings` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `drawNodeBubbles` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `drawNodeLabels` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `drawLabels` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `labelsAlignRight` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `drawTree` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `showBranchLen` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `showTreeOverview` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `overviewHeight` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `drawMsaLetters` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `showDomainLegend` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
+- `scrollZoomAxis` (deprecated): `any` — react-msaview: A retired 11.x or 12.x
+  spelling: the model reads it into its 13.0 key on load, and `liftedSpellings`
+  lists it (src/liftSpellings.ts). Write the 13.0 key.
 
 ## Types
 
 ### AlignmentFeaturesSpec
 
 The span mark in the alignment panel, over the features passing every `filter`:
-filled and labeled through `encoding` as a features panel is, and `height`
-pixels tall or `{band}` a fraction of the row height. A span as tall as the row
+filled and labeled through `encoding` as a features panel is. `mark` is the type
+alone, or a definition naming the spans' height. A span as tall as the row
 covers its cells, and a shorter one is a bar at the foot of the row. A mark with
 `position: "pile"` packs its spans into sub-rows, in lanes every piled mark of
-the row shares, and reads no `height`. See docs/layers.md
+the row shares, and reads no height. See docs/layers.md
 
-- `mark` (required): `"features"`
+- `mark` (required): `"features" | FeaturesMarkDef`
 - `filter`: `FieldPredicate[]`
 - `encoding`: `FeatureEncodingSpec`
-- `height`: `number | {band}`
 - `position`: `MarkPosition`
 
 ### AlignTransform
@@ -508,6 +515,15 @@ own, the forward spans above the reverse ones
 
 `"pile" | "strandpile"`
 
+### FeaturesMarkDef
+
+A features mark's definition, as jbrowse-components' and Vega-Lite's mark
+definitions spell one: its `type`, and the `height` of its spans, pixels or
+`{band}` a fraction of the row height
+
+- `type` (required): `"features"`
+- `height`: `number | {band}`
+
 ### FieldChannel
 
 a channel fed by a field, with no scale between them
@@ -517,15 +533,14 @@ a channel fed by a field, with no scale between them
 ### FieldPredicate
 
 A field predicate as jbrowse-components reads it (Vega-Lite's, ADR-238 there,
-`packages/core/src/util/fieldPredicate.ts`): the `field` it reads and the tests
-its value passes, every one given. `equal` names the one value kept and `oneOf`
-a list, and beside each other a value passes both; each member compares in its
-own type: a number against the value read as a number, so 1 matches "1.0", and
-text or a boolean against the value's text. A `null` member, which R writes for
-an NA, matches nothing. The bounds compare the value as a number, and `range`
-holds inclusive bounds with either end `null` for open. A value that is absent
+`packages/core/src/util/fieldPredicateType.ts`): the `field` it reads and the
+tests its value passes, every one given. `equal` names the one value kept and
+`oneOf` a list, and beside each other a value passes both; `noneOf` lists the
+values left out. Each member compares in its own type: a number against the
+value read as a number, so 1 matches "1.0", and text or a boolean against the
+value's text. The bounds compare the value as a number. A value that is absent
 or empty is missing: `valid: false` passes exactly those, `valid: true` the
-rest, and every other test fails one.
+rest, `noneOf` passes one, and every other test fails one.
 
 - `field` (required): `string`
 - `equal`: `boolean | string | number`
@@ -533,8 +548,8 @@ rest, and every other test fails one.
 - `lte`: `number`
 - `gt`: `number`
 - `gte`: `number`
-- `range`: `[null | number, null | number]`
-- `oneOf`: `(boolean | null | string | number)[]`
+- `oneOf`: `(boolean | string | number)[]`
+- `noneOf`: `(boolean | string | number)[]`
 - `valid`: `boolean`
 
 ### HiddenCategory
@@ -547,6 +562,10 @@ draw unpainted, and a feature leaves the overlay, the panels and the tracks.
 - `value` (required): `string`
 
 ### Highlight
+
+A persistent, labeled highlight. Coordinates are 1-based and inclusive, as GFF's
+are. `row` makes `start`/`end` residues of that row; without it they are
+alignment columns. `rows` marks whole rows instead.
 
 - `row`: `string`
 - `rows`: `string[]`
@@ -586,6 +605,12 @@ alignment, `encoding.color` paints each label and `encoding.text` names the
 - `localPath`: `string`
 - `blob`: `string`
 - `handleId`: `string`
+
+### Legend
+
+the key over the alignment: `show: false` collapses it to its button
+
+- `show`: `boolean`
 
 ### LiveFeature
 

@@ -208,6 +208,26 @@ test("a feature's fields sit in their own member, so a GFF kind or name keeps it
   ])
 })
 
+test('a mark that reads kind finds site or domain in fields where the feature gives none', () => {
+  const view = stateModelFactory().create({
+    type: 'MsaView',
+    id: 'msaview5',
+    querySeqName: 'QUERY',
+    connectedFeature,
+    data: { msa: '>QUERY\nMKVAW\n>B\nMKVAW\n' },
+  })
+  view.setAnnotations([annotation('cd00001', 1, 5, 'Region')])
+  view.setMarks([
+    {
+      mark: 'features',
+      filter: [{ field: 'kind', oneOf: ['site', 'domain'] }],
+    },
+  ])
+  expect(view.connectedDomains.features.map(f => f.fields)).toEqual([
+    { kind: 'domain' },
+  ])
+})
+
 test('with marks unset the accession palette is the one color object', () => {
   const view = stateModelFactory().create({
     type: 'MsaView',

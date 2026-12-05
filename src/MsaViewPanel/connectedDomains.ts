@@ -9,7 +9,7 @@
  * ordinal scale pinned to the values, fills and names the alignment dealt on
  * the query row. The genome track's display and the structure read them.
  */
-import { isSiteType } from 'react-msaview'
+import { featureField, isSiteType } from 'react-msaview'
 
 import { seqPosToGenomeRegions } from './msaCoordToGenomeCoord'
 
@@ -89,14 +89,6 @@ export interface DomainSource extends SeqPosModel {
   encoding?: FeatureEncodingSpec
   /** the scale a mark's field color resolves to, shared with its legend */
   scaleOf: (channel: ColorChannel, table: 'features') => SharedScale
-}
-
-// a feature's value for a field, as react-msaview's marks read it: an
-// Annotation property, else a GFF attribute or a features record's field
-function featureField(annotation: Annotation, field: string) {
-  const own: unknown = Reflect.get(annotation, field)
-  const value = own ?? annotation.attributes?.[field]
-  return typeof value === 'string' ? value : undefined
 }
 
 function fieldColorOf(

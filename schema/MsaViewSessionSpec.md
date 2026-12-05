@@ -19,6 +19,10 @@ comment. A type name refers to a section under Types.
 Every member of MsaView.md applies too; the members below replace the ones of
 the same name there.
 
+- `scrollZoom`: `"both" | "horizontal" | "vertical" | false`, default `false` —
+  what a plain mouse wheel does without ctrl held: `false` scrolls, and an axis,
+  `both`, `horizontal` or `vertical`, zooms the cell dimensions it names, which
+  ctrl+wheel then zooms too
 - `treeFilehandle`:
   `LegacyFileLocation | {locationType, localPath} | {locationType, name, blobId} | {locationType, name, handleId} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
   — filehandle object for the tree
@@ -34,11 +38,6 @@ the same name there.
   — a bare `{ uri }` is enough
 - `columnTracks`: `ColumnTrackShorthand[] | ColumnTrackSpec[]`, default `[]` —
   per-column tracks supplied as data, see react-msaview's docs/layers.md
-- `highlightColumns` (deprecated): `number[]` — declarative seed for the
-  highlighted-columns overlay (visible column indices). Unlike the volatile
-  `highlightedColumns` (driven by transient genome-hover sync), this persists in
-  the snapshot/URL so a shared link can open with specific columns highlighted.
-  Applied once in afterCreate.
 - `highlights`: `HighlightShorthand[] | Highlight[]`, default `[]` — Labeled
   highlights in 1-based inclusive coordinates: `{row, start, end}` for residues
   of that row, `{start, end}` for alignment columns, `{rows}` for whole rows, or
@@ -69,8 +68,9 @@ the same name there.
 - `msaFileLocation` (deprecated): `{uri}`
 - `treeFileLocation` (deprecated): `{uri}`
 - `searchParams` (deprecated): `BlastParams`
+- `highlightColumns` (deprecated): `number[]`
 - `snapshotInput`: `SnapshotInput` — the top-level keys the loaded snapshot
-  wrote and notes on an 11.x key written beside its 12.0 spelling, set as the
+  wrote and notes on a retired key written beside its 13.0 spelling, set as the
   model reads a snapshot and left out of the one it writes, so `dataWarnings`
   can name a key no property reads
 
@@ -90,8 +90,8 @@ the same name there.
 - `id`: `string`
 - `mark`: `"link" | "text" | "features" | "rect" | "bar"`
 - `start`: `number` — the 1-based position `values` begins at
-- `color`: `string` — one color, which the model reads into `encoding.color`
-  where the track writes none
+- `color`: `string` — one color, shorthand for `encoding.color.value`, which a
+  track writing `encoding.color` too refuses
 
 ### FacetSpec
 
@@ -105,7 +105,7 @@ the same name there.
 
 ### LiftedSpelling
 
-an 11.x member a lift read, and the 12.0 spelling the viewer reads it as
+a retired member a lift read, and the 13.0 spelling the viewer reads it as
 
 - `from` (required): `string`
 - `to` (required): `string`
@@ -124,8 +124,9 @@ there, so a host that arranges views differently is one function to teach.
 ### SnapshotInput
 
 What a snapshot wrote at its top level: `keys`, the ones a lift did not read,
-which the model checks against its own properties, `notes` on an 11.x key
-written beside its 12.0 spelling, and `lifted`, each 11.x member a lift read
+which the model checks against its own properties, `notes` on a retired key
+written beside its 13.0 spelling, and `lifted`, each 11.x or 12.x member a lift
+read
 
 - `keys` (required): `string[]`
 - `notes` (required): `string[]`
