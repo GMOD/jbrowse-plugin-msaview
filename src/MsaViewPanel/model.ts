@@ -27,7 +27,7 @@ import {
   showDomainsOnGenomeIfAsked,
   syncGenomeHoverToMsaColumn,
 } from './afterCreateAutoruns'
-import { connectedDomains, connectedMarks } from './connectedDomains'
+import { connectedDomains } from './connectedDomains'
 import { displayedRefName } from './displayedRefName'
 import { domainTrackConf } from './domainTrack'
 import { isLaunching } from './isLaunching'
@@ -50,7 +50,7 @@ import type {
   PhmmerDatabase,
 } from '../LaunchMsaView/components/BlastQuery/consts'
 import type { UnirefIdentity } from '../utils/unirefHomologs'
-import type { ConnectedDomains, ConnectedMark } from './connectedDomains'
+import type { ConnectedDomains } from './connectedDomains'
 import type { MsaDataPayload } from './msaDataStore'
 import type { MafRegion, MsaViewInitState } from './types'
 import type { TranscriptRef } from './util'
@@ -454,20 +454,12 @@ export default function stateModelFactory() {
       /**
        * #getter
        * cross-plugin contract: the query row's domains on the genome, with
-       * the color object every surface paints them through.
+       * `colors`, the color object of `accession` and of each field an
+       * alignment mark colors by, which every surface paints them through.
        * jbrowse-plugin-protein3d reads it to draw them on the structure
        */
       get connectedDomains(): ConnectedDomains {
         return connectedDomains(self)
-      },
-      /**
-       * #getter
-       * cross-plugin contract: the alignment's marks, each with the color
-       * object it paints through, which jbrowse-plugin-protein3d reads to
-       * color a structure by a field the alignment colors its features by
-       */
-      get connectedMarks(): ConnectedMark[] {
-        return connectedMarks(self)
       },
     }))
 

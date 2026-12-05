@@ -60,7 +60,7 @@ export function domainTrackConf({
         type: 'LinearBasicDisplay',
         displayId: `${trackId}-LinearBasicDisplay`,
         encoding: {
-          color: { ...domains.color, legend: { title: 'Domains' } },
+          color: domains.colors.accession,
         },
       },
     ],

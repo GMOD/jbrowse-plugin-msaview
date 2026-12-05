@@ -123,8 +123,10 @@ interface ContractWindow {
           kind: string
           regions: unknown[]
         }[]
-        color?: {
-          scale: { domain: string[]; range: string[]; names: string[] }
+        colors?: {
+          accession?: {
+            scale: { domain: string[]; range: string[]; names: string[] }
+          }
         }
       }
       structures?: {
@@ -183,7 +185,7 @@ function readContract(page: Page) {
           kind: f.kind,
           regions: f.regions.length,
         })) ?? [],
-      color: msa?.connectedDomains?.color,
+      color: msa?.connectedDomains?.colors?.accession,
       structureStatus: structure?.statusMessage,
       entity: entity && {
         entityId: entity.entityId,

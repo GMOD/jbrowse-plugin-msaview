@@ -103,19 +103,26 @@ describe('connectedDomains on a reverse-strand transcript', () => {
           ],
         },
       ],
-      color: {
-        field: 'accession',
-        scale: {
-          domain: ['site'],
-          range: ['fill-site'],
-          names: ['legend site'],
+      colors: {
+        accession: {
+          field: 'accession',
+          scale: {
+            type: 'ordinal',
+            domain: ['site'],
+            range: ['fill-site'],
+            names: ['legend site'],
+          },
+          legend: { title: 'Domains' },
         },
       },
     })
   })
 
   test('the longest comes first, in the features and the color domain alike', () => {
-    const { features, color } = connectedDomains(
+    const {
+      features,
+      colors: { accession: color },
+    } = connectedDomains(
       source([annotation('site', 2, 4), annotation('domain', 1, 5)]),
     )
     expect(features.map(d => d.accession)).toEqual(['domain', 'site'])
@@ -181,9 +188,12 @@ describe('connectedDomains on a reverse-strand transcript', () => {
       ),
     ).toEqual({
       features: [],
-      color: {
-        field: 'accession',
-        scale: { domain: [], range: [], names: [] },
+      colors: {
+        accession: {
+          field: 'accession',
+          scale: { type: 'ordinal', domain: [], range: [], names: [] },
+          legend: { title: 'Domains' },
+        },
       },
     })
   })
@@ -232,7 +242,10 @@ test.each([
 test("only the features a mark draws are sent, each accession in the first drawing mark's fill", () => {
   const kinase = annotation('kinase', 1, 3)
   const sh2 = annotation('sh2', 4, 5)
-  const { features, color } = connectedDomains(
+  const {
+    features,
+    colors: { accession: color },
+  } = connectedDomains(
     source([kinase, sh2], {
       ...marksOf([
         drawnMark([kinase], () => '#123456'),

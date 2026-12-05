@@ -75,18 +75,22 @@ test('connectedDomains, as protein3d reads it off the view', () => {
         ],
       },
     ],
-    color: {
-      field: 'accession',
-      scale: {
-        domain: ['cd00001', 'heme'],
-        range: ['#8fb3d9', '#0f6e52'],
-        names: ['name cd00001', 'name heme'],
+    colors: {
+      accession: {
+        field: 'accession',
+        scale: {
+          type: 'ordinal',
+          domain: ['cd00001', 'heme'],
+          range: ['#8fb3d9', '#0f6e52'],
+          names: ['name cd00001', 'name heme'],
+        },
+        legend: { title: 'Domains' },
       },
     },
   })
 })
 
-test('connectedMarks and the fields they read, as protein3d reads them off the view', () => {
+test('the fields the marks read, and a color object per field a mark colors by, as protein3d reads them off the view', () => {
   const view = stateModelFactory().create({
     type: 'MsaView',
     id: 'msaview2',
@@ -139,34 +143,29 @@ test('connectedMarks and the fields they read, as protein3d reads them off the v
         ],
       },
     ],
-    color: {
-      field: 'accession',
-      scale: {
-        domain: ['cd00001', 'heme'],
-        range: ['#aaaaaa', '#d62728'],
-        names: ['name cd00001', 'name heme'],
+    colors: {
+      featureType: {
+        field: 'featureType',
+        scale: {
+          type: 'ordinal',
+          domain: ['Region', 'Site'],
+          range: ['#aaaaaa', '#d62728'],
+          names: ['Region', 'Site'],
+        },
+        legend: { title: 'Feature type' },
+      },
+      accession: {
+        field: 'accession',
+        scale: {
+          type: 'ordinal',
+          domain: ['cd00001', 'heme'],
+          range: ['#aaaaaa', '#d62728'],
+          names: ['name cd00001', 'name heme'],
+        },
+        legend: { title: 'Domains' },
       },
     },
   })
-  expect(view.connectedMarks).toEqual([
-    {
-      encoding: {
-        color: {
-          field: 'featureType',
-          scale: {
-            domain: ['Region', 'Site'],
-            range: ['#aaaaaa', '#d62728'],
-            names: ['Region', 'Site'],
-          },
-          legend: { title: 'Feature type' },
-        },
-      },
-    },
-    {
-      filter: [{ field: 'featureType', equal: 'Site' }],
-      encoding: { color: { value: '#000000' } },
-    },
-  ])
 })
 
 test("a feature's fields sit in their own member, so a GFF kind or name keeps its value beside the contract's", () => {
@@ -209,7 +208,7 @@ test("a feature's fields sit in their own member, so a GFF kind or name keeps it
   ])
 })
 
-test('connectedMarks with marks unset: one mark in the accession palette', () => {
+test('with marks unset the accession palette is the one color object', () => {
   const view = stateModelFactory().create({
     type: 'MsaView',
     id: 'msaview3',
@@ -221,19 +220,16 @@ test('connectedMarks with marks unset: one mark in the accession palette', () =>
     annotation('cd00001', 1, 5, 'Region'),
     annotation('heme', 2, 2, 'Site'),
   ])
-  expect(view.connectedMarks).toEqual([
-    {
-      encoding: {
-        color: {
-          field: 'accession',
-          scale: {
-            domain: ['cd00001', 'heme'],
-            range: ['#8fb3d9', '#0f6e52'],
-            names: ['name cd00001', 'name heme'],
-          },
-          legend: { title: 'Domains' },
-        },
+  expect(view.connectedDomains.colors).toEqual({
+    accession: {
+      field: 'accession',
+      scale: {
+        type: 'ordinal',
+        domain: ['cd00001', 'heme'],
+        range: ['#8fb3d9', '#0f6e52'],
+        names: ['name cd00001', 'name heme'],
       },
+      legend: { title: 'Domains' },
     },
-  ])
+  })
 })

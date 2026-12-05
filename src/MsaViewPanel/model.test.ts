@@ -299,12 +299,16 @@ describe('connectedDomains', () => {
           ],
         },
       ],
-      color: {
-        field: 'accession',
-        scale: {
-          domain: ['cd1', 'cd2'],
-          range: [fills.get('QUERY:cd1'), fills.get('QUERY:cd2')],
-          names: ['Hb beta-like', 'heme binding site'],
+      colors: {
+        accession: {
+          field: 'accession',
+          scale: {
+            type: 'ordinal',
+            domain: ['cd1', 'cd2'],
+            range: [fills.get('QUERY:cd1'), fills.get('QUERY:cd2')],
+            names: ['Hb beta-like', 'heme binding site'],
+          },
+          legend: { title: 'Domains' },
         },
       },
     })
@@ -313,13 +317,18 @@ describe('connectedDomains', () => {
   test('follows the overlay and the legend filter', () => {
     const model = domainView()
     model.setFilter('cd2', false)
-    expect(model.connectedDomains.color.scale.domain).toEqual(['cd1'])
+    expect(model.connectedDomains.colors.accession.scale.domain).toEqual([
+      'cd1',
+    ])
     model.setShowDomains(false)
     expect(model.connectedDomains).toEqual({
       features: [],
-      color: {
-        field: 'accession',
-        scale: { domain: [], range: [], names: [] },
+      colors: {
+        accession: {
+          field: 'accession',
+          scale: { type: 'ordinal', domain: [], range: [], names: [] },
+          legend: { title: 'Domains' },
+        },
       },
     })
   })

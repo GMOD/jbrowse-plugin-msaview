@@ -2,12 +2,14 @@ import { expect, test } from 'vitest'
 
 import { domainTrackConf } from './domainTrack'
 
-const domains = {
+import type { ConnectedDomains } from './connectedDomains'
+
+const domains: ConnectedDomains = {
   features: [
     {
       name: 'Hb beta-like',
       accession: 'cd1',
-      kind: 'domain' as const,
+      kind: 'domain',
       regions: [
         { refName: 'chr11', start: 100, end: 107 },
         { refName: 'chr11', start: 200, end: 208 },
@@ -16,16 +18,20 @@ const domains = {
     {
       name: 'heme binding site',
       accession: 'cd2',
-      kind: 'site' as const,
+      kind: 'site',
       regions: [{ refName: 'chr11', start: 103, end: 107 }],
     },
   ],
-  color: {
-    field: 'accession' as const,
-    scale: {
-      domain: ['cd1', 'cd2'],
-      range: ['#1b9e77', '#d95f02'],
-      names: ['Hb beta-like', 'heme binding site'],
+  colors: {
+    accession: {
+      field: 'accession',
+      scale: {
+        type: 'ordinal',
+        domain: ['cd1', 'cd2'],
+        range: ['#1b9e77', '#d95f02'],
+        names: ['Hb beta-like', 'heme binding site'],
+      },
+      legend: { title: 'Domains' },
     },
   },
 }
@@ -60,6 +66,7 @@ test('the display paints through the domains color channel and titles its key', 
   expect(conf.displays[0]!.encoding.color).toEqual({
     field: 'accession',
     scale: {
+      type: 'ordinal',
       domain: ['cd1', 'cd2'],
       range: ['#1b9e77', '#d95f02'],
       names: ['Hb beta-like', 'heme binding site'],

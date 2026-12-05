@@ -72,15 +72,14 @@ The two plugins talk through the genome view both are connected to, matched by
   the genome regions of the hovered column's codon, and lights the residue they
   translate to. That getter is a cross-plugin contract, as is
   `connectedHighlights`, which jbrowse-plugin-mafviewer reads.
-- **Domains to structure**: protein3d reads `connectedDomains` and
-  `connectedMarks` and colors each residue by a field of the domain over it,
-  through the color objects the alignment paints with. The getters are a
-  cross-plugin contract too; see below.
+- **Domains to structure**: protein3d reads `connectedDomains` and colors each
+  residue by a field of the domain over it, through the color objects the
+  alignment paints with. The getter is a cross-plugin contract too; see below.
 
-## Domains: `connectedDomains` and `connectedMarks`
+## Domains: `connectedDomains`
 
 `connectedDomains` holds the domains the alignment draws on the query row
-(`querySeqName`) as data plus one color object:
+(`querySeqName`) as data plus a color object per field:
 
 ```ts
 interface ConnectedDomains {
@@ -91,33 +90,45 @@ interface ConnectedDomains {
     regions: { refName: string; start: number; end: number }[]
     fields?: Record<string, string> // each field an alignment mark reads
   }[]
-  color: {
-    field: 'accession'
-    scale: {
-      domain: string[] // the accessions
-      range: string[] // the fill the alignment draws each in
-      names: string[] // the legend names
+  colors: Record<
+    string, // 'accession', always, and each field an alignment mark colors by
+    {
+      field: string
+      scale: {
+        type: 'ordinal'
+        domain: string[] // the values drawn on the query row
+        range: string[] // the fill the alignment draws each in
+        names: string[] // the legend names
+      }
+      legend: { title: string } // the alignment's key title
     }
-  }
+  >
 }
 ```
 
-In grammar-of-graphics terms, `features` is the data and `color` the color
-channel, a categorical scale over `accession` spelt as a JBrowse display's
-`encoding.color`. Each consumer paints through that one object, and no feature
+In grammar-of-graphics terms, `features` is the data and each entry of
+`colors` a color channel, an ordinal scale spelt as a JBrowse display's
+`encoding.color`. Each consumer paints through these objects, and no feature
 has a color field:
 
-- the genome track below uses it as its display's `encoding.color`
-- protein3d's `accession` columns and its overview rows read it
+- `colors.accession` is the accessions in the fill of the first mark drawing
+  each, titled Domains. The genome track below uses it as its display's
+  `encoding.color`, and protein3d's `accession` columns and overview rows read
+  it
+- every other key is a field some alignment mark colors by, its own
+  `encoding.color` or the top-level one it inherits, pinned to the values,
+  fills and names the alignment dealt on the query row whatever the scale's
+  type, so a consumer coloring by the same field paints the same colors under
+  the same names. A mark painting one `{value}` adds no key
 
 The data:
 
-- `features` and `color` are empty while the domain overlay is off, and leave
-  out any type unticked in the legend
+- `features` and the scales of `colors` are empty while the domain overlay is
+  off, and leave out any type unticked in the legend
 - They hold what the alignment's `marks` draw on the query row: every feature
   while `marks` is unset, and only those some mark's `filter` passes when it is
   set, so `marks: []` sends none. An accession takes the fill of the first mark
-  drawing it, and a mark's own `encoding.fill` wins over the overlay's colors.
+  drawing it, and a mark's own `encoding.color` wins over the overlay's colors.
   Hidden columns (gappiness, trim to selection) do not narrow them, so a domain
   keeps all its residues
 - One feature gathers every annotation of an accession, so a CDD site, which
@@ -130,7 +141,8 @@ The data:
   - domains: CDD `Region`s, GFF `protein_match`es and an annotation with no
     `featureType`. msa-parsers sets none from an InterProScan JSON, so its sites
     read as domains
-- `features` and `color.domain` run largest first by residues covered, so a
+- `features` and `colors.accession.scale.domain` run largest first by residues
+  covered, so a
   consumer drawing in that order puts a site over the domain it sits in
 - `regions` are 0-based half-open and ascending, with contiguous bases merged
   into one region per exon piece of a domain, or per run of a site's residues.
@@ -150,36 +162,11 @@ The data:
   when it would be empty, so with `marks` unset and no top-level
   `encoding.color` a feature is the four members alone, as in 5.22.0
 
-`connectedMarks` holds the alignment's marks, in drawing order, each with the
-color object it paints through:
-
-```ts
-type ConnectedMarks = {
-  filter?: FeatureFilter[] // the mark's filter, as written
-  encoding: {
-    color:
-      | {
-          field: string
-          scale: ColorScale // pinned to what the alignment dealt
-          legend: { title: string } // the alignment's key title for it
-        }
-      | { value: string }
-  }
-}[]
-```
-
-- A mark's color is its own `encoding.color`, else the top-level one, else the
-  accession palette, which reads as `field: 'accession'` over the accessions of
-  the query row's features the mark draws, titled Domains
-- A categorical scale is pinned to the values, colors and names the alignment's
-  key lists for it, so a consumer coloring by the same field paints the same
-  colors under the same names; a ramp passes as written
-- It is empty while the domain overlay is off
-
-protein3d 3.1 colors a structure by a field of these features, read from
-`fields`, through the scale of the first mark reading it, and by `accession`
-through `color`. protein3d 3.0 reads `connectedDomains` alone and drops
-`fields`, so it draws as before against this release.
+protein3d colors a structure by a field of these features, read from `fields`,
+through `colors[field]`, and by `accession` through `colors.accession`. After
+5.24.0 `connectedDomains.color` became `colors.accession` and the
+`connectedMarks` getter went, so a protein3d reading either draws no domains
+against a later release.
 
 `test/domainContract.test.ts` loads this build beside protein3d's published
 `latest` and checks the structure reads the domains, so a shape change on either
