@@ -1,3 +1,9 @@
+## [6.1.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.0.0...v6.1.0) (2026-12-05)
+
+### Chores
+
+- React-msaview 13.0.0, the contract reads a feature's field through react-msaview's featureField, so a mark that reads kind finds site or domain in fields where the feature gives none, and the schema carries legend and the one scrollZoom value, with highlightColumns gone from the snapshot ([2a76802](https://github.com/GMOD/jbrowse-plugin-msaview/commit/2a768023c342ea87df770834617bd347b9b29f3c))
+
 ## [6.0.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v5.24.0...v6.0.0) (2026-12-05)
 
 ### Bug Fixes
