@@ -66,8 +66,7 @@ The two plugins talk through the genome view both are connected to, matched by
   `hoverGenomeHighlights` (the residue under the pointer) and
   `clickGenomeHighlights` (the selected domain, also what protein3d's
   `initialSelection` lights), maps them through the transcript to the query row,
-  and lights those columns. A hover outranks a click selection, which outranks
-  the view's own `highlightColumns`.
+  and lights those columns. A hover outranks a click selection.
 - **MSA to structure**: protein3d reads this view's `connectedHoverHighlights`,
   the genome regions of the hovered column's codon, and lights the residue they
   translate to. That getter is a cross-plugin contract, as is
@@ -106,20 +105,19 @@ interface ConnectedDomains {
 }
 ```
 
-In grammar-of-graphics terms, `features` is the data and each entry of
-`colors` a color channel, an ordinal scale spelt as a JBrowse display's
-`encoding.color`. Each consumer paints through these objects, and no feature
-has a color field:
+In grammar-of-graphics terms, `features` is the data and each entry of `colors`
+a color channel, an ordinal scale spelt as a JBrowse display's `encoding.color`.
+Each consumer paints through these objects, and no feature has a color field:
 
 - `colors.accession` is the accessions in the fill of the first mark drawing
   each, titled Domains. The genome track below uses it as its display's
   `encoding.color`, and protein3d's `accession` columns and overview rows read
   it
 - every other key is a field some alignment mark colors by, its own
-  `encoding.color` or the top-level one it inherits, pinned to the values,
-  fills and names the alignment dealt on the query row whatever the scale's
-  type, so a consumer coloring by the same field paints the same colors under
-  the same names. A mark painting one `{value}` adds no key
+  `encoding.color` or the top-level one it inherits, pinned to the values, fills
+  and names the alignment dealt on the query row whatever the scale's type, so a
+  consumer coloring by the same field paints the same colors under the same
+  names. A mark painting one `{value}` adds no key
 
 The data:
 
@@ -142,8 +140,8 @@ The data:
     `featureType`. msa-parsers sets none from an InterProScan JSON, so its sites
     read as domains
 - `features` and `colors.accession.scale.domain` run largest first by residues
-  covered, so a
-  consumer drawing in that order puts a site over the domain it sits in
+  covered, so a consumer drawing in that order puts a site over the domain it
+  sits in
 - `regions` are 0-based half-open and ascending, with contiguous bases merged
   into one region per exon piece of a domain, or per run of a site's residues.
   The refName is spelled as the transcript spells it, as in

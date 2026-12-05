@@ -88,7 +88,7 @@ test('searchParams is a source, stored under the name the dialog uses', async ()
 
 test('a launch naming no source at all is refused', async () => {
   await expect(launch({ connectedViewId: 'lgv1' })).rejects.toThrow(
-    /searchParams/,
+    /blastParams/,
   )
 })
 
@@ -171,9 +171,9 @@ test('highlights, region and column tracks expand onto the query row', async () 
 
 const msa = '>Human\nMEEPQSDPSV\n>Mouse\nMEE-QSDPSV\n'
 
-test('a launch in the 12.0 spellings, naming plugin keys, opens with no notice', async () => {
+test('a launch in the current spellings, naming plugin keys, opens with no notice', async () => {
   const view = await launchedView({
-    data: { msa },
+    msa,
     query: 'Human',
     displayName: 'p53',
     connectedViewId: 'lgv1',
@@ -198,9 +198,9 @@ test('a launch in the 12.0 spellings, naming plugin keys, opens with no notice',
   expect(view.notices).toEqual([])
 })
 
-test('an 11.x-spelled launch opens as before and notes each 11.x key', async () => {
+test('an 11.x-spelled launch opens as before and notes each 11.x key under its current spelling', async () => {
   const view = await launchedView({
-    data: { msa },
+    msa,
     residueColor: { scale: { scheme: 'percent_identity_dynamic' } },
     drawNodeBubbles: false,
     labelsAlignRight: true,
@@ -214,20 +214,64 @@ test('an 11.x-spelled launch opens as before and notes each 11.x key', async () 
   expect(view.branchLengths).toBe(false)
   expect(view.notices).toEqual(
     [
-      'residueColor',
-      'drawNodeBubbles',
-      'labelsAlignRight',
-      'showBranchLen',
+      ['residueColor', 'residues'],
+      ['drawNodeBubbles', 'nodes.show'],
+      ['showBranchLen', 'branches.lengths'],
+      ['labelsAlignRight', 'labels.align'],
     ].map(
-      key =>
-        `${key} is react-msaview 11's spelling, which the view read as its 12.0 one; docs/launching.md lists the 12.0 parameters`,
+      ([from, to]) =>
+        `${from} is react-msaview's earlier spelling of ${to}, which the view read: docs/launching.md lists the current parameters`,
     ),
   )
 })
 
+test('each long form of a source is read with a notice naming its one spelling', async () => {
+  const view = await launchedView({
+    data: { msa },
+    treeFileLocation: { uri: 'https://example.com/t.nh' },
+    querySeqName: 'Human',
+  })
+  expect(view.querySeqName).toBe('Human')
+  expect(view.relativeTo).toBe('Human')
+  expect(view.notices).toEqual([
+    'data.msa is the long form of msa, which the launch read: write msa',
+    'treeFileLocation is the long form of tree, which the launch read: write tree',
+    'querySeqName is the long form of query, which the launch read: write query',
+  ])
+})
+
+test('two spellings of one source naming different values refuse the launch, and alike they read as one', async () => {
+  await expect(
+    launch({ msa, msaFileLocation: { uri: 'https://example.com/a.fa' } }),
+  ).rejects.toThrow(
+    'msa and msaFileLocation name different sources: write msa alone',
+  )
+  await expect(
+    launch({
+      msa,
+      connectedTranscript: 'NM_1',
+      connectedFeature: { id: 'NM_2' },
+    }),
+  ).rejects.toThrow('name different transcripts')
+  const snapshot = await launch({ msa, query: 'Human', querySeqName: 'Human' })
+  expect(snapshot.relativeTo).toBe('Human')
+})
+
 test('a launch key nothing reads is a notice', async () => {
-  const view = await launchedView({ data: { msa }, colourScheme: 'clustal' })
+  const view = await launchedView({ msa, colourScheme: 'clustal' })
   expect(view.notices).toEqual([
     'colourScheme is no property of the view, so nothing reads it',
+  ])
+})
+
+test('highlightColumns is read as alignment-column highlights, off the query row, with a notice', async () => {
+  const view = await launchedView({
+    msa,
+    query: 'Human',
+    highlightColumns: [2],
+  })
+  expect(view.highlights).toEqual([{ start: 3, end: 3 }])
+  expect(view.notices).toEqual([
+    'highlightColumns names visible column indices, which the launch read as alignment columns in highlights: write highlights',
   ])
 })

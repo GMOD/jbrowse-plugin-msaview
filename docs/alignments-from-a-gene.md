@@ -19,7 +19,7 @@ lights its codon.
 - **Manual upload**: an MSA or tree file of your own.
 
 The first two are reachable without the dialog, through the `orthologParams` and
-`searchParams` session-spec keys below. [Launching](launching.md#parameters) has
+`blastParams` session-spec keys below. [Launching](launching.md#parameters) has
 their field tables.
 
 ## Orthologs: `orthologParams`
@@ -69,7 +69,7 @@ strain and isolate rather than the reference proteome's one entry per taxon.
 Human TP53 measured 2026-09-05: 191 UniProtKB members at 50%, 129 of them from
 reference proteomes, in about two seconds. A cluster stops at its identity
 threshold, so it reaches p53's mammals and not its fish; the remote homologs are
-what `searchParams` is for.
+what `blastParams` is for.
 
 ### Aligning in the browser
 
@@ -100,7 +100,7 @@ it without knowing where the rows came from.
 [Your own alignments](your-own-alignments.md#a-dataset-for-every-gene) has the
 file layout.
 
-## Searching: `searchParams`
+## Searching: `blastParams`
 
 The dialog's BLAST tab reached declaratively: a similarity search of UniProtKB
 at EBI, then an alignment of what it found.
@@ -158,7 +158,7 @@ hits are pairwise and go to `msaAlgorithm`.
 ```
 session=spec-{"views":[{
   "type": "MsaView",
-  "searchParams": {"searchProgram":"phmmer","blastDatabase":"rp15","accession":"P04637","maxHits":50}
+  "blastParams": {"searchProgram":"phmmer","blastDatabase":"rp15","accession":"P04637","maxHits":50}
 }]}
 ```
 

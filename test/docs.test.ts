@@ -42,7 +42,7 @@ test('every parameter docs/launching.md tabulates is one the session spec schema
 
 test.each([
   ['orthologParams', 'OrthologParams'],
-  ['searchParams', 'BlastParams'],
+  ['blastParams', 'BlastParams'],
 ])(
   'the %s table in docs/launching.md has a row for every field of %s, and for no other',
   (key, type) => {

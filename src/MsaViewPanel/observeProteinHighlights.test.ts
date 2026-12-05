@@ -26,10 +26,7 @@ interface Range {
  * column equals the genome coordinate that produced it and the test reads as
  * "these genome coords lit these columns".
  */
-function makeModel({
-  highlightColumns,
-  querySeqOffset = 0,
-}: { highlightColumns?: number[]; querySeqOffset?: number } = {}) {
+function makeModel({ querySeqOffset = 0 }: { querySeqOffset?: number } = {}) {
   const calls: (number[] | undefined)[] = []
   const model = {
     querySeqName: 'query',
@@ -41,7 +38,6 @@ function makeModel({
       g2p: Object.fromEntries([...Array(200).keys()].map(i => [i, i])),
       codingPositions: [...Array(200).keys()],
     },
-    highlightColumns,
     highlightedColumns: undefined as number[] | undefined,
     seqPosToVisibleCol: (_name: string, pos: number) => pos,
     visibleColToSeqPos: (_name: string, col: number) => col,
@@ -185,52 +181,8 @@ describe('the click channel', () => {
   })
 })
 
-describe('the declarative highlightColumns seed', () => {
-  // the regression these guard: the observer used to compute zero columns on its
-  // first run and wipe the seed MSAModelF.afterCreate had just applied, which is
-  // what made the BRAF/TP53 links open with no V600/R248 column lit
-  test('a first run with no protein view leaves the seed alone', () => {
-    const { model, calls } = makeModel({ highlightColumns: [77] })
-    const run = observeProteinHighlights(model)
-
-    noProteinView()
-    run()
-    expect(calls).toEqual([[77]])
-    expect(model.highlightedColumns).toEqual([77])
-  })
-
-  test('repeated runs never clobber the seed', () => {
-    const { model } = makeModel({ highlightColumns: [77] })
-    const run = observeProteinHighlights(model)
-
-    noProteinView()
-    run()
-    run()
-    run()
-    expect(model.highlightedColumns).toEqual([77])
-  })
-
-  test('a hover overrides the seed, and releasing it restores the seed', () => {
-    const { model, calls } = makeModel({ highlightColumns: [77] })
-    const run = observeProteinHighlights(model)
-
-    session({ hover: [{ start: 1, end: 2 }] })
-    run()
-    session({ hover: [] })
-    run()
-    expect(calls).toEqual([[1], [77]])
-  })
-
-  test('a click selection outranks the seed', () => {
-    const { model, calls } = makeModel({ highlightColumns: [77] })
-    const run = observeProteinHighlights(model)
-
-    session({ click: [{ start: 40, end: 42 }] })
-    run()
-    expect(calls).toEqual([[40, 41]])
-  })
-
-  test('with no seed and no protein highlight, nothing is written at all', () => {
+describe('no protein highlight', () => {
+  test('with no protein highlight, nothing is written at all', () => {
     const { model, calls } = makeModel()
     const run = observeProteinHighlights(model)
 

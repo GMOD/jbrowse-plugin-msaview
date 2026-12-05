@@ -14,10 +14,14 @@ https://jbrowse.org/code/jb2/main/?config=config.json&session=spec-{"views":[{"t
 ```
 
 `msa` takes the url of a FASTA, Stockholm or Clustal file, and `tree` a Newick
-tree's. Either also takes the text itself. `msaFileLocation` and
-`treeFileLocation` are the long forms, and [parameters](#short-forms) lists the
-other short ones. [Your own alignments](your-own-alignments.md) covers the other
-ways to hand the view an alignment you made.
+tree's. Either also takes the text itself. Each source has one spelling: `msa`,
+`tree`, `query`, `blastParams` and `connectedTranscript`. The long forms
+`msaFileLocation`, `data.msa`, `treeFileLocation`, `data.tree`, `querySeqName`,
+`searchParams` and `connectedFeature` are read with a [notice](#notices) naming
+the spelling to write, and two spellings of one source naming different values
+refuse the launch. [Parameters](#short-forms) lists the other short forms.
+[Your own alignments](your-own-alignments.md) covers the other ways to hand the
+view an alignment you made.
 
 ## Connected to the genome: `connectedTranscript`
 
@@ -39,7 +43,7 @@ session=spec-{"views":[
 ```
 
 For an alignment file, also name the row that is the transcript's protein with
-`query` (long form `querySeqName`). For an `orthologParams` or `searchParams`
+`query` (long form `querySeqName`). For an `orthologParams` or `blastParams`
 launch that names no `proteinSequence`, the translated transcript becomes the
 query row.
 
@@ -80,8 +84,8 @@ form takes 1-based inclusive ranges: `{row, start, end}` for residues of the
 named row, `{start, end}` for alignment columns, `{rows: [...]}` for whole rows,
 each with an optional `label` and `color`. The viewer projects a residue range
 through the alignment's gaps, so it lands on the same residues whatever
-`allowedGappyness` hides, where `highlightColumns` names visible column indices
-that shift with it.
+`allowedGappyness` hides. The earlier `highlightColumns`, visible column
+indices, is read as alignment columns in `highlights` with a notice.
 
 ```
 session=spec-{"views":[{
@@ -128,7 +132,7 @@ as a left/right split.
 session=spec-{"views":[
   {"type":"LinearGenomeView","id":"lgv1","assembly":"hg38","loc":"chr1:100-200"},
   {"type":"MsaView","connectedViewId":"lgv1","placement":"splitRight",
-   "msaFileLocation":{"uri":"https://example.com/alignment.fa"}}
+   "msa":"https://example.com/alignment.fa"}
 ]}
 ```
 
@@ -142,7 +146,7 @@ session=spec-{
   "views":[
     {"type":"LinearGenomeView","id":"lgv1","assembly":"hg38","loc":"chr1:100-200"},
     {"type":"MsaView","connectedViewId":"lgv1",
-     "msaFileLocation":{"uri":"https://example.com/alignment.fa"}}
+     "msa":"https://example.com/alignment.fa"}
   ],
   "layout":{"direction":"horizontal","children":[{"views":[0],"size":40},{"views":[1],"size":60}]}
 }
@@ -200,18 +204,16 @@ entry or from code.
 
 ### Sources
 
-Exactly one source is required. The first three name an alignment that already
-exists; `orthologParams` and `searchParams` name no alignment at all and build
+Exactly one source is required. The first two name an alignment that already
+exists; `orthologParams` and `blastParams` name no alignment at all and build
 one at launch ([alignments from a gene](alignments-from-a-gene.md)).
 
 | Source               | Description                                                              |
 | -------------------- | ------------------------------------------------------------------------ |
 | `msa`                | a url, or the alignment text itself when it spans more than one line     |
-| `data`               | `{ msa: string, tree?: string }`                                         |
-| `msaFileLocation`    | `{ uri: string }` for an MSA file                                        |
 | `msaIndexedLocation` | `{ uri: string }` for a name-indexed bgzip alignment; needs `msaName`    |
 | `orthologParams`     | build the alignment from a precomputed ortholog or UniRef set, see below |
-| `searchParams`       | build the alignment from a similarity search, see below                  |
+| `blastParams`        | build the alignment from a similarity search, see below                  |
 
 ### Everything else
 
@@ -219,12 +221,9 @@ one at launch ([alignments from a gene](alignments-from-a-gene.md)).
 | --------------------- | ---------------------------------------------------------------------- |
 | `msaName`             | The entry of an `msaIndexedLocation` to read, usually a transcript id  |
 | `tree`                | a Newick url, or the Newick text itself when it starts with `(`        |
-| `treeFileLocation`    | `{ uri: string }` for a Newick tree file                               |
 | `query`               | The row the spec is about, see [short forms](#short-forms)             |
 | `connectedViewId`     | ID of the connected LinearGenomeView                                   |
-| `connectedFeature`    | The transcript feature columns map to the genome through               |
-| `connectedTranscript` | A transcript id looked up in the connected view instead                |
-| `querySeqName`        | The row that is the connected transcript's protein                     |
+| `connectedTranscript` | A transcript id looked up in the connected view, the exon model        |
 | `querySeqOffset`      | Transcript residues before that row's first residue, for a trimmed row |
 | `domainsOnGenome`     | Add the query row's domains to the connected genome view once loaded   |
 | `zoomToBaseLevel`     | A column click zooms the genome view to the codon, not only centers it |
@@ -242,7 +241,6 @@ one at launch ([alignments from a gene](alignments-from-a-gene.md)).
 | `labels`              | `{align: 'right'}` aligns the row labels to the right                  |
 | `branches`            | `{lengths: false}` draws a cladogram, `{show: false}` no tree          |
 | `overview`            | `{show: true}` adds the tree overview                                  |
-| `highlightColumns`    | Visible column indices to highlight on open                            |
 | `highlights`          | Labeled residue, column, or row highlights                             |
 | `region`              | Residues or columns to open zoomed onto                                |
 | `columnTracks`        | Per-column tracks supplied as data (bar values or a text row)          |
@@ -254,10 +252,10 @@ one at launch ([alignments from a gene](alignments-from-a-gene.md)).
 properties; react-msaview's `docs/layers.md` documents them.
 
 Write every argument directly on the view entry. The MsaView model keeps the
-sources that need resolving at launch (`msaFileLocation`, `msaIndexedLocation`)
-in an internal `init` property that the extension point fills in, so a spec
-never names `init` itself. The same holds for the genome view beside it: JBrowse
-5 deprecates the `init` nesting JBrowse 4's LinearGenomeView used, so write its
+sources that need resolving at launch (an `msa` url, `msaIndexedLocation`) in an
+internal `init` property that the extension point fills in, so a spec never
+names `init` itself. The same holds for the genome view beside it: JBrowse 5
+deprecates the `init` nesting JBrowse 4's LinearGenomeView used, so write its
 `assembly`, `loc` and `tracks` flat, as every example here does.
 
 ### `orthologParams`
@@ -275,7 +273,7 @@ never names `init` itself. The same holds for the genome view beside it: JBrowse
 | `identity`               | No       | UniRef only: `50` (the default) or `90`                          |
 | `referenceProteomesOnly` | No       | UniRef only: keep reference-proteome members, `true` by default  |
 
-### `searchParams`
+### `blastParams`
 
 | Field                | Required | Description                                                          |
 | -------------------- | -------- | -------------------------------------------------------------------- |
@@ -288,25 +286,25 @@ never names `init` itself. The same holds for the genome view beside it: JBrowse
 | `msaAlgorithm`       | blastp   | the aligner for blastp's hits, `browser` included; phmmer needs none |
 
 The query comes from `proteinSequence`, else is fetched for `accession`, else is
-translated from the view's `connectedTranscript`. The name `searchParams` is the
-spec's; the model stores it as `blastParams`, the name the dialog has always
-used.
+translated from the view's `connectedTranscript`. `blastParams` is the name the
+model and the dialog use; `searchParams`, the spec's earlier name, is read with
+a notice.
 
 ### Short forms
 
 The extension point runs every entry through react-msaview's `expandSpec`, so a
 spec can use the short forms its
 [`docs/layers.md`](https://github.com/GMOD/react-msaview/blob/main/docs/layers.md#shorthand)
-lists, and the long forms above keep working.
+lists.
 
-| Short form                 | Means                                                                                     |
-| -------------------------- | ----------------------------------------------------------------------------------------- |
-| `msa`, `tree`              | a url, or the text itself; a url still goes through `msaFileLocation`                     |
-| `query: "Human"`           | `querySeqName` and `relativeTo`, and the default `row` of highlights, `region` and tracks |
-| a highlight `175`          | residue 175 of the query row, labeled from the sequence: "R175"                           |
-| a highlight `"102-292 DB"` | residues 102-292 of the query row, labeled "DB"                                           |
-| `region: "170-290"`        | residues 170-290 of the query row                                                         |
-| a column track             | `id` from `name`, `mark` from `values`/`arcs`/`features`, `start` for an offset           |
+| Short form                 | Means                                                                                    |
+| -------------------------- | ---------------------------------------------------------------------------------------- |
+| `msa`, `tree`              | a url, or the text itself; an `msa` url goes through the plugin's format sniffing        |
+| `query: "Human"`           | the query row and `relativeTo`, and the default `row` of highlights, `region` and tracks |
+| a highlight `175`          | residue 175 of the query row, labeled from the sequence: "R175"                          |
+| a highlight `"102-292 DB"` | residues 102-292 of the query row, labeled "DB"                                          |
+| `region: "170-290"`        | residues 170-290 of the query row                                                        |
+| a column track             | `id` from `name`, `mark` from `values`/`arcs`/`features`, `start` for an offset          |
 
 `"row": null` on an object entry puts it back on alignment columns. A host whose
 store serves an older plugin release ignores the short forms.
@@ -388,12 +386,14 @@ reading without them:
   message is the view's `error`.
 - The linked transcript does not map to the genome, with the reason: no CDS, no
   strand, a CDS spanning a chromosome.
-- `querySeqName` names no row of a linked alignment.
+- `query` names no row of a linked alignment.
 - The protein domains failed to load from NCBI, or loaded for some rows only.
 - What a launch left out, such as species names NCBI did not answer for, and
   parts of a stored view that expired from browser storage.
-- A launch key in react-msaview 11's spelling, which the view read into its 12.0
-  one, and a launch key no property of the view reads, which does nothing.
+- A launch key in one of react-msaview's earlier spellings, named with the
+  spelling the view read it as (`liftedSpellings`), a long form of a source,
+  named with its one spelling, and a launch key no property of the view reads,
+  which does nothing.
 
 A lookup that cannot start says what is missing rather than waiting: no
 `connectedViewId`, no view with that id, an id naming a view that is not a

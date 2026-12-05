@@ -1,175 +1,187 @@
 import { isMsaView } from '../MsaViewPanel/isMsaView'
 import { launchMsaView } from '../utils/launchMsaView'
 
-import type { BlastParams, OrthologParams } from '../MsaViewPanel/model'
+import type {
+  BlastParams,
+  JBrowsePluginMsaViewStateModel,
+} from '../MsaViewPanel/model'
 import type { MsaViewPlacement } from '../utils/workspaces'
 import type PluginManager from '@jbrowse/core/PluginManager'
 import type { AbstractSessionModel } from '@jbrowse/core/util'
-import type {
-  Branches,
-  Clade,
-  ColumnTrackShorthand,
-  FacetSpec,
-  FeatureEncodingSpec,
-  HighlightShorthand,
-  Labels,
-  Nodes,
-  Overview,
-  RegionShorthand,
-  ResidueMapping,
-  Residues,
-  RowPanelSpec,
-  Rows,
-} from 'react-msaview'
+import type { SnapshotIn } from '@jbrowse/mobx-state-tree'
+import type { FacetSpec, HighlightShorthand, MsaSpec } from 'react-msaview'
 
-interface LaunchMsaViewArgs {
-  session: AbstractSessionModel
+/**
+ * The members a session spec's `MsaView` entry writes that the view's snapshot
+ * does not hold, or holds in another type. Every other snapshot member passes
+ * through as written. Each source has one spelling: `msa`, `tree`, `query`,
+ * `blastParams` and `connectedTranscript`; the long forms below are read with
+ * a notice, and two spellings of one source naming different values refuse
+ * the launch.
+ */
+interface LaunchMembers {
   /**
-   * Shorthand, see react-msaview's docs/layers.md: `msa` and `tree` take a
-   * url or the text itself, and `query` names the row the spec is about, the
-   * `querySeqName` and the `row` of every highlight, region and column track
-   * that names none
+   * The alignment: a url, which goes through the plugin's format sniffing, or
+   * the alignment text itself when it spans more than one line
    */
   msa?: string
+  /** The tree: a url, or a newick string when it starts with "(" */
   tree?: string
+  /**
+   * The row the spec is about: the query row, `relativeTo`, and the `row` of
+   * every highlight, region and column track that names none
+   */
   query?: string
-  data?: { msa: string; tree?: string }
-  msaFileLocation?: { uri: string }
+  /** A bgzip-indexed FASTA of many alignments, `msaName` naming the one to open */
   msaIndexedLocation?: { uri: string }
   msaName?: string
-  treeFileLocation?: { uri: string }
-  connectedViewId?: string
-  connectedFeature?: Record<string, unknown>
-  /**
-   * The short form of `connectedFeature`: a transcript id looked up in the
-   * connected genome view's open tracks at launch, and translated to become
-   * the query row of a `searchParams` or `orthologParams` launch that names
-   * no `proteinSequence` of its own.
-   */
-  connectedTranscript?: string
-  /**
-   * Add the query row's domains to the connected genome view as a track, once
-   * they have loaded
-   */
-  domainsOnGenome?: boolean
-  displayName?: string
-  residues?: Residues
-  colWidth?: number
-  rowHeight?: number
-  treeAreaWidth?: number
-  treeWidth?: number
-  nodes?: Nodes
-  labels?: Labels
-  branches?: Branches
-  overview?: Overview
-  querySeqName?: string
-  /**
-   * Transcript residues before the query row's first residue, for a row that
-   * carries only part of the protein -- what BLAST reports when it trims the
-   * query to the aligned region. Genome navigation is off by this much without
-   * it.
-   */
-  querySeqOffset?: number
-  highlightColumns?: number[]
   /**
    * Labeled highlights in 1-based inclusive coordinates: `{row, start, end}`
    * for residues of that row, `{start, end}` for alignment columns, `{rows}`
-   * for whole rows. Prefer this over `highlightColumns`: a residue range stays
-   * put when `allowedGappyness` changes the visible columns.
+   * for whole rows, or react-msaview's string and number short forms
    */
-  highlights?: HighlightShorthand[]
+  highlights?: MsaSpec['highlights']
   /** per-column tracks supplied as data, see react-msaview's docs/layers.md */
-  columnTracks?: ColumnTrackShorthand[]
+  columnTracks?: MsaSpec['columnTracks']
   /**
    * Where the view opens, in `highlights` coordinates: `{row, start, end}`
    * zooms onto residues of that row, `{start, end}` onto alignment columns.
    * Applied once the alignment has loaded, then dropped from the session.
    */
-  region?: RegionShorthand
-  /**
-   * Passed through untouched as react-msaview snapshot properties; see its
-   * docs/layers.md. A bare `{ uri }` is enough for the two filehandles.
-   */
-  clades?: Clade[]
-  encoding?: FeatureEncodingSpec
-  rows?: Rows
+  region?: MsaSpec['region']
+  /** bands of rows by a `rowData` field, or the field name alone */
   facet?: FacetSpec
-  rowPanels?: RowPanelSpec[]
-  relativeTo?: string
-  residueMappings?: ResidueMapping[]
-  tracks?: Record<string, { show?: boolean; height?: number }>
-  turnedOffFeatures?: Record<string, boolean>
+  /** a bare `{ uri }` is enough */
   gffFilehandle?: { uri: string }
+  /** a bare `{ uri }` is enough */
   treeMetadataFilehandle?: { uri: string }
   /**
-   * Build the alignment from NCBI orthologs at launch time instead of naming a
-   * file: `{ taxId, geneCandidates }` is enough, and `taxa` and
-   * `proteinSequence` both default (see OrthologParams). This is the launch
-   * dialog's Orthologs tab, reachable from a session spec — so a link can say
-   * "NLRP1 across species" and the view builds it.
-   */
-  orthologParams?: OrthologParams
-  /**
-   * Search for the alignment at launch: the dialog's BLAST tab reached
-   * declaratively. `{ searchProgram: 'phmmer', blastDatabase: 'rp15',
-   * accession: 'P04637' }` is a whole request. The query comes from
-   * `proteinSequence`, else fetched for `accession`, else translated from the
-   * view's `connectedTranscript`. Stored on the model as `blastParams`, the
-   * name the dialog has always used.
-   */
-  searchParams?: BlastParams
-  /**
-   * Hide any column gappier than this percentage, 100 being "hide nothing".
-   * A native react-msaview property, named here because it is the one setting
-   * that decides WHICH columns a freshly launched view opens on: proteins that
-   * differ in length put one row's private N-terminal extension at column 0,
-   * and everything else is gap there. Anything else react-msaview takes as a
-   * snapshot property passes through the same way.
-   */
-  allowedGappyness?: number
-  /**
    * Where the view lands: `stack` (default), `splitRight` or `newTab`. The
-   * declarative half of the launch — a link states the arrangement it wants
-   * instead of the reader dragging the view into place.
-   *
-   * The default is `stack` and has to stay `stack`: it is what every link
-   * written before this key existed already does, and the only thing an
-   * embedded session can do. The launch DIALOG defaults to `splitRight`
-   * instead (see `DEFAULT_LAUNCH_PLACEMENT`), because a launch from a gene
-   * feature is a connected pair and reads as a split.
-   *
-   * A spec that arranges more than these two views should use the host's own
-   * `layout` key instead, which states the whole tree and is applied after
-   * every view in the spec has launched. Both may be given; `layout` wins,
-   * being the later and more specific statement.
+   * default stays `stack`: it is what every link written before this key
+   * existed does, and the only thing an embedded session can do. A spec
+   * arranging more than two views uses the host's own `layout`, which wins.
    */
   placement?: MsaViewPlacement
+  /** @deprecated the long form of `msa`: write the url there */
+  msaFileLocation?: { uri: string }
+  /** @deprecated the long form of `tree`: write the url there */
+  treeFileLocation?: { uri: string }
+  /** @deprecated the spec's old name for `blastParams`: write that */
+  searchParams?: BlastParams
 }
 
 /** what a session spec's `MsaView` entry may write */
-export type MsaViewSessionSpec = Omit<LaunchMsaViewArgs, 'session'>
+export type MsaViewSessionSpec = LaunchMembers &
+  Omit<SnapshotIn<JBrowsePluginMsaViewStateModel>, keyof LaunchMembers | 'type'>
+
+type LaunchMsaViewArgs = MsaViewSessionSpec & {
+  session: AbstractSessionModel
+}
 
 /**
- * `msa` and `tree` onto the plugin's own sources, so a url still goes through
- * `init.msaUrl` and its format sniffing, and `query` onto `querySeqName`
+ * The one value the spellings of a source give, refusing two that differ
+ * rather than reading one in the other's place
  */
-function withLongSources({ msa, tree, ...args }: LaunchMsaViewArgs) {
-  const inlineMsa = msa?.includes('\n') ? msa : undefined
-  const inlineTree = tree?.trimStart().startsWith('(') ? tree : undefined
-  const data =
-    inlineMsa || inlineTree
-      ? {
-          ...args.data,
-          ...(inlineMsa ? { msa: inlineMsa } : {}),
-          ...(inlineTree ? { tree: inlineTree } : {}),
-        }
-      : args.data
+function oneValue<T>(to: string, written: [string, T | undefined][]) {
+  const given = written.filter((entry): entry is [string, T] => !!entry[1])
+  if (new Set(given.map(([, value]) => JSON.stringify(value))).size > 1) {
+    throw new Error(
+      `${given.map(([name]) => name).join(' and ')} name different sources: write ${to} alone`,
+    )
+  }
+  return given[0]?.[1]
+}
+
+/** a notice on each long form a launch wrote, naming the spelling it is read as */
+function longFormNotices(written: [string, unknown][], to: string) {
+  return written.flatMap(([from, value]) =>
+    value === undefined || from === to
+      ? []
+      : [
+          `${from} is the long form of ${to}, which the launch read: write ${to}`,
+        ],
+  )
+}
+
+/**
+ * The launch in its one spelling per source, and a notice on each long form
+ * it read. `connectedFeature`, the resolved transcript, stays as written,
+ * since no id spells all of it.
+ */
+function oneSpelling({
+  msaFileLocation,
+  treeFileLocation,
+  searchParams,
+  querySeqName,
+  data,
+  highlightColumns,
+  ...args
+}: Omit<LaunchMsaViewArgs, 'session'>) {
+  const highlights: HighlightShorthand[] = [
+    ...(args.highlights ?? []),
+    ...(highlightColumns ?? []).map(column => ({
+      start: column + 1,
+      end: column + 1,
+      row: null,
+    })),
+  ]
+  const { msa: dataMsa, tree: dataTree, ...dataRest } = data ?? {}
+  const sources = {
+    msa: [
+      ['msa', args.msa],
+      ['data.msa', dataMsa],
+      ['msaFileLocation', msaFileLocation?.uri],
+    ],
+    tree: [
+      ['tree', args.tree],
+      ['data.tree', dataTree],
+      ['treeFileLocation', treeFileLocation?.uri],
+    ],
+    query: [
+      ['query', args.query],
+      ['querySeqName', querySeqName],
+    ],
+  } satisfies Record<string, [string, string | undefined][]>
+  const blast: [string, BlastParams | undefined][] = [
+    ['blastParams', args.blastParams],
+    ['searchParams', searchParams],
+  ]
+  const { connectedTranscript, connectedFeature } = args
+  if (
+    connectedTranscript &&
+    connectedFeature &&
+    !Object.values(connectedFeature).includes(connectedTranscript)
+  ) {
+    throw new Error(
+      `connectedTranscript ${connectedTranscript} and connectedFeature name different transcripts: write connectedTranscript alone`,
+    )
+  }
   return {
-    ...args,
-    data,
-    ...(msa && !inlineMsa ? { msaFileLocation: { uri: msa } } : {}),
-    ...(tree && !inlineTree ? { treeFileLocation: { uri: tree } } : {}),
-    querySeqName: args.querySeqName ?? args.query,
+    spec: {
+      ...args,
+      ...(Object.keys(dataRest).length > 0 ? { data: dataRest } : {}),
+      ...(highlights.length > 0 ? { highlights } : {}),
+      msa: oneValue('msa', sources.msa),
+      tree: oneValue('tree', sources.tree),
+      query: oneValue('query', sources.query),
+      blastParams: oneValue('blastParams', blast),
+    },
+    notices: [
+      ...Object.entries(sources).flatMap(([to, written]) =>
+        longFormNotices(written, to),
+      ),
+      ...longFormNotices(blast, 'blastParams'),
+      ...(highlightColumns?.length
+        ? [
+            'highlightColumns names visible column indices, which the launch read as alignment columns in highlights: write highlights',
+          ]
+        : []),
+      ...(connectedFeature && !connectedTranscript
+        ? [
+            'connectedFeature is the long form of connectedTranscript, which a link can carry: write the transcript id there',
+          ]
+        : []),
+    ],
   }
 }
 
@@ -179,72 +191,41 @@ export default function LaunchMsaViewExtensionPointF(
   pluginManager.addToExtensionPoint(
     'LaunchView-MsaView',
     async (args: LaunchMsaViewArgs) => {
-      const {
-        session,
-        query,
-        data,
-        msaFileLocation,
-        msaIndexedLocation,
-        msaName,
-        treeFileLocation,
-        querySeqName,
-        searchParams,
-        ...rest
-      } = withLongSources(args)
+      const { session, placement, msaIndexedLocation, msaName, ...written } =
+        args
+      const { spec, notices } = oneSpelling(written)
+      const { msa, query, blastParams, ...rest } = spec
 
-      // `orthologParams` and `searchParams` name no alignment at all — the
-      // view builds one at launch, which is the dialog's Orthologs and BLAST
-      // tabs reached declaratively.
-      if (
-        !data &&
-        !msaFileLocation &&
-        !msaIndexedLocation &&
-        !rest.orthologParams &&
-        !searchParams
-      ) {
+      // `orthologParams` and `blastParams` name no alignment at all: the view
+      // builds one at launch, the dialog's Orthologs and BLAST tabs reached
+      // declaratively
+      if (!msa && !msaIndexedLocation && !rest.orthologParams && !blastParams) {
         throw new Error(
-          'No MSA data, file location, orthologParams or searchParams provided when launching MSA view',
+          'No msa, msaIndexedLocation, orthologParams or blastParams provided when launching MSA view',
         )
       }
 
-      // inline data and the tree URL are native react-msaview snapshot props, set
-      // directly, and so is orthologParams (the model's own autorun picks it up).
-      // Only sources needing launch-time resolution go through `init`: msaUrl
-      // (AlphaFold sniff) and the name-indexed bgzip block (no native loader).
-      //
-      // An init whose every field is undefined is still a truthy object, and
-      // MsaViewPanel reads any init as a launch in flight, so an inline-data
-      // launch flashed "Loading alignment" until processInit cleared it.
-      const init = {
-        msaUrl: msaFileLocation?.uri,
-        msaIndexedLocation,
-        msaName,
-        querySeqName,
-      }
+      // a url and the indexed bgzip block resolve at launch, through `init`;
+      // inline text and the tree are react-msaview snapshot members, which
+      // expandSpec writes. An init whose every field is undefined still reads
+      // as a launch in flight, so a launch needing none carries none.
+      const msaUrl = msa && !msa.includes('\n') ? msa : undefined
+      const init = { msaUrl, msaIndexedLocation, msaName, querySeqName: query }
       const { expandSpec } = await import('react-msaview')
-      const spec = expandSpec({ ...rest, query })
       const view = await launchMsaView(session, {
-        ...spec,
-        ...(searchParams ? { blastParams: searchParams } : {}),
-        data,
-        ...(treeFileLocation
-          ? {
-              treeFilehandle: {
-                ...treeFileLocation,
-                locationType: 'UriLocation',
-              },
-            }
-          : {}),
+        ...expandSpec({ ...rest, query, ...(msaUrl ? {} : { msa }) }),
+        placement,
+        ...(blastParams ? { blastParams } : {}),
         ...(Object.values(init).some(v => v !== undefined) ? { init } : {}),
       })
-      if (isMsaView(view) && view.snapshotInput) {
-        const read = new Set(view.snapshotInput.keys)
-        for (const [key, value] of Object.entries(spec)) {
-          if (key !== 'placement' && value !== undefined && !read.has(key)) {
-            view.addWarning(
-              `${key} is react-msaview 11's spelling, which the view read as its 12.0 one; docs/launching.md lists the 12.0 parameters`,
-            )
-          }
+      if (isMsaView(view)) {
+        for (const notice of notices) {
+          view.addWarning(notice)
+        }
+        for (const { from, to } of view.liftedSpellings) {
+          view.addWarning(
+            `${from} is react-msaview's earlier spelling of ${to}, which the view read: docs/launching.md lists the current parameters`,
+          )
         }
       }
 

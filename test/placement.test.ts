@@ -28,7 +28,7 @@ function specUrl(placement?: string) {
       {
         type: 'MsaView',
         connectedViewId: 'lgv1',
-        data: { msa: MSA },
+        msa: MSA,
         ...(placement ? { placement } : {}),
       },
     ],
