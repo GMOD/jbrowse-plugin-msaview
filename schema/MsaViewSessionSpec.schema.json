@@ -580,7 +580,8 @@
       "type": "array",
       "items": {
         "type": "number"
-      }
+      },
+      "deprecated": true
     },
     "highlights": {
       "description": "Labeled highlights in 1-based inclusive coordinates: `{row, start, end}`\nfor residues of that row, `{start, end}` for alignment columns, `{rows}`\nfor whole rows, or react-msaview's string and number short forms",
@@ -693,7 +694,8 @@
     "connectedFeature": {
       "description": "the transcript feature, as plain JSON, that columns map to the genome\nthrough. A launch from a gene feature writes it; a session spec can name\n`connectedTranscript` instead",
       "type": "object",
-      "additionalProperties": {}
+      "additionalProperties": {},
+      "deprecated": true
     },
     "connectedTranscript": {
       "description": "the short form of `connectedFeature`: a transcript id (NM_000546.6)\nlooked up in the connected genome view's tracks at launch, so a\nsession spec can name the transcript instead of carrying its whole\nexon model. Resolved once into `connectedFeature` and left in place.",

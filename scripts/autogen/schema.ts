@@ -65,8 +65,37 @@ const generated = generateSchemas('scripts/tsconfig.schema.json', [
   },
 ])
 
+/**
+ * the snapshot members a launch reads as a long form with a notice, marked
+ * deprecated in the spec as the launch's own long forms are, which the
+ * generator leaves unmarked where the base declares the member
+ */
+const launchLongForms = new Set(['highlightColumns', 'connectedFeature'])
+
+function withLaunchLongForms(entry: (typeof generated)[number]) {
+  const properties = entry.schema.properties ?? {}
+  return entry.target.name === 'MsaViewSessionSpec'
+    ? {
+        ...entry,
+        schema: {
+          ...entry.schema,
+          properties: Object.fromEntries(
+            Object.entries(properties).map(([key, property]) => [
+              key,
+              launchLongForms.has(key)
+                ? { ...property, deprecated: true }
+                : property,
+            ]),
+          ),
+        },
+      }
+    : entry
+}
+
+const entries = generated.map(withLaunchLongForms)
+
 writeFiles(
-  generated
+  entries
     .flatMap(entry => [
       {
         file: `schema/${entry.target.name}.schema.json`,
@@ -77,7 +106,7 @@ writeFiles(
         content: schemaMarkdown(
           entry,
           'pnpm autogen',
-          generated.find(base => base.target.name === entry.target.extends),
+          entries.find(base => base.target.name === entry.target.extends),
         ),
       },
     ])

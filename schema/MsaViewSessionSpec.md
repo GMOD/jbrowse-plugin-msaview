@@ -34,6 +34,11 @@ the same name there.
   — a bare `{ uri }` is enough
 - `columnTracks`: `ColumnTrackShorthand[] | ColumnTrackSpec[]`, default `[]` —
   per-column tracks supplied as data, see react-msaview's docs/layers.md
+- `highlightColumns` (deprecated): `number[]` — declarative seed for the
+  highlighted-columns overlay (visible column indices). Unlike the volatile
+  `highlightedColumns` (driven by transient genome-hover sync), this persists in
+  the snapshot/URL so a shared link can open with specific columns highlighted.
+  Applied once in afterCreate.
 - `highlights`: `HighlightShorthand[] | Highlight[]`, default `[]` — Labeled
   highlights in 1-based inclusive coordinates: `{row, start, end}` for residues
   of that row, `{start, end}` for alignment columns, `{rows}` for whole rows, or
@@ -44,6 +49,10 @@ the same name there.
   then dropped from the session.
 - `facet`: `FacetSpec | RowFacet` — bands of rows by a `rowData` field, or the
   field name alone
+- `connectedFeature` (deprecated): `Record<string, any>` — the transcript
+  feature, as plain JSON, that columns map to the genome through. A launch from
+  a gene feature writes it; a session spec can name `connectedTranscript`
+  instead
 - `msa`: `string` — The alignment: a url, which goes through the plugin's format
   sniffing, or the alignment text itself when it spans more than one line
 - `tree`: `string` — The tree: a url, or a newick string when it starts with "("
