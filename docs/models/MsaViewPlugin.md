@@ -363,13 +363,13 @@ showLoading: boolean
 the linked transcript's genome mapping, or why it has none
 
 ```ts
-transcriptMapping: { reason: string; } | { map: { codingPositions: number[]; g2p: Record<…>; p2g: Record<…>; p2gCodon: Record<number, number[]>; refName: string; strand: number; }; } | undefined
+transcriptMapping: { reason: string; } | { map: { g2p: Record<…>; p2g: Record<…>; p2gCodon: Record<number, number[]>; refName: string; strand: number; codingPositions: number[]; }; } | undefined
 ```
 
 #### getter: transcriptToMsaMap
 
 ```ts
-transcriptToMsaMap: { codingPositions: number[]; g2p: Record<number, number>; p2g: Record<number, number>; p2gCodon: Record<number, number[]>; refName: string; strand: number; } | undefined
+transcriptToMsaMap: { g2p: Record<number, number>; p2g: Record<number, number>; p2gCodon: Record<number, number[]>; refName: string; strand: number; codingPositions: number[]; } | undefined
 ```
 
 #### getter: unsavedDocuments

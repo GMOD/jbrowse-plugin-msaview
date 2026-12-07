@@ -24,17 +24,17 @@ the same name there.
   `both`, `horizontal` or `vertical`, zooms the cell dimensions it names, which
   ctrl+wheel then zooms too
 - `treeFilehandle`:
-  `LegacyFileLocation | {locationType, localPath} | {locationType, name, blobId} | {locationType, name, handleId} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
+  `LegacyFileLocation | {localPath, locationType} | {blobId, locationType, name} | {handleId, locationType, name} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
   — filehandle object for the tree
 - `msaFilehandle`:
-  `LegacyFileLocation | {locationType, localPath} | {locationType, name, blobId} | {locationType, name, handleId} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
+  `LegacyFileLocation | {localPath, locationType} | {blobId, locationType, name} | {handleId, locationType, name} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
   — filehandle object for the MSA (which could contain a tree e.g. with
   stockholm files)
 - `treeMetadataFilehandle`:
-  `{uri} | LegacyFileLocation | {locationType, localPath} | {locationType, name, blobId} | {locationType, name, handleId} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
+  `{uri} | LegacyFileLocation | {localPath, locationType} | {blobId, locationType, name} | {handleId, locationType, name} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
   — a bare `{ uri }` is enough
 - `gffFilehandle`:
-  `{uri} | LegacyFileLocation | {locationType, localPath} | {locationType, name, blobId} | {locationType, name, handleId} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
+  `{uri} | LegacyFileLocation | {localPath, locationType} | {blobId, locationType, name} | {handleId, locationType, name} | {locationType, uri, baseUri, internetAccountId, internetAccountPreAuthorization}`
   — a bare `{ uri }` is enough
 - `columnTracks`: `ColumnTrackShorthand[] | ColumnTrackSpec[]`, default `[]` —
   per-column tracks supplied as data, see react-msaview's docs/layers.md
@@ -79,16 +79,16 @@ the same name there.
 ### ColumnTrackShorthand
 
 - `name` (required): `string`
-- `height`: `number`
-- `features`: `SpanSpec[]`
-- `encoding`: `ColumnTrackEncoding`
 - `values`: `string | number[]`
 - `arcs`: `ArcSpec[]`
+- `features`: `SpanSpec[]`
+- `encoding`: `ColumnTrackEncoding`
 - `position`: `FeaturePosition` — how a features track's overlapping spans share
   its height
+- `height`: `number`
 - `row`: `string`
 - `id`: `string`
-- `mark`: `"link" | "text" | "features" | "rect" | "bar"`
+- `mark`: `"bar" | "features" | "link" | "rect" | "text"`
 - `start`: `number` — the 1-based position `values` begins at
 - `color`: `string` — one color, shorthand for `encoding.color.value`, which a
   track writing `encoding.color` too refuses
@@ -101,7 +101,7 @@ the same name there.
 
 ### HighlightShorthand
 
-`string | number | {rows, mark, color, label, start, end, row}`
+`string | number | {rows, start, end, label, color, mark, row}`
 
 ### LiftedSpelling
 
@@ -115,7 +115,7 @@ a retired member a lift read, and the 13.0 spelling the viewer reads it as
 Where a launched MSA view lands. Every launch names one of these and stops
 there, so a host that arranges views differently is one function to teach.
 
-`"stack" | "splitRight" | "newTab"`
+`"newTab" | "splitRight" | "stack"`
 
 ### RegionShorthand
 

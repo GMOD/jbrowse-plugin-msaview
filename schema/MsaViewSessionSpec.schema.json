@@ -8,17 +8,13 @@
       "description": "hardcoded view type",
       "const": "MsaView"
     },
-    "treeAreaWidth": {
-      "description": "width of the area the tree and its labels draw in, px. Undefined fits\nthe area to the labels and the tree; `effectiveTreeAreaWidth` reads\nthe width either way",
-      "type": "number"
+    "displayName": {
+      "description": "displayName is displayed in the header of the view, or assembly names\nbeing used if none is specified",
+      "type": "string"
     },
-    "treeWidth": {
-      "description": "width of the tree within the tree area, px. Undefined gives the tree\nthe area less the labels; `effectiveTreeWidth` reads the width either\nway",
-      "type": "number"
-    },
-    "overview": {
-      "description": "the whole tree drawn small above the tree panel, with the focused\nsubtree boxed: `show` draws it, and `height` is its band's height in\npx. A click on it focuses the subtree under the pointer",
-      "$ref": "#/$defs/Overview"
+    "minimized": {
+      "description": "collapse the view to its header bar and keep it in the session",
+      "type": "boolean"
     },
     "residues": {
       "description": "the residues, `{encoding: {fill, color}}`: `fill` paints each cell and\n`color` each letter, each the letter through a scheme or a `domain`\nand `range`. A `fill` reading `feature`, the default, gives the cells\nto the feature marks while one draws a feature.\n`resolvedResidues` has each channel in effect. See docs/layers.md",
@@ -34,21 +30,21 @@
       "description": "force the MSA data to be parsed as a specific format instead of relying\non auto-detection (which is ambiguous between e.g. fasta and a3m)",
       "$ref": "#/$defs/MSAFormat"
     },
-    "marks": {
-      "description": "the feature marks the alignment panel draws over its cells, in\ndrawing order: `{mark: \"features\", filter?, encoding?, height?,\nposition?}` draws the spans of the features passing every\n`filter`, over the row or, under `position: \"pile\"`, in sub-rows.\nUnset draws one mark over every feature, and `[]` draws none. See\ndocs/layers.md",
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/AlignmentFeaturesSpec"
-      }
+    "treeAreaWidth": {
+      "description": "width of the area the tree and its labels draw in, px. Undefined fits\nthe area to the labels and the tree; `effectiveTreeAreaWidth` reads\nthe width either way",
+      "type": "number"
+    },
+    "treeWidth": {
+      "description": "width of the tree within the tree area, px. Undefined gives the tree\nthe area less the labels; `effectiveTreeWidth` reads the width either\nway",
+      "type": "number"
+    },
+    "overview": {
+      "description": "the whole tree drawn small above the tree panel, with the focused\nsubtree boxed: `show` draws it, and `height` is its band's height in\npx. A click on it focuses the subtree under the pointer",
+      "$ref": "#/$defs/Overview"
     },
     "id": {
       "description": "id of view, randomly generated if not provided",
       "type": "string"
-    },
-    "height": {
-      "description": "height of the div containing the view, px",
-      "type": "number",
-      "default": 550
     },
     "showDomains": {
       "type": "boolean",
@@ -83,6 +79,11 @@
       ],
       "default": false
     },
+    "height": {
+      "description": "height of the div containing the view, px",
+      "type": "number",
+      "default": 550
+    },
     "rowHeight": {
       "description": "height of each row, px",
       "type": "number",
@@ -112,46 +113,46 @@
         {
           "type": "object",
           "properties": {
-            "locationType": {
-              "const": "LocalPathLocation"
-            },
             "localPath": {
               "type": "string"
+            },
+            "locationType": {
+              "const": "LocalPathLocation"
             }
           },
-          "required": ["locationType", "localPath"],
+          "required": ["localPath", "locationType"],
           "additionalProperties": false
         },
         {
           "type": "object",
           "properties": {
+            "blobId": {
+              "type": "string"
+            },
             "locationType": {
               "const": "BlobLocation"
             },
             "name": {
               "type": "string"
-            },
-            "blobId": {
-              "type": "string"
             }
           },
-          "required": ["locationType", "name", "blobId"],
+          "required": ["blobId", "locationType", "name"],
           "additionalProperties": false
         },
         {
           "type": "object",
           "properties": {
+            "handleId": {
+              "type": "string"
+            },
             "locationType": {
               "const": "FileHandleLocation"
             },
             "name": {
               "type": "string"
-            },
-            "handleId": {
-              "type": "string"
             }
           },
-          "required": ["locationType", "name", "handleId"],
+          "required": ["handleId", "locationType", "name"],
           "additionalProperties": false
         },
         {
@@ -195,46 +196,46 @@
         {
           "type": "object",
           "properties": {
-            "locationType": {
-              "const": "LocalPathLocation"
-            },
             "localPath": {
               "type": "string"
+            },
+            "locationType": {
+              "const": "LocalPathLocation"
             }
           },
-          "required": ["locationType", "localPath"],
+          "required": ["localPath", "locationType"],
           "additionalProperties": false
         },
         {
           "type": "object",
           "properties": {
+            "blobId": {
+              "type": "string"
+            },
             "locationType": {
               "const": "BlobLocation"
             },
             "name": {
               "type": "string"
-            },
-            "blobId": {
-              "type": "string"
             }
           },
-          "required": ["locationType", "name", "blobId"],
+          "required": ["blobId", "locationType", "name"],
           "additionalProperties": false
         },
         {
           "type": "object",
           "properties": {
+            "handleId": {
+              "type": "string"
+            },
             "locationType": {
               "const": "FileHandleLocation"
             },
             "name": {
               "type": "string"
-            },
-            "handleId": {
-              "type": "string"
             }
           },
-          "required": ["locationType", "name", "handleId"],
+          "required": ["handleId", "locationType", "name"],
           "additionalProperties": false
         },
         {
@@ -288,46 +289,46 @@
         {
           "type": "object",
           "properties": {
-            "locationType": {
-              "const": "LocalPathLocation"
-            },
             "localPath": {
               "type": "string"
+            },
+            "locationType": {
+              "const": "LocalPathLocation"
             }
           },
-          "required": ["locationType", "localPath"],
+          "required": ["localPath", "locationType"],
           "additionalProperties": false
         },
         {
           "type": "object",
           "properties": {
+            "blobId": {
+              "type": "string"
+            },
             "locationType": {
               "const": "BlobLocation"
             },
             "name": {
               "type": "string"
-            },
-            "blobId": {
-              "type": "string"
             }
           },
-          "required": ["locationType", "name", "blobId"],
+          "required": ["blobId", "locationType", "name"],
           "additionalProperties": false
         },
         {
           "type": "object",
           "properties": {
+            "handleId": {
+              "type": "string"
+            },
             "locationType": {
               "const": "FileHandleLocation"
             },
             "name": {
               "type": "string"
-            },
-            "handleId": {
-              "type": "string"
             }
           },
-          "required": ["locationType", "name", "handleId"],
+          "required": ["handleId", "locationType", "name"],
           "additionalProperties": false
         },
         {
@@ -381,46 +382,46 @@
         {
           "type": "object",
           "properties": {
-            "locationType": {
-              "const": "LocalPathLocation"
-            },
             "localPath": {
               "type": "string"
+            },
+            "locationType": {
+              "const": "LocalPathLocation"
             }
           },
-          "required": ["locationType", "localPath"],
+          "required": ["localPath", "locationType"],
           "additionalProperties": false
         },
         {
           "type": "object",
           "properties": {
+            "blobId": {
+              "type": "string"
+            },
             "locationType": {
               "const": "BlobLocation"
             },
             "name": {
               "type": "string"
-            },
-            "blobId": {
-              "type": "string"
             }
           },
-          "required": ["locationType", "name", "blobId"],
+          "required": ["blobId", "locationType", "name"],
           "additionalProperties": false
         },
         {
           "type": "object",
           "properties": {
+            "handleId": {
+              "type": "string"
+            },
             "locationType": {
               "const": "FileHandleLocation"
             },
             "name": {
               "type": "string"
-            },
-            "handleId": {
-              "type": "string"
             }
           },
-          "required": ["locationType", "name", "handleId"],
+          "required": ["handleId", "locationType", "name"],
           "additionalProperties": false
         },
         {
@@ -672,13 +673,12 @@
         }
       ]
     },
-    "displayName": {
-      "description": "displayName is displayed in the header of the view, or assembly names\nbeing used if none is specified",
-      "type": "string"
-    },
-    "minimized": {
-      "description": "collapse the view to its header bar and keep it in the session",
-      "type": "boolean"
+    "marks": {
+      "description": "the feature marks the alignment panel draws over its cells, in\ndrawing order: `{mark: \"features\", filter?, encoding?, height?,\nposition?}` draws the spans of the features passing every\n`filter`, over the row or, under `position: \"pile\"`, in sub-rows.\nUnset draws one mark over every feature, and `[]` draws none. See\ndocs/layers.md",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/AlignmentFeaturesSpec"
+      }
     },
     "connectedViewId": {
       "description": "id of the LinearGenomeView this view is linked to: hovers, highlights and\ncolumn clicks pass between the two",
@@ -1003,14 +1003,14 @@
             },
             "blastDatabase": {
               "enum": [
-                "uniprotkb_swissprot",
-                "uniprotkb",
                 "pan_proteomes",
+                "uniprotkb",
+                "uniprotkb_swissprot",
                 "uniprotkb_trembl"
               ]
             },
             "msaAlgorithm": {
-              "enum": ["clustalo", "muscle", "kalign", "mafft", "browser"]
+              "enum": ["browser", "clustalo", "kalign", "mafft", "muscle"]
             }
           },
           "required": ["blastDatabase", "msaAlgorithm"],
@@ -1040,13 +1040,13 @@
             "blastDatabase": {
               "description": "phmmer names its databases its own way: `swissprot`, not `uniprotkb_swissprot`",
               "enum": [
-                "uniprotkb",
-                "swissprot",
-                "uniprotrefprot",
-                "rp75",
-                "rp55",
+                "rp15",
                 "rp35",
-                "rp15"
+                "rp55",
+                "rp75",
+                "swissprot",
+                "uniprotkb",
+                "uniprotrefprot"
               ]
             },
             "msaAlgorithm": {
@@ -1296,18 +1296,6 @@
         "name": {
           "type": "string"
         },
-        "height": {
-          "type": "number"
-        },
-        "features": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/SpanSpec"
-          }
-        },
-        "encoding": {
-          "$ref": "#/$defs/ColumnTrackEncoding"
-        },
         "values": {
           "anyOf": [
             {
@@ -1327,9 +1315,21 @@
             "$ref": "#/$defs/ArcSpec"
           }
         },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpanSpec"
+          }
+        },
+        "encoding": {
+          "$ref": "#/$defs/ColumnTrackEncoding"
+        },
         "position": {
           "description": "how a features track's overlapping spans share its height",
           "$ref": "#/$defs/FeaturePosition"
+        },
+        "height": {
+          "type": "number"
         },
         "row": {
           "type": "string"
@@ -1338,7 +1338,7 @@
           "type": "string"
         },
         "mark": {
-          "enum": ["link", "text", "features", "rect", "bar"]
+          "enum": ["bar", "features", "link", "rect", "text"]
         },
         "start": {
           "description": "the 1-based position `values` begins at",
@@ -1362,7 +1362,7 @@
           "type": "string"
         },
         "mark": {
-          "enum": ["link", "text", "features", "rect", "bar"]
+          "enum": ["bar", "features", "link", "rect", "text"]
         },
         "values": {
           "anyOf": [
@@ -1441,7 +1441,7 @@
           "type": "string"
         },
         "strand": {
-          "enum": ["-", "+"]
+          "enum": ["+", "-"]
         },
         "color": {
           "type": "string"
@@ -1663,20 +1663,20 @@
                 "type": "string"
               }
             },
-            "mark": {
-              "$ref": "#/$defs/HighlightMark"
-            },
-            "color": {
-              "type": "string"
-            },
-            "label": {
-              "type": "string"
-            },
             "start": {
               "type": "number"
             },
             "end": {
               "type": "number"
+            },
+            "label": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string"
+            },
+            "mark": {
+              "$ref": "#/$defs/HighlightMark"
             },
             "row": {
               "type": "string"
@@ -1794,7 +1794,7 @@
         },
         "asymIdKind": {
           "description": "which id `asymId` is, the file's `label_asym_id` or the author's\n`auth_asym_id`. Unset reads as either, label first, which is right for the\ncommon entry whose two ids agree and wrong where they collide.",
-          "enum": ["label", "auth"]
+          "enum": ["auth", "label"]
         },
         "url": {
           "type": "string"
@@ -1805,10 +1805,10 @@
     },
     "MarkPosition": {
       "description": "How an alignment mark's spans share a row: `overlap` draws each over the\nrow, longest first, and `pile` packs overlapping spans into sub-rows, one\nset of lanes between every piled mark of the row",
-      "enum": ["pile", "overlap"]
+      "enum": ["overlap", "pile"]
     },
     "MSAFormat": {
-      "enum": ["stockholm", "a3m", "fasta", "emf", "clustal"]
+      "enum": ["a3m", "clustal", "emf", "fasta", "stockholm"]
     },
     "MsaSelection": {
       "description": "A block of the alignment the reader selected: columns `start` to `end` of the\nfile, 1-based and inclusive like a Highlight without a row, across the rows\n`rows` names, or across every row where `rows` is absent.",
@@ -1857,7 +1857,7 @@
     },
     "MsaViewPlacement": {
       "description": "Where a launched MSA view lands. Every launch names one of these and stops\nthere, so a host that arranges views differently is one function to teach.\n\n  stack       append below whatever is on screen\n  splitRight  its own cell to the right, beside the view it is connected to\n  newTab      its own tab in the current cell",
-      "enum": ["stack", "splitRight", "newTab"]
+      "enum": ["newTab", "splitRight", "stack"]
     },
     "NodeLabels": {
       "description": "the label a Newick file gives an internal node, drawn while `show` is on",
@@ -1940,7 +1940,7 @@
           }
         },
         "msaAlgorithm": {
-          "enum": ["clustalo", "muscle", "kalign", "mafft", "browser"]
+          "enum": ["browser", "clustalo", "kalign", "mafft", "muscle"]
         },
         "selectedTranscript": {
           "description": "plain JSON, not a Feature: see TranscriptRef",
@@ -2023,7 +2023,7 @@
       "type": "object",
       "properties": {
         "field": {
-          "enum": ["letter", "feature"]
+          "enum": ["feature", "letter"]
         },
         "scale": {
           "$ref": "#/$defs/ResidueScale"
@@ -2265,16 +2265,16 @@
       "description": "A panel left of the alignment on the row scale, the counterpart of\nColumnTrackSpec on the column scale. See docs/layers.md",
       "anyOf": [
         {
-          "$ref": "#/$defs/RowRectSpec"
+          "$ref": "#/$defs/RowBarSpec"
         },
         {
           "$ref": "#/$defs/RowFeaturesSpec"
         },
         {
-          "$ref": "#/$defs/RowBarSpec"
+          "$ref": "#/$defs/RowPointSpec"
         },
         {
-          "$ref": "#/$defs/RowPointSpec"
+          "$ref": "#/$defs/RowRectSpec"
         },
         {
           "$ref": "#/$defs/RowTextSpec"
@@ -2435,7 +2435,7 @@
       "additionalProperties": false
     },
     "ScaleType": {
-      "enum": ["linear", "log", "ordinal", "threshold", "identity"]
+      "enum": ["identity", "linear", "log", "ordinal", "threshold"]
     },
     "SnapshotInput": {
       "description": "What a snapshot wrote at its top level: `keys`, the ones a lift did not\nread, which the model checks against its own properties, `notes` on a\nretired key written beside its 13.0 spelling, and `lifted`, each 11.x or\n12.x member a lift read",
@@ -2484,7 +2484,7 @@
           "type": "string"
         },
         "strand": {
-          "enum": ["-", "+"]
+          "enum": ["+", "-"]
         },
         "color": {
           "type": "string"
@@ -2506,11 +2506,11 @@
       "description": "The transcript a launch was started from, as it is stored: plain JSON.\n\nblastParams and orthologParams are frozen snapshot properties, so a Feature\ninstance put in one lives only as long as the tab. A reloaded session hands\nback the JSON the instance serialized to, and `.get()` on that threw --\nminutes after the EBI job the reload resubmitted had finally come back.",
       "anyOf": [
         {
-          "type": "object",
-          "additionalProperties": {}
+          "$ref": "#/$defs/LiveFeature"
         },
         {
-          "$ref": "#/$defs/LiveFeature"
+          "type": "object",
+          "additionalProperties": {}
         }
       ]
     },
