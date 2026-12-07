@@ -116,6 +116,9 @@ comment. A type name refers to a section under Types.
 - `keepReferenceColumns`: `boolean`, default `false` — hiding gappy columns
   keeps every column the `relativeTo` row has a residue in, so only columns the
   reference lacks, such as rare insertions, are hidden
+- `gapsAsLines`: `boolean`, default `false` — draw each `-` gap as a thin line
+  through the middle of its row, the way a genome browser draws a deletion in a
+  read; a `.` cell is left as it is
 - `highlights`: `Highlight[]`, default `[]` — labeled highlights in 1-based
   inclusive coordinates: a column span `{start, end}`, a residue span
   `{row, start, end}` of a named row, or a row set `{rows}`, each with an
@@ -359,9 +362,10 @@ A clade of the tree, the mark drawn over it and the op applied to its node.
 the first and last tip of a run in display order, in either order. `tips` is the
 leaf count the producer measured, and a clade that resolves to a different count
 is dropped. `label` names the clade beside a bracket, and a band carrying one
-draws the label without the bar. An `op` needs the node an `mrca` names, so a
-`range` record takes only a `mark`. A record may carry both, which draws the
-mark over the clade the op changes. See docs/layers.md
+draws the label without the bar, and `labelDirection` says which way it reads.
+An `op` needs the node an `mrca` names, so a `range` record takes only a `mark`.
+A record may carry both, which draws the mark over the clade the op changes. See
+docs/layers.md
 
 - `mrca`: `string[]`
 - `range`: `[string, string]`
@@ -370,6 +374,7 @@ mark over the clade the op changes. See docs/layers.md
 - `op`: `CladeOp`
 - `color`: `string`
 - `label`: `string`
+- `labelDirection`: `"up"`
 
 ### CladeMark
 
@@ -821,10 +826,12 @@ position a layer writes stays a residue of the row. See docs/layers.md
 ### RowFacet
 
 Bands of rows by a `rowData` field, each labelled with its value. `sort` lists
-the values whose bands come first.
+the values whose bands come first, and `labelDirection` which way the labels
+read, as a clade's does.
 
 - `field` (required): `string`
 - `sort`: `string[]`
+- `labelDirection`: `"up"`
 
 ### RowFeaturesSpec
 
@@ -903,11 +910,12 @@ a sort key over a `rowData` field, ascending unless `order` says not
 
 A `rowData` field printed beside each row in the panel's width, colored through
 `encoding.color` where one is set. `width` defaults to 80, and `name` to the
-field.
+field. A `width` of `fit` takes the width of the widest text at the size the
+panel draws at most, plus its padding.
 
 - `mark` (required): `"text"`
 - `encoding` (required): `{text, color}`
-- `width`: `number`
+- `width`: `"fit" | number`
 - `name`: `string`
 
 ### RowTree
