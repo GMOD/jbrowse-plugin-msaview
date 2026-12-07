@@ -89,7 +89,7 @@
     "puppeteer": "^25.18.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-msaview": "^13.4.0",
+    "react-msaview": "^13.5.0",
     "rimraf": "^6.1.4",
     "rxjs": "^7.8.2",
     "serve": "^14.2.8",
