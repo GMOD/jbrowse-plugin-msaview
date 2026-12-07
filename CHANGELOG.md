@@ -1,3 +1,13 @@
+## [6.2.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.1.0...v6.2.0) (2026-12-07)
+
+### Chores
+
+- React-msaview 13.4.0, whose clades and facet take labelDirection "up"; the schema lists it ([5ecc89a](https://github.com/GMOD/jbrowse-plugin-msaview/commit/5ecc89a1b155a514f46ff91c8d750e184ae9c100))
+
+### Other Changes
+
+- @jbrowse/autogen moves to 2.0.1, whose schema and model-doc generators read the TypeScript 7.1 it depends on, while this repo keeps TypeScript 6 for typescript-eslint's display-kit rules. The regenerated schemas and model docs list union members and the members of mapped types in TypeScript 7's order; their content is unchanged ([8b2a8f5](https://github.com/GMOD/jbrowse-plugin-msaview/commit/8b2a8f508ad74dcfa156aecfd45f056d6aa055a8))
+
 ## [6.1.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.0.0...v6.1.0) (2026-12-05)
 
 ### Chores
