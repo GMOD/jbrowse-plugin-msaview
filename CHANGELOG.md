@@ -1,3 +1,9 @@
+## [6.2.1](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.2.0...v6.2.1) (2026-12-07)
+
+### Chores
+
+- React-msaview 13.5.0, whose tip labels cut distinctly across the whole set and whose TEM palettes read on a row wash ([ec1116a](https://github.com/GMOD/jbrowse-plugin-msaview/commit/ec1116a932cc3526e67779aeb687a16d57e7a27f))
+
 ## [6.2.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.1.0...v6.2.0) (2026-12-07)
 
 ### Chores
