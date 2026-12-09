@@ -317,15 +317,15 @@ store serves an older plugin release ignores the short forms.
 A launch makes choices nobody wrote down: which search ran, how many rows came
 back, whether the query row was found, whether the columns reach the genome. The
 header and the warning chip show them to a reader; a script or an agent reads
-the same things as plain JSON off an open MsaView (`session.views` or
-`jb.view(viewId)`). The example is three HBB proteins beside GENCODE's HBB-201
-on hg38, launched with `domainsOnGenome`.
+the same things as plain JSON off an open MsaView (`session.views`, or
+`jb.session.views.find(v => v.id === viewId)`). The example is three HBB
+proteins beside GENCODE's HBB-201 on hg38, launched with `domainsOnGenome`.
 
 ### `view.report`
 
 ```js
 await jb.waitReady(60000)
-const view = jb.view(viewId)
+const view = jb.session.views.find(v => v.id === viewId)
 return view.report
 ```
 
