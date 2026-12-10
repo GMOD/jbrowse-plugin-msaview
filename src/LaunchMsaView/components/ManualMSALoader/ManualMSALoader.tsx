@@ -1,6 +1,7 @@
 import React, { useState } from 'react'
 
 import { FileSelector } from '@jbrowse/core/ui'
+import { getEnv } from '@jbrowse/core/util'
 import { openLocation } from '@jbrowse/core/util/io'
 import { FormControl, FormControlLabel, Radio, RadioGroup } from '@mui/material'
 import { observer } from 'mobx-react'
@@ -64,6 +65,7 @@ const ManualMSALoader = observer(function ManualMSALoader({
   preferredTranscriptId?: string
 }) {
   const view = getLinearGenomeView(model)
+  const { rootModel } = getEnv(model).pluginManager
   const { classes } = useStyles()
   const { launchError, submit } = useLaunchSubmit(handleClose)
   const [inputMethod, setInputMethod] = useState<'file' | 'text'>('file')
@@ -119,12 +121,14 @@ const ManualMSALoader = observer(function ManualMSALoader({
                 inline
                 location={msaFileLocation}
                 setLocation={setMsaFileLocation}
+                rootModel={rootModel}
               />
               <FileSelector
                 name="Tree file .nh (Newick) or .asn (NCBI COBALT ASN.1)"
                 inline
                 location={treeFileLocation}
                 setLocation={setTreeFileLocation}
+                rootModel={rootModel}
               />
             </div>
           ) : (

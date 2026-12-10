@@ -140,9 +140,10 @@ export async function resolveUniProtEntry(
           return entry
         }
       } catch (e) {
-        if (
-          !(e instanceof HttpError && (e.status === 400 || e.status === 404))
-        ) {
+        if (!(
+          e instanceof HttpError &&
+          (e.status === 400 || e.status === 404)
+        )) {
           throw e
         }
       }

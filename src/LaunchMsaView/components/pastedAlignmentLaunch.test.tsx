@@ -16,6 +16,7 @@ vi.mock('@jbrowse/core/util', async importOriginal => ({
   ...(await importOriginal<Record<string, unknown>>()),
   getSession: () => ({}),
   getContainingView: () => ({ id: 'lgv', assemblyNames: ['hg38'] }),
+  getEnv: () => ({ pluginManager: {} }),
 }))
 vi.mock('../../utils/launchMsaView', () => ({
   launchMsaView: vi.fn(),

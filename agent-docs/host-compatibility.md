@@ -60,26 +60,18 @@ forked the package in two locally (9 `[$type]` type errors, and
 pin, not a dedupe override, which would silence the symptom. On 2026-09-13 the
 core devDep moved to `5.0.0-beta.8`, which declares mobx 7 / mst 6 itself.
 
-typescript stays on 6.x because typescript-eslint, which backs `lint:eslint`,
-refuses to load against TS 7, whose package entry is a stub with no compiler
-API. `oxlint --type-aware` carries its own compiler and is unaffected (measured
-2026-08-25 under both 6.0.3 and 7.0.2), so dropping the eslint fallback is the
-one-step way to free typescript.
-
-`pnpm check-host-dep-pins` enforces both pins (CI and `preversion`). It resolves
-each package from the plugin and from `@jbrowse/core` and compares the
-directories on disk; the typescript half reads typescript-eslint's peer range
-and lifts itself once a release supports the newer compiler.
+`pnpm check-host-dep-pins` enforces this (CI and `preversion`). It resolves each
+package from the plugin and from `@jbrowse/core` and compares the directories on
+disk.
 
 ## Lint
 
 `pnpm lint` is `oxlint --type-aware`; `pnpm format` and `pnpm check-format` are
-oxfmt, which handles md/json/yaml as well as ts/tsx. `pnpm lint:eslint` keeps
-the eslint config for display-kit's conformance rules
-(`@jbrowse/display-kit/conformance/lintRules`: every `.tsx` component an
-`observer`, every `rpcManager.call` passing `signal` and `statusCallback`),
-which are `no-restricted-syntax` selectors oxlint cannot run, so it runs in CI
-and from `preversion` too.
+oxfmt, which handles md/json/yaml as well as ts/tsx. display-kit's conformance
+rules (`@jbrowse/display-kit/conformance/lintRules`: every `.tsx` component an
+`observer`, every `rpcManager.call` passing `signal` and `statusCallback`) are
+`no-restricted-syntax` selectors, which `oxlint.plugin.mjs` runs as
+`local/no-restricted-syntax`.
 
 `tsconfig.json` includes only `src`, so type-aware rules read a directory
 outside every tsconfig under default compiler options. Before

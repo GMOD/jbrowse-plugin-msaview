@@ -33,17 +33,14 @@ jobs:
           node-version: 24.x
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # Runs before Build and Lint because it explains their failure modes: a
-      # forked mobx breaks tsc, and a typescript past typescript-eslint's peer
-      # range stops eslint loading at all
-      - name: Host-supplied deps agree with the host, typescript with eslint
+      # Runs before Build because it explains its failure mode: a forked mobx
+      # breaks the typecheck
+      - name: Host-supplied deps agree with the host
         run: pnpm check-host-dep-pins
       - name: Build
         run: pnpm build
       - name: Lint
         run: pnpm lint
-      - name: Display conformance lint (eslint)
-        run: pnpm lint:eslint
       - name: Format
         run: pnpm check-format
       - name: The schema and model docs match the model's types and doc comments
@@ -67,7 +64,7 @@ jobs:
   # exist on hosts already in the wild, which is where the damage lands: the
   # store serves `latest/` no-cache, so a publish reaches configs shipped months
   # ago with no staging step. See the script header for the two outages that got
-  # through tsc, eslint, and a url check.
+  # through tsc, lint, and a url check.
   host-compat:
     name: Host compat (candidate build on hosted main)
     needs: build-and-lint

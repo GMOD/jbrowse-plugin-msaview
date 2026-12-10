@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 /* global process, console */
-/* eslint-disable no-console */
 // A raw NUL byte in a source file makes git classify it as binary, and every
 // tool a review reaches for then goes quiet about it: `git diff` prints
 // `Bin 0 -> 4265 bytes` where the code should be, `git grep` answers "Binary

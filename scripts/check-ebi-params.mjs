@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 /* global process, console, fetch, AbortSignal */
-/* eslint-disable no-console */
 // Every value the search panel offers is validated by EBI, not by us: a
 // database or tool name outside their list comes back as a 400 from `/run` at
 // submit time, after the user has picked a transcript and pressed go. Nothing

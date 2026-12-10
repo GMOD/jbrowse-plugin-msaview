@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 /* global process, console */
-/* eslint-disable no-console */
 import { execSync, spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'

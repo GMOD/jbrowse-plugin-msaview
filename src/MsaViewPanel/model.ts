@@ -3,7 +3,6 @@ import {
   getSession,
   isSessionWithAddSessionTrack,
   isSessionWithDeleteTrackConf,
-  isSessionWithSessionTracks,
 } from '@jbrowse/core/util'
 import { addDisposer, getSnapshot, types } from '@jbrowse/mobx-state-tree'
 import { autorun } from 'mobx'
@@ -819,9 +818,7 @@ export default function stateModelFactory() {
           strand: self.mafRegion ? undefined : self.transcriptToMsaMap?.strand,
           domains: connectedDomains,
         })
-        const existing = isSessionWithSessionTracks(session)
-          ? session.sessionTracks.find(t => t.trackId === conf.trackId)
-          : undefined
+        const existing = session.getTrackById(conf.trackId)
         if (existing && isSessionWithDeleteTrackConf(session)) {
           session.deleteTrackConf(existing)
         }
