@@ -15,7 +15,8 @@ lights its codon.
   NCBI's own BLAST page for `nr`, which no browser can query directly
   ([why the searches run at EBI](#searching-searchparams)).
 - **Pre-loaded MSA datasets**: alignments the site's config provides
-  ([your own alignments](your-own-alignments.md#a-dataset-for-every-gene)).
+  ([your own alignments](your-own-alignments.md#a-dataset-for-every-gene)). The
+  dialog opens on this tab where the site has any, and on Orthologs elsewhere.
 - **Manual upload**: an MSA or tree file of your own.
 
 The first two are reachable without the dialog, through the `orthologParams` and

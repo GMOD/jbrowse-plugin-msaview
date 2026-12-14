@@ -49,8 +49,8 @@ placement.
 ## A dataset for every gene
 
 A site can offer a set of alignments, one per gene or transcript, in the
-dialog's **Pre-loaded MSA datasets** tab. List them under `msa.datasets` in the
-config:
+dialog's **Pre-loaded MSA datasets** tab, which the dialog then opens on. List
+them under `msa.datasets` in the config:
 
 ```json
 {

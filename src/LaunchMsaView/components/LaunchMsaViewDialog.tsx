@@ -35,11 +35,12 @@ const LaunchMsaViewDialog = observer(function LaunchMsaViewDialog({
   const hasPreloadedDatasets = !!datasets?.length
   const tabsId = useId()
 
-  // orthologs first, and the default: it answers the same question in ~10s
-  // that BLAST takes 10+ minutes to answer worse (see utils/ncbiOrthologs.ts)
+  // a site's own datasets win where it has them; elsewhere orthologs answer
+  // in ~10s what BLAST takes 10+ minutes to answer worse
+  // (see utils/ncbiOrthologs.ts)
   const [value, setValue] = useState<
     'orthologs' | 'ncbi_blast' | 'preloaded_msa' | 'manual_msa'
-  >('orthologs')
+  >(hasPreloadedDatasets ? 'preloaded_msa' : 'orthologs')
 
   return (
     <Dialog maxWidth="xl" title="Launch MSA view" open onClose={handleClose}>
