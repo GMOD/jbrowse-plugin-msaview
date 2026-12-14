@@ -1,3 +1,12 @@
+## [6.2.2](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.2.1...v6.2.2) (2026-12-14)
+
+### Other Changes
+
+- The launching guide finds an open MsaView in jb.session.views, since jb.view is gone from JBrowse 5's agent library ([855e5a7](https://github.com/GMOD/jbrowse-plugin-msaview/commit/855e5a763c696e0ee8f8a7eea685de50f40f50bc))
+- Lint is oxlint alone and typescript moves to 7.1.1-rc: eslint, typescript-eslint, their plugins, lint:eslint and the typescript half of check-host-dep-pins go, with oxlint.config.mts taking the rules eslint had that oxlint has and oxlint.plugin.mjs running display-kit's selectors as local/no-restricted-syntax; build runs tsrs 7.1.0-rc.2 and dependencies are at their latest, jbrowse at 5.0.0-beta.25, whose FileSelector takes the root model and whose session tracks are found by getTrackById ([1938e93](https://github.com/GMOD/jbrowse-plugin-msaview/commit/1938e93c0eacd31581a328ab124e792a842bdf25))
+- The model docs follow connectedView's type under jbrowse 5.0.0-beta.25 ([c3f0fb8](https://github.com/GMOD/jbrowse-plugin-msaview/commit/c3f0fb889a3a921351f4f23b27a150933f3d3c9a))
+- The launch dialog opens on the Pre-loaded MSA datasets tab where the site configures msa.datasets, and on Orthologs elsewhere: a site that lists its own alignments has chosen them, and orthologs may not resolve its genes. Suggested by a lab's local build, which made the same change ([39f3b84](https://github.com/GMOD/jbrowse-plugin-msaview/commit/39f3b84ed1c259f991e18d0a46e043344f3c8254))
+
 ## [6.2.1](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.2.0...v6.2.1) (2026-12-07)
 
 ### Chores
