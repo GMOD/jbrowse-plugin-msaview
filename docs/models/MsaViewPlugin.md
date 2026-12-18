@@ -80,9 +80,8 @@ domainsOnGenome: types.stripDefault(types.boolean, false)
 
 #### property: embeddedMode
 
-react-msaview draws the toolbar's menus and Settings as icons, since a JBrowse
-view shares its row with other panels. A session spec sets it false for the
-labeled toolbar.
+react-msaview draws its short toolbar of icons, since a JBrowse view shares its
+row with other panels. A session spec sets it false for the labeled toolbar.
 
 ```ts
 embeddedMode: true

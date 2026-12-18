@@ -228,9 +228,9 @@ comment. A type name refers to a section under Types.
   already produced this view's alignment.
 - `mafRegion`: `MafRegion` — the genome bases a MAF query row spans; columns map
   to them base for base, in place of a transcript
-- `embeddedMode`: `boolean`, default `true` — react-msaview draws the toolbar's
-  menus and Settings as icons, since a JBrowse view shares its row with other
-  panels. A session spec sets it false for the labeled toolbar.
+- `embeddedMode`: `boolean`, default `true` — react-msaview draws its short
+  toolbar of icons, since a JBrowse view shares its row with other panels. A
+  session spec sets it false for the labeled toolbar.
 - `domainsOnGenome`: `boolean`, default `false` — a launch asking for the
   domains on the genome: once the connected view and the query row's domains are
   both there, the view adds the domain track and clears this

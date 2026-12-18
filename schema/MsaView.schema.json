@@ -689,7 +689,7 @@
       "$ref": "#/$defs/MafRegion"
     },
     "embeddedMode": {
-      "description": "react-msaview draws the toolbar's menus and Settings as icons, since\na JBrowse view shares its row with other panels. A session spec sets\nit false for the labeled toolbar.",
+      "description": "react-msaview draws its short toolbar of icons, since a JBrowse view\nshares its row with other panels. A session spec sets it false for\nthe labeled toolbar.",
       "type": "boolean",
       "default": true
     },

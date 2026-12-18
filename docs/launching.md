@@ -232,7 +232,7 @@ one at launch ([alignments from a gene](alignments-from-a-gene.md)).
 | `zoomToBaseLevel`     | A column click zooms the genome view to the codon, not only centers it |
 | `uniprotId`           | The query's UniProt accession, for `report`; an AlphaFold url sets it  |
 | `mafRegion`           | Genome bases a MAF query row spans, columns mapping base for base      |
-| `embeddedMode`        | `false` for the labeled toolbar; the default draws its menus as icons  |
+| `embeddedMode`        | `false` for the labeled toolbar; the default is a short row of icons   |
 | `displayName`         | Custom view display name                                               |
 | `residues`            | Cell color, e.g. `{encoding: {fill: {scale: {scheme: 'clustal'}}}}`    |
 | `colWidth`            | Column width in pixels                                                 |
