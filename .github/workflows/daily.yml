@@ -12,6 +12,7 @@ concurrency:
 jobs:
   # EBI's catalogue moves on their schedule, not ours, so a database retired
   # while this repo sits still only shows up on a run nothing here triggered.
+  # Pushes do not run this, and an EBI outage is a warning rather than a failure.
   ebi-params:
     name: EBI parameters
     runs-on: ubuntu-latest

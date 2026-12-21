@@ -47,8 +47,6 @@ jobs:
         run: pnpm autogen --check
       - name: No source file git would call binary
         run: pnpm check-text-source
-      - name: EBI still accepts every database and tool the panel offers
-        run: pnpm check-ebi-params
       - name: The bundle builds against the oldest supported host
         run: pnpm check-host-floor
       - name: Upload build artifacts

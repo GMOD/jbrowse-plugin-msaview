@@ -211,11 +211,11 @@ query next to human albumin, its own swissprot entry.
   EBI validates the database name and answers a submission naming one it does
   not have with a 400, at the point the user presses go. `pnpm check-ebi-params`
   reads `blastDatabaseOptions` and `msaAlgorithms` and asks EBI whether it still
-  accepts each one; it runs on push and daily, because the list can break from
-  either side -- a value we invent, or one EBI retires while this repo sits
-  still. 3.0.0 shipped `uniprotkb_reference_proteomes`, which EBI has never had
-  and which nothing in CI could see, since the string typechecks and the panel
-  only fails at submit time.
+  accepts each one. It runs daily rather than on push, and only warns when EBI
+  does not answer, so an EBI outage fails no build; run it by hand after
+  changing either list. 3.0.0 shipped `uniprotkb_reference_proteomes`, which EBI
+  has never had and which nothing in CI could see, since the string typechecks
+  and the panel only fails at submit time.
 
 - `blastp` only — EBI exposes no `quick-blastp` equivalent. The search itself is
   quick; what a user waits on is the queue (see the top of this page).

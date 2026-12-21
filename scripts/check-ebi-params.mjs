@@ -9,12 +9,10 @@
 // EBI has no database for.
 //
 // This reads the same constants the plugin ships and asks EBI what it accepts.
-// It runs on push, so a value we invent is caught before release, and daily, so
-// one EBI retires under us is caught while our own code sits still.
+// It runs daily, not on push. Run it by hand after changing either list.
 //
-// A network failure is a failure, not a skip. An unreachable Job Dispatcher
-// means the panel is dead for everyone regardless of which database they pick,
-// and that is worth a red build too.
+// Only an answer from EBI can fail it. A timeout, a dropped connection, a 429 or
+// a 5xx says nothing about our values, so it prints a warning and exits 0.
 import {
   blastDatabaseOptions,
   ebiMsaAlgorithms,
@@ -36,36 +34,57 @@ const SEARCH_TOOLS = [
 // browser too.
 const PLAIN_TOOLS = [...ebiMsaAlgorithms]
 
-// EBI drops the occasional request, and one blip should not turn a push red
-// when the check is about the shape of their catalogue rather than its uptime.
-// A sustained outage still fails, which is the signal we want.
-async function fetchWithRetry(url, attempts = 3) {
-  let lastError
+const problems = []
+const unanswered = []
+
+class EbiUnavailable extends Error {}
+
+async function fetchJson(url, attempts = 3) {
+  let reason
   for (let i = 0; i < attempts; i++) {
     if (i > 0) {
       await new Promise(resolve => setTimeout(resolve, 2000 * i))
     }
+    let status
     try {
       const response = await fetch(url, {
         headers: { Accept: 'application/json' },
         signal: AbortSignal.timeout(30_000),
       })
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}`)
+      status = response.status
+      if (response.ok) {
+        // awaited here so a timeout partway through the body is retried too
+        return await response.json()
       }
-      return response
+      reason = `HTTP ${status}`
     } catch (e) {
-      lastError = e
+      reason = e.message
+    }
+    if (status >= 400 && status < 500 && status !== 429) {
+      throw new Error(`${url}: ${reason}`)
     }
   }
-  throw new Error(`${url}: ${lastError.message}`)
+  throw new EbiUnavailable(`${url}: ${reason}`)
+}
+
+// Runs one check, setting aside a question EBI did not answer so that it cannot
+// hide a value EBI did reject
+async function ask(check) {
+  try {
+    await check()
+  } catch (e) {
+    if (e instanceof EbiUnavailable) {
+      unanswered.push(e.message)
+    } else {
+      problems.push(e.message)
+    }
+  }
 }
 
 async function fetchAcceptedValues(tool, parameter) {
-  const response = await fetchWithRetry(
+  const { values } = await fetchJson(
     `${EBI_BASE}/${tool}/parameterdetails/${parameter}`,
   )
-  const { values } = await response.json()
   return new Set(values.values.map(v => v.value))
 }
 
@@ -97,36 +116,29 @@ function suggest(missing, accepted) {
     .map(c => c.value)
 }
 
-const problems = []
-
-let databaseCount = 0
-for (const { tool, databases } of SEARCH_TOOLS) {
-  const accepted = await fetchAcceptedValues(tool, 'database')
-  databaseCount += databases.length
-  for (const database of databases) {
-    if (!accepted.has(database)) {
-      const nearest = suggest(database, accepted)
-      problems.push(
-        `${tool} rejects database "${database}"` +
-          (nearest.length > 0
-            ? `; closest EBI offers: ${nearest.join(', ')}`
-            : ''),
-      )
-    }
-  }
-}
-
-// These are submitted to by name, so a name that is not a service is a 400 from
-// a different endpoint than the database one.
-await Promise.all(
-  PLAIN_TOOLS.map(async tool => {
-    try {
-      await fetchWithRetry(`${EBI_BASE}/${tool}/parameters`)
-    } catch (e) {
-      problems.push(`"${tool}" is not an EBI service: ${e.message}`)
-    }
-  }),
-)
+await Promise.all([
+  ...SEARCH_TOOLS.map(({ tool, databases }) =>
+    ask(async () => {
+      const accepted = await fetchAcceptedValues(tool, 'database')
+      for (const database of databases) {
+        if (!accepted.has(database)) {
+          const nearest = suggest(database, accepted)
+          problems.push(
+            `${tool} rejects database "${database}"` +
+              (nearest.length > 0
+                ? `; closest EBI offers: ${nearest.join(', ')}`
+                : ''),
+          )
+        }
+      }
+    }),
+  ),
+  // These are submitted to by name, so a name that is not a service is a 4xx
+  // from a different endpoint than the database one.
+  ...PLAIN_TOOLS.map(tool =>
+    ask(() => fetchJson(`${EBI_BASE}/${tool}/parameters`)),
+  ),
+])
 
 if (problems.length > 0) {
   console.error('Values the plugin offers that EBI will not accept:\n')
@@ -136,9 +148,19 @@ if (problems.length > 0) {
   console.error(
     `\nEBI's own lists are at ${EBI_BASE}/<tool>/parameterdetails/<parameter>.`,
   )
-  process.exit(1)
+  process.exitCode = 1
 }
 
-console.log(
-  `EBI accepts all ${databaseCount} databases and ${PLAIN_TOOLS.length} alignment and tree tools the plugin offers.`,
-)
+for (const question of unanswered) {
+  // `::warning::` is what GitHub Actions shows on the run's summary page
+  console.log(
+    `::warning::EBI did not answer, so this was not checked: ${question}`,
+  )
+}
+
+if (problems.length === 0 && unanswered.length === 0) {
+  const databaseCount = SEARCH_TOOLS.flatMap(t => t.databases).length
+  console.log(
+    `EBI accepts all ${databaseCount} databases and ${PLAIN_TOOLS.length} alignment tools the plugin offers.`,
+  )
+}
