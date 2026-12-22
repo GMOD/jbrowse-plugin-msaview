@@ -404,10 +404,9 @@ describe('msaCoordToGenomeCoord', () => {
   })
 })
 
-// mouseCol and mouseClickCol are VISIBLE columns, and react-msaview hides
-// columns as soon as a clade collapses or allowedGappyness drops below 100 --
-// which `hideGaps` leaves on by default. Counting residues along the raw gapped
-// row instead landed every hover and click some codons off.
+// mouseCol and mouseClickCol are VISIBLE columns, and `hideGaps`, on by default,
+// hides those at least `allowedGappyness` percent gaps. Counting residues along
+// the raw gapped row instead landed every hover and click some codons off.
 describe('columns react-msaview is hiding', () => {
   test('a visible column past a hidden one maps to the residue on screen', () => {
     const model = coordModel({

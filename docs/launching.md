@@ -237,7 +237,7 @@ one at launch ([alignments from a gene](alignments-from-a-gene.md)).
 | `residues`            | Cell color, e.g. `{encoding: {fill: {scale: {scheme: 'clustal'}}}}`    |
 | `colWidth`            | Column width in pixels                                                 |
 | `rowHeight`           | Row height in pixels                                                   |
-| `allowedGappyness`    | Hide any column gappier than this percent, 100 to keep                 |
+| `allowedGappyness`    | Hide columns at least this percent gaps; 100 hides only-gap ones       |
 | `treeAreaWidth`       | Tree area width; unset fits the labels and the tree                    |
 | `treeWidth`           | Tree width                                                             |
 | `nodes`               | `{show: false}` leaves out the bubble on each internal node            |

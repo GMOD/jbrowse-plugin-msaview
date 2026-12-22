@@ -26,8 +26,9 @@ interface CoordModel extends SeqPosModel {
    * react-msaview's converter, which is the only thing that knows which columns
    * are on screen. `rows` carries the whole gapped alignment, so counting
    * residues along one of them answers for a column index the user cannot
-   * produce once `hideGaps` drops columns -- and it drops them as soon as a
-   * clade collapses or allowedGappyness falls below 100.
+   * produce once `hideGaps` drops columns. It is on by default, and drops
+   * those at least `allowedGappyness` percent gaps: at 100, the ones with no
+   * residue in any displayed row.
    */
   visibleColToSeqPos: (
     rowName: string,
