@@ -1,6 +1,6 @@
 import { makeStyles } from 'tss-react/mui'
 
-export { hasHoverPosition } from '../MsaViewPanel/util'
+export { isHoverInView } from '../MsaViewPanel/util'
 
 export const useStyles = makeStyles()({
   highlight: {

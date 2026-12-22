@@ -1,4 +1,4 @@
-import { getSnapshot } from '@jbrowse/mobx-state-tree'
+import { destroy, getSnapshot } from '@jbrowse/mobx-state-tree'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
 import stateModelFactory from './model'
@@ -354,6 +354,26 @@ describe('keeping IndexedDB up to date', () => {
     expect(model.dataStoreId).toBeUndefined()
     expect(model.ownsDataStoreRow).toBe(false)
     expect(rows.get(`${NEW_ID}-1`)?.msa).toBe(BIG_MSA)
+  })
+
+  test('a view closed during the write is left alone', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    let finish: (stored: boolean) => void = () => {}
+    mockStore.mockReturnValue(
+      new Promise<boolean>(r => {
+        finish = r
+      }),
+    )
+    const model = view()
+    model.setMSA(BIG_MSA)
+    await settle()
+    expect(mockStore).toHaveBeenCalledTimes(1)
+
+    destroy(model)
+    finish(true)
+    await settle()
+    expect(warn).not.toHaveBeenCalled()
+    warn.mockRestore()
   })
 
   test('a write that fails is not retried on the same data', async () => {

@@ -5,7 +5,7 @@ import { observer } from 'mobx-react'
 
 import { displayedRefName } from '../MsaViewPanel/displayedRefName'
 import { connectedHighlights } from './connectedHighlights'
-import { hasHoverPosition, useStyles } from './util'
+import { isHoverInView, useStyles } from './util'
 
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
@@ -20,7 +20,7 @@ const MsaToGenomeHighlight = observer(function MsaToGenomeHighlight2({
   const highlights = connectedHighlights(
     views,
     model.id,
-    hasHoverPosition(hovered),
+    isHoverInView(hovered, model.id),
   )
 
   return highlights.length ? (

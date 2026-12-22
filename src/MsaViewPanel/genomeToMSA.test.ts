@@ -440,6 +440,26 @@ describe('genomeToMSA', () => {
     })
   })
 
+  test('reads a hover in the connected view, and none in another', () => {
+    const model = {
+      querySeqName: 'QUERY',
+      querySeqOffset: 0,
+      rowMap: new Map([['QUERY', 'MKVLTAEEK']]),
+      transcriptToMsaMap: { refName: 'chr1', g2p: { 1004: 7 } },
+      mafRegion: undefined,
+      connectedView: { id: 'lgv1', initialized: true, assemblyNames: ['hg38'] },
+      seqPosToVisibleCol: (_name: string, pos: number) => pos,
+      visibleColToSeqPos: (_name: string, col: number) => col,
+    } as any
+    const hoverPosition = { coord: 1005, refName: 'chr1' }
+
+    mockSession({ hovered: { hoverPosition, viewId: 'lgv1' } })
+    expect(genomeToMSA({ model })).toBe(7)
+    // chr1 of another assembly, say
+    mockSession({ hovered: { hoverPosition, viewId: 'lgv2' } })
+    expect(genomeToMSA({ model })).toBeUndefined()
+  })
+
   test('returns undefined when neither mafRegion nor transcriptToMsaMap is set', () => {
     mockSession({
       hovered: {

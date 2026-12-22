@@ -163,21 +163,26 @@ export function storeDataToIndexedDB(self: JBrowsePluginMsaViewModel) {
     try {
       const id =
         dataStoreId && ownsDataStoreRow ? dataStoreId : generateDataStoreId()
-      if (await storeMsaData(id, data)) {
-        transaction(() => {
-          self.setDataStoreId(id)
-          self.setOwnsDataStoreRow(true)
-        })
-      } else {
-        self.addWarning(UNSAVED_WARNING)
+      const stored = await storeMsaData(id, data)
+      if (isAlive(self)) {
+        if (stored) {
+          transaction(() => {
+            self.setDataStoreId(id)
+            self.setOwnsDataStoreRow(true)
+          })
+        } else {
+          self.addWarning(UNSAVED_WARNING)
+        }
       }
     } catch (e) {
       console.error('Failed to store MSA data to IndexedDB:', e)
     } finally {
-      transaction(() => {
-        self.setLastStoredData(data)
-        self.setIsStoringData(false)
-      })
+      if (isAlive(self)) {
+        transaction(() => {
+          self.setLastStoredData(data)
+          self.setIsStoringData(false)
+        })
+      }
     }
   })()
 }

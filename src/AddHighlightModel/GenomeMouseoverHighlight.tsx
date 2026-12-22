@@ -3,7 +3,7 @@ import React from 'react'
 import { getSession } from '@jbrowse/core/util'
 import { observer } from 'mobx-react'
 
-import { hasHoverPosition, useStyles } from './util'
+import { isHoverInView, useStyles } from './util'
 
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
 
@@ -13,7 +13,7 @@ const GenomeMouseoverHighlight = observer(function ({
   model: LinearGenomeViewModel
 }) {
   const { hovered } = getSession(model)
-  return hasHoverPosition(hovered) ? (
+  return isHoverInView(hovered, model.id) ? (
     <GenomeMouseoverHighlightRenderer model={model} hovered={hovered} />
   ) : null
 })

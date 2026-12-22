@@ -1,8 +1,8 @@
 import { getSession } from '@jbrowse/core/util'
 
 import {
-  hasHoverPosition,
   hasQueryRow,
+  isHoverInView,
   querySeqPosToVisibleCol,
   transcriptPosToVisibleCol,
 } from './util'
@@ -15,7 +15,7 @@ export function genomeToMSA({ model }: { model: JBrowsePluginMsaViewModel }) {
 
   if (
     !connectedView?.initialized ||
-    !hasHoverPosition(hovered) ||
+    !isHoverInView(hovered, connectedView.id) ||
     !hasQueryRow(model)
   ) {
     return undefined
@@ -60,10 +60,8 @@ export function genomeToMSA({ model }: { model: JBrowsePluginMsaViewModel }) {
     return querySeqPosToVisibleCol(model, genomePos - mafRegion.start)
   }
 
-  // session.hovered is global -- set by whichever LinearGenomeView the cursor
-  // was last over, on any assembly -- so the refName gate is load bearing:
-  // without it the same numeric coordinate on an unrelated chromosome matches a
-  // g2p key and lights up a column for a different locus
+  // the connected view can show any chromosome, and the same coordinate on
+  // another one would match a g2p key and light a column for a different locus
   if (
     transcriptToMsaMap &&
     hoveredRefName === canonical(transcriptToMsaMap.refName)
