@@ -1,3 +1,16 @@
+## [6.2.3](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.2.2...v6.2.3) (2026-12-22)
+
+### Chores
+
+- React-msaview 13.6.0, whose gap threshold counts only the rows with a sequence, so collapsing clades no longer hides every column, and at 100, the default, hides the columns holding only gaps ([40fd383](https://github.com/GMOD/jbrowse-plugin-msaview/commit/40fd3838783081fe1707e81798ecb11cc99a8c45))
+
+### Other Changes
+
+- The transcript selector test waits for the view's settings button, which react-msaview's header keeps when embedded mode folds its four menus into one ([ed87e35](https://github.com/GMOD/jbrowse-plugin-msaview/commit/ed87e35e1705169360a06ab5ba94251dd3c3e4bb))
+- The embeddedMode docs call the default a short row of icons, which holds for the ten react-msaview 13.5 draws and the four its next release will ([ce56a81](https://github.com/GMOD/jbrowse-plugin-msaview/commit/ce56a819dea35f2e7039cf3f312e9c38d05dc5f2))
+- The EBI parameter check runs daily and not on push, and an EBI outage is a warning rather than a failure: only a database or tool EBI answers about and refuses fails it, where timeouts turned the Daily run red on December 16 and 19 ([6dac5aa](https://github.com/GMOD/jbrowse-plugin-msaview/commit/6dac5aa020c647f34fe01197fea0b5ac7927ba34))
+- A genome hover lights the alignment only from the connected view, where another view's chr1, of another assembly even, lit it too, and a view closed while it writes to browser storage is left alone ([cfcc0fa](https://github.com/GMOD/jbrowse-plugin-msaview/commit/cfcc0fadfaf146c285ae826ed6f5f6914019491c))
+
 ## [6.2.2](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.2.1...v6.2.2) (2026-12-14)
 
 ### Other Changes
