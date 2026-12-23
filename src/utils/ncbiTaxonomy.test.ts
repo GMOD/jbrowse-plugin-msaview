@@ -51,6 +51,15 @@ describe('resolveAssemblySpecies', () => {
     assemblyname: 'GRCm39',
     ucscname: 'mm39',
     assemblyaccession: 'GCF_000001635.27',
+    synonym: { genbank: 'GCA_000001635.9', refseq: 'GCF_000001635.27' },
+  }
+  const chicken = {
+    taxid: '9031',
+    speciestaxid: '9031',
+    speciesname: 'Gallus gallus',
+    organism: 'Gallus gallus (chicken)',
+    assemblyname: 'bGalGal1.mat.broiler.GRCg7b',
+    assemblyaccession: 'GCF_016699485.2',
   }
   const salmonella = {
     taxid: '28901',
@@ -105,8 +114,34 @@ describe('resolveAssemblySpecies', () => {
   })
 
   test('takes the assembly of that name, not an isolate the text search ranks first', async () => {
-    stubNcbi([salmonella, mouse])
+    const seen = stubNcbi([salmonella, mouse])
     expect((await resolveAssemblySpecies('mm39'))?.taxId).toBe(10090)
+    // both hits have to be asked for and summarized to be compared
+    expect(seen[0]).toContain('retmax=50')
+    expect(new URL(seen[1]!).searchParams.get('id')).toBe('1,2')
+  })
+
+  test('takes the assembly whose longer name ends in the one asked for', async () => {
+    stubNcbi([salmonella, chicken])
+    expect((await resolveAssemblySpecies('GRCg7b'))?.taxId).toBe(9031)
+  })
+
+  test('prefers the whole name to the end of a longer one', async () => {
+    stubNcbi([{ ...chicken, assemblyname: 'x.GRCm39' }, mouse])
+    expect((await resolveAssemblySpecies('GRCm39'))?.taxId).toBe(10090)
+  })
+
+  test("resolves to nothing when the name is two species' at once", async () => {
+    stubNcbi([
+      { ...mouse, assemblyname: 'a.hap1' },
+      { ...chicken, assemblyname: 'b.hap1' },
+    ])
+    expect(await resolveAssemblySpecies('hap1')).toBeUndefined()
+    stubNcbi([
+      { ...mouse, assemblyname: 'SK1' },
+      { ...chicken, assemblyname: 'SK1' },
+    ])
+    expect(await resolveAssemblySpecies('SK1')).toBeUndefined()
   })
 
   test('resolves to nothing when no record found carries the name', async () => {
@@ -114,7 +149,7 @@ describe('resolveAssemblySpecies', () => {
     expect(await resolveAssemblySpecies('hs1')).toBeUndefined()
   })
 
-  test.each(['GRCM39', 'GCF_000001635.27', 'GCF_000001635'])(
+  test.each(['GRCM39', 'GCF_000001635.27', 'GCF_000001635', 'GCA_000001635.9'])(
     'finds an assembly by its other names: %s',
     async name => {
       stubNcbi([salmonella, mouse])
@@ -123,15 +158,16 @@ describe('resolveAssemblySpecies', () => {
   )
 
   test("takes the assembly's own taxon where its genes are filed there", async () => {
-    stubNcbi([dog], 77447)
+    const seen = stubNcbi([dog], 1000)
     expect(await resolveAssemblySpecies('canFam4')).toEqual({
       taxId: 9615,
       speciesName: 'Canis lupus familiaris',
     })
+    expect(new URL(seen[2]!).searchParams.get('term')).toBe('9615[taxid]')
   })
 
   test('takes the species of a subspecies holding only a few genes', async () => {
-    stubNcbi([castaneus], 13)
+    stubNcbi([castaneus], 999)
     expect(await resolveAssemblySpecies('CAST_EiJ_v3')).toEqual({
       taxId: 10090,
       speciesName: 'Mus musculus',

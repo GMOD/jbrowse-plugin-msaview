@@ -47,21 +47,42 @@ interface AssemblySummary {
   result?: Record<string, AssemblyRecord>
 }
 
+const lower = (names: (string | undefined)[]) =>
+  names.flatMap(n => (n ? [n.toLowerCase()] : []))
+
 /** Whether `record` is the assembly `name` names, by name or by accession. */
 function isNamed(record: AssemblyRecord, name: string) {
-  const wanted = name.toLowerCase()
-  return [
-    record.ucscname,
-    record.assemblyname,
+  const accessions = lower([
     record.assemblyaccession,
     record.synonym?.genbank,
     record.synonym?.refseq,
-  ].some(n => {
-    const known = n?.toLowerCase()
-    return (
-      known === wanted || known?.replace(/^(gc[af]_\d+)\.\d+$/, '$1') === wanted
-    )
-  })
+  ])
+  return [
+    ...lower([record.ucscname, record.assemblyname]),
+    ...accessions,
+    ...accessions.map(a => a.replace(/\.\d+$/, '')),
+  ].includes(name)
+}
+
+/** Whether `name` ends `record`'s, as GRCg7b does bGalGal1.mat.broiler.GRCg7b. */
+function endsWithName(record: AssemblyRecord, name: string) {
+  return ['.', '-', ' '].some(separator =>
+    record.assemblyname?.toLowerCase().endsWith(`${separator}${name}`),
+  )
+}
+
+/**
+ * The record `name` names, if every record it names is of one species: assembly
+ * names are not unique, and `hap1` ends those of many genomes.
+ */
+function pickAssembly(records: AssemblyRecord[], name: string) {
+  const wanted = name.toLowerCase()
+  const exact = records.filter(r => isNamed(r, wanted))
+  const named =
+    exact.length > 0 ? exact : records.filter(r => endsWithName(r, wanted))
+  return new Set(named.map(r => r.speciestaxid)).size === 1
+    ? named[0]
+    : undefined
 }
 
 // NCBI Gene holds thousands of genes under the taxon an annotated genome is
@@ -130,9 +151,10 @@ export async function resolveAssemblySpecies(
     }),
     { signal },
   )
-  const record = uids
-    .map(uid => summary.result?.[uid])
-    .find(r => r && isNamed(r, term))
+  const record = pickAssembly(
+    uids.flatMap(uid => summary.result?.[uid] ?? []),
+    term,
+  )
   const own = Number(record?.taxid)
   const species = Number(record?.speciestaxid)
   if (!record?.speciesname || !species) {
