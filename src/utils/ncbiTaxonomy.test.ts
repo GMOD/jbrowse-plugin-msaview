@@ -43,36 +43,109 @@ describe('resolveTaxId', () => {
 // mouse lands twice. db=assembly is where the assembly names JBrowse configs
 // carry are indexed.
 describe('resolveAssemblySpecies', () => {
-  const summaryFor = (speciestaxid: string, speciesname: string) => ({
-    result: { uids: ['1'], '1': { speciestaxid, speciesname } },
-  })
+  const mouse = {
+    taxid: '10090',
+    speciestaxid: '10090',
+    speciesname: 'Mus musculus',
+    organism: 'Mus musculus (house mouse)',
+    assemblyname: 'GRCm39',
+    ucscname: 'mm39',
+    assemblyaccession: 'GCF_000001635.27',
+  }
+  const salmonella = {
+    taxid: '28901',
+    speciestaxid: '28901',
+    speciesname: 'Salmonella enterica',
+    organism: 'Salmonella enterica (enterobacteria)',
+    assemblyname: 'PDT000123456.1',
+    ucscname: '',
+    assemblyaccession: 'GCA_000000001.1',
+  }
+  const dog = {
+    taxid: '9615',
+    speciestaxid: '9612',
+    speciesname: 'Canis lupus',
+    organism: 'Canis lupus familiaris (dog)',
+    assemblyname: 'canfam4',
+    ucscname: '',
+    assemblyaccession: 'GCA_000002285.3',
+  }
+  const castaneus = {
+    taxid: '10091',
+    speciestaxid: '10090',
+    speciesname: 'Mus musculus',
+    organism: 'Mus musculus castaneus (southeastern Asian house mouse)',
+    assemblyname: 'CAST_EiJ_v3',
+  }
+
+  /** NCBI answering `records`, in that order, and `genes` for a gene count */
+  const stubNcbi = (records: object[], genes = 0) => {
+    const uids = records.map((_, i) => `${i + 1}`)
+    return stubFetch(url =>
+      url.includes('esummary')
+        ? {
+            result: Object.fromEntries(records.map((r, i) => [uids[i]!, r])),
+          }
+        : url.includes('db=gene')
+          ? { esearchresult: { count: `${genes}`, idlist: [] } }
+          : { esearchresult: { idlist: uids } },
+    )
+  }
 
   test('resolves an assembly name to the species it is an assembly of', async () => {
-    const seen = stubFetch(url =>
-      url.includes('esearch')
-        ? { esearchresult: { idlist: ['1'] } }
-        : summaryFor('10090', 'Mus musculus'),
-    )
+    const seen = stubNcbi([mouse])
     expect(await resolveAssemblySpecies('mm39')).toEqual({
       taxId: 10090,
       speciesName: 'Mus musculus',
     })
     expect(seen[0]).toContain('db=assembly')
     expect(seen[1]).toContain('esummary')
+    // a genome filed under its species needs no gene count
+    expect(seen).toHaveLength(2)
+  })
+
+  test('takes the assembly of that name, not an isolate the text search ranks first', async () => {
+    stubNcbi([salmonella, mouse])
+    expect((await resolveAssemblySpecies('mm39'))?.taxId).toBe(10090)
+  })
+
+  test('resolves to nothing when no record found carries the name', async () => {
+    stubNcbi([salmonella])
+    expect(await resolveAssemblySpecies('hs1')).toBeUndefined()
+  })
+
+  test.each(['GRCM39', 'GCF_000001635.27', 'GCF_000001635'])(
+    'finds an assembly by its other names: %s',
+    async name => {
+      stubNcbi([salmonella, mouse])
+      expect((await resolveAssemblySpecies(name))?.taxId).toBe(10090)
+    },
+  )
+
+  test("takes the assembly's own taxon where its genes are filed there", async () => {
+    stubNcbi([dog], 77447)
+    expect(await resolveAssemblySpecies('canFam4')).toEqual({
+      taxId: 9615,
+      speciesName: 'Canis lupus familiaris',
+    })
+  })
+
+  test('takes the species of a subspecies holding only a few genes', async () => {
+    stubNcbi([castaneus], 13)
+    expect(await resolveAssemblySpecies('CAST_EiJ_v3')).toEqual({
+      taxId: 10090,
+      speciesName: 'Mus musculus',
+    })
   })
 
   test('an assembly NCBI does not index resolves to nothing, without a summary call', async () => {
-    const seen = stubFetch(() => ({ esearchresult: { idlist: [] } }))
+    const seen = stubNcbi([])
     expect(await resolveAssemblySpecies('my_custom_asm')).toBeUndefined()
     expect(seen).toHaveLength(1)
   })
 
   test('a summary carrying no species resolves to nothing rather than taxon NaN', async () => {
-    stubFetch(url =>
-      url.includes('esearch')
-        ? { esearchresult: { idlist: ['1'] } }
-        : { result: { uids: ['1'], '1': {} } },
-    )
+    stubNcbi([{ ucscname: 'hg38' }])
     expect(await resolveAssemblySpecies('hg38')).toBeUndefined()
   })
 
