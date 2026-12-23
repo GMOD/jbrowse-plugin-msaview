@@ -1,3 +1,10 @@
+## [6.3.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.2.3...v6.3.0) (2026-12-23)
+
+### Other Changes
+
+- The query species is the assembly of that name, not NCBI's first text hit, which was Salmonella for mm39 and Klebsiella for dm6, and is the taxon its genes are filed under, so a dog gene finds its orthologs ([3952594](https://github.com/GMOD/jbrowse-plugin-msaview/commit/39525944c9e2993aba4187c60c20b715b0455c28))
+- GRCg7b is found by the end of NCBI's longer name for it, and a name two species share resolves to neither ([23b534d](https://github.com/GMOD/jbrowse-plugin-msaview/commit/23b534d78580a9a098f37fcf5ab79675e346b4d2))
+
 ## [6.2.3](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.2.2...v6.2.3) (2026-12-22)
 
 ### Chores
