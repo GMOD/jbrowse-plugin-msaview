@@ -91,6 +91,22 @@ export interface DomainSource extends SeqPosModel {
   scaleOf: (channel: ColorChannel, table: 'features') => SharedScale
 }
 
+/**
+ * The query row's features. react-msaview keys them by the name the row has on
+ * screen, where a tree writes a colon as an underscore, and `querySeqName` may
+ * have either.
+ */
+function queryAnnotations({ annotationsByRow, querySeqName }: DomainSource) {
+  const underscored = (name: string) => name.replaceAll(':', '_')
+  const row =
+    querySeqName in annotationsByRow
+      ? querySeqName
+      : Object.keys(annotationsByRow).find(
+          name => underscored(name) === underscored(querySeqName),
+        )
+  return row === undefined ? [] : (annotationsByRow[row] ?? [])
+}
+
 function fieldColorOf(
   model: DomainSource,
   mark: DomainSource['alignmentMarks'][number],
@@ -112,10 +128,11 @@ function pinnedColor(
     ),
   )
   const fills = new Map<string, string>()
+  const annotations = queryAnnotations(model)
   for (const i of marks) {
     const drawn = new Set(model.markFeatures[i])
     const colors = model.markStyles[i]?.colors
-    for (const annotation of model.annotationsByRow[model.querySeqName] ?? []) {
+    for (const annotation of annotations) {
       const value = featureField(annotation, channel.field)
       const fill = colors?.get(annotation)?.fill
       if (drawn.has(annotation) && value !== undefined && fill) {
@@ -224,7 +241,7 @@ function drawnFills(model: DomainSource) {
       }))
     : []
   const fills = new Map<Annotation, string>()
-  for (const annotation of model.annotationsByRow[model.querySeqName] ?? []) {
+  for (const annotation of queryAnnotations(model)) {
     const fill = marks
       .find(m => m.drawn.has(annotation))
       ?.colors?.get(annotation)?.fill

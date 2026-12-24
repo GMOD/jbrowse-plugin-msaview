@@ -296,3 +296,14 @@ test('a domain in columns the view hides still reaches the genome and the struct
   expect(model.blanks).toEqual([1, 2])
   expect(read()).toEqual(['dom', 'ins'])
 })
+
+// react-msaview keys a row's features by the name on screen, and a tree writes
+// `hs:TP53` as `hs_TP53`
+test('the query row is found under the name the tree gives it', () => {
+  const a = { ...annotation('pf1', 1, 1), id: 'hs_TP53' }
+  for (const querySeqName of ['hs:TP53', 'hs_TP53']) {
+    expect(
+      connectedDomains(source([a], { querySeqName })).features,
+    ).toHaveLength(1)
+  }
+})

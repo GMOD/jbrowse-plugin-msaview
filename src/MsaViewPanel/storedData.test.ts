@@ -1,6 +1,7 @@
 import { destroy, getSnapshot } from '@jbrowse/mobx-state-tree'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
 
+import { isLaunching } from './isLaunching'
 import stateModelFactory from './model'
 import {
   generateDataStoreId,
@@ -179,6 +180,30 @@ describe('restoring a view from IndexedDB', () => {
 
     expect(`${model.error}`).toMatch(/Retry/)
     expect(model.blastParams).toBeDefined()
+  })
+
+  // the tree is small enough to stay in the session when the alignment is not
+  test('a search whose alignment is gone offers Retry though its tree is not', async () => {
+    const search = {
+      blastParams: {
+        blastDatabase: 'uniprotkb_swissprot',
+        msaAlgorithm: 'browser',
+        proteinSequence: 'MK',
+      },
+      launchCompleted: true,
+      data: { tree: '(a,b);' },
+    } as const
+    mockRetrieve.mockResolvedValue(undefined)
+    const expired = view({ ...search, dataStoreId: 'gone' })
+    await settle()
+    expect(String(expired.error)).toMatch(/Retry runs the original search/)
+    expect(isLaunching(expired)).toBe(true)
+    // the browser refused the write, so there is no row to look for
+    const neverStored = view(search)
+    expect(String(neverStored.error)).toMatch(
+      /could not be saved to browser storage.*Retry runs/,
+    )
+    expect(isLaunching(neverStored)).toBe(true)
   })
 
   test('a row that is gone from a url-loaded view warns rather than errors', async () => {

@@ -451,6 +451,10 @@ failConnection: (e: unknown) => void
 
 #### action: handleMsaClick
 
+Move the connected genome view to the codon under a visible column: where its
+displayed regions hold the codon, else on the codon's chromosome, which the view
+then displays.
+
 ```ts
 handleMsaClick: (coord: number) => void
 ```

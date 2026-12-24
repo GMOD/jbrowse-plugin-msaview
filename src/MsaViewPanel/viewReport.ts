@@ -13,6 +13,7 @@ interface ReportedView {
   launchCompleted: boolean
   rid: string | undefined
   rowMap: ReadonlyMap<string, string>
+  rowSequence: (rowName: string) => string | undefined
   MSA: { getWidth: () => number } | null
   annotations: readonly unknown[]
   querySeqName: string

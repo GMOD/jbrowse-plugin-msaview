@@ -3,6 +3,7 @@ import { addDisposer, isAlive } from '@jbrowse/mobx-state-tree'
 import { transaction } from 'mobx'
 
 import { isAbortError } from '../utils/fetch'
+import { sameChromosome } from './displayedRefName'
 import { doLaunchBlast } from './doLaunchBlast'
 import { doLaunchOrthologs } from './doLaunchOrthologs'
 import { fetchIndexedMsa } from './fetchIndexedMsa'
@@ -35,6 +36,9 @@ const RELAUNCHABLE = ' Retry runs the original search again and rebuilds it.'
 
 const START_OVER = ' Relaunch it from the gene to rebuild it.'
 
+const NEVER_STORED_MESSAGE =
+  "This view's alignment was too large for the session and could not be saved to browser storage, so it was lost when the view was reopened."
+
 const UNREADABLE_MESSAGE =
   "This view's alignment could not be read from browser storage."
 
@@ -47,6 +51,9 @@ const UNSAVED_WARNING =
 export function loadStoredData(self: JBrowsePluginMsaViewModel) {
   const { dataStoreId } = self
   if (!dataStoreId) {
+    if (self.launchCompleted && !hasAlignmentSource(self)) {
+      self.setError(new Error(NEVER_STORED_MESSAGE + RELAUNCHABLE))
+    }
     return
   }
   void (async () => {
@@ -410,18 +417,30 @@ function genomeHighlightsToVisibleColumns(
   self: JBrowsePluginMsaViewModel,
   field: 'hoverGenomeHighlights' | 'clickGenomeHighlights',
 ) {
-  const { connectedViewId, transcriptToMsaMap } = self
+  const { connectedView, connectedViewId, transcriptToMsaMap } = self
   if (!transcriptToMsaMap || !hasQueryRow(self)) {
     return []
   }
+  const session = getSession(self)
   const columns = new Set<number>()
 
-  for (const view of getProteinViews(getSession(self).views)) {
+  for (const view of getProteinViews(session.views)) {
     for (const structure of view.structures) {
       if (structure.connectedViewId !== connectedViewId) {
         continue
       }
-      for (const { start, end } of structure[field] ?? []) {
+      for (const { refName, start, end } of structure[field] ?? []) {
+        if (
+          refName !== undefined &&
+          refName !== transcriptToMsaMap.refName &&
+          !sameChromosome(
+            session.assemblyManager.get(connectedView?.assemblyNames[0] ?? ''),
+            refName,
+            transcriptToMsaMap.refName,
+          )
+        ) {
+          continue
+        }
         for (const proteinPos of proteinPositionsInRange(
           transcriptToMsaMap,
           start,

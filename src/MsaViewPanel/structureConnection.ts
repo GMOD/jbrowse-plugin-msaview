@@ -4,15 +4,21 @@ import { isRecord } from './util'
 // it: the two plugins ship independently, so a field the installed protein3d
 // lacks reads as undefined instead of failing to resolve. Both highlight
 // channels have been on its structure model since v0.4.0.
+interface GenomeHighlight {
+  refName?: string
+  start: number
+  end: number
+}
+
 export interface ProteinViewStructure {
   url?: string
   connectedViewId?: string
   uniprotId?: string
   structureSequences?: string[]
   /** the residue under the pointer, transient */
-  hoverGenomeHighlights?: { start: number; end: number }[]
+  hoverGenomeHighlights?: GenomeHighlight[]
   /** the clicked domain, persistent; also what `initialSelection` lights */
-  clickGenomeHighlights?: { start: number; end: number }[]
+  clickGenomeHighlights?: GenomeHighlight[]
 }
 
 export interface ProteinView {

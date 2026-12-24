@@ -17,6 +17,7 @@ const mockGetSession = vi.mocked(getSession)
 const CONNECTED = 'lgv-1'
 
 interface Range {
+  refName?: string
   start: number
   end: number
 }
@@ -31,10 +32,11 @@ function makeModel({ querySeqOffset = 0 }: { querySeqOffset?: number } = {}) {
   const model = {
     querySeqName: 'query',
     querySeqOffset,
-    rowMap: new Map([['query', 'MKVLTAEEK']]),
+    rowSequence: (name: string) => (name === 'query' ? 'MKVLTAEEK' : undefined),
     connectedViewId: CONNECTED,
     // g2p is indexed by genome coord; identity keeps the arithmetic out of the way
     transcriptToMsaMap: {
+      refName: 'chr1',
       g2p: Object.fromEntries([...Array(200).keys()].map(i => [i, i])),
       codingPositions: [...Array(200).keys()],
     },
@@ -62,6 +64,12 @@ function session({
   connectedViewId?: string
 }) {
   mockGetSession.mockReturnValue({
+    assemblyManager: {
+      get: () => ({
+        initialized: true,
+        getCanonicalRefName: (name: string) => name.replace(/^chr/, ''),
+      }),
+    },
     views: [
       {
         type: 'ProteinView',
@@ -194,6 +202,19 @@ describe('no protein highlight', () => {
 })
 
 describe('scope and redundant writes', () => {
+  test('the same coordinates on another chromosome light nothing, under either spelling of its own', () => {
+    for (const [refName, columns] of [
+      ['chr1', [3]],
+      ['1', [3]],
+      ['chr2', undefined],
+    ] as const) {
+      const { model } = makeModel()
+      session({ click: [{ refName, start: 3, end: 4 }] })
+      observeProteinHighlights(model)()
+      expect(model.highlightedColumns).toEqual(columns)
+    }
+  })
+
   test('a structure connected to a different view is ignored', () => {
     const { model, calls } = makeModel()
     const run = observeProteinHighlights(model)
@@ -230,7 +251,7 @@ describe('scope and redundant writes', () => {
   test('a query row this alignment does not have contributes no column', () => {
     const { model, calls } = makeModel()
     Object.assign(model, {
-      rowMap: new Map([['some_other_row', 'MKVLTAEEK']]),
+      rowSequence: () => undefined,
     })
     const run = observeProteinHighlights(model)
 

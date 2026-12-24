@@ -30,10 +30,7 @@ import { connectedDomains } from './connectedDomains'
 import { displayedRefName } from './displayedRefName'
 import { domainTrackConf } from './domainTrack'
 import { isLaunching } from './isLaunching'
-import {
-  msaCoordToGenomeCoord,
-  msaCoordToGenomeRegions,
-} from './msaCoordToGenomeCoord'
+import { msaCoordToGenomeRegions } from './msaCoordToGenomeCoord'
 import {
   abortTranscriptLookup,
   resolveConnectedTranscriptIfNeeded,
@@ -828,27 +825,56 @@ export default function stateModelFactory() {
       },
       /**
        * #action
+       * Move the connected genome view to the codon under a visible column:
+       * where its displayed regions hold the codon, else on the codon's
+       * chromosome, which the view then displays.
        */
       handleMsaClick(coord: number) {
         const { connectedView, zoomToBaseLevel } = self
-        const { assemblyManager } = getSession(self)
-        const r2 = msaCoordToGenomeCoord({ model: self, coord })
-
-        if (r2 && connectedView) {
-          if (zoomToBaseLevel) {
-            connectedView.navTo(r2)
-          } else {
-            connectedView.centerAt(
-              r2.start,
-              displayedRefName({
-                displayedRegions: connectedView.displayedRegions,
-                assembly: assemblyManager.get(
-                  connectedView.assemblyNames[0] ?? '',
-                ),
-                refName: r2.refName,
-              }),
+        const session = getSession(self)
+        const pieces = msaCoordToGenomeRegions({ model: self, coord })
+        const first = pieces[0]
+        const last = pieces.at(-1)
+        if (!first || !last || !connectedView) {
+          return
+        }
+        const { displayedRegions } = connectedView
+        const assemblyName = connectedView.assemblyNames[0] ?? ''
+        const refName = displayedRefName({
+          displayedRegions,
+          assembly: session.assemblyManager.get(assemblyName),
+          refName: first.refName,
+        })
+        const isShown = ({ start, end }: { start: number; end: number }) =>
+          displayedRegions.some(
+            r => r.refName === refName && start >= r.start && end <= r.end,
+          )
+        const codon = { refName, start: first.start, end: last.end }
+        if (!zoomToBaseLevel && isShown(first)) {
+          connectedView.centerAt(first.start, refName)
+        } else if (zoomToBaseLevel && isShown(codon)) {
+          connectedView.navTo(codon)
+        } else if (zoomToBaseLevel && pieces.every(isShown)) {
+          // the view leaves out the intron the codon is split by
+          connectedView.navToMultiple(pieces.map(p => ({ ...p, refName })))
+        } else {
+          const { width, bpPerPx } = connectedView
+          const half = zoomToBaseLevel ? 0 : Math.round((width * bpPerPx) / 2)
+          connectedView
+            .navToLocations(
+              [
+                {
+                  refName,
+                  start: Math.max(codon.start - half, 0),
+                  end: codon.end + half,
+                },
+              ],
+              assemblyName,
             )
-          }
+            .catch((e: unknown) => {
+              console.error(e)
+              session.notifyError(errorMessage(e), e)
+            })
         }
       },
     }))
@@ -965,10 +991,11 @@ export default function stateModelFactory() {
         loadStoredData(self)
         for (const fn of [
           storeDataToIndexedDB,
+          // before the launchers, which name the query's row by what it sets
+          processInit,
           resolveConnectedTranscriptIfNeeded,
           launchBlastIfNeeded,
           launchOrthologsIfNeeded,
-          processInit,
           autoLoadProteinDomains,
           showDomainsOnGenomeIfAsked,
         ]) {
