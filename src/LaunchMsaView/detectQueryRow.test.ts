@@ -66,14 +66,30 @@ describe('findQueryRow', () => {
     })
   })
 
-  // the one arm with nothing to measure: a 90%-identical row is not the query,
-  // so QueryRowSelector warns rather than claiming a match
-  test('a merely similar row claims no offset', () => {
+  // a 90%-identical row is not the query, so QueryRowSelector warns rather than
+  // claiming a match
+  test('a merely similar row that starts where the protein does has no offset', () => {
     const similar = protein.slice(0, 30) + 'W' + protein.slice(31)
     expect(findQueryRow(`>near\n${similar}\n`, protein).match).toMatchObject({
       quality: 'similar',
       offset: 0,
     })
+  })
+
+  // such a row neither is in the protein nor lines up with it from residue 1, and
+  // a dataset's own name for it used to launch it thirty codons off
+  test('a trimmed row with a substitution is placed by the residues it shares', () => {
+    const long = `${protein}WQNKRPEYTHLACDMSGVFIWQNKRPEYTHLACDMSGVFI`
+    const mutated = `${long.slice(30, 60)}G${long.slice(61)}`
+    expect(
+      findQueryRow(`>homolog\n${'WC'.repeat(30)}\n>t\n${mutated}\n`, long)
+        .match,
+    ).toMatchObject({ name: 't', quality: 'similar', offset: 30 })
+    // and not lost to a fragment that lines up from residue 1
+    const fragment = `${long.slice(0, 9)}G${long.slice(10, 20)}`
+    expect(
+      findQueryRow(`>fragment\n${fragment}\n>t\n${mutated}\n`, long).match,
+    ).toMatchObject({ name: 't', offset: 30 })
   })
 
   // the failure that matters: silently wiring the view to a homolog would look

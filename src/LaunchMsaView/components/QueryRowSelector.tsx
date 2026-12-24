@@ -103,8 +103,12 @@ const QueryRowSelector = observer(function QueryRowSelector({
             <strong>{detected.name}</strong> is{' '}
             {Math.round(detected.identity * 100)}% identical to your protein but
             is not the same sequence. Clicking the alignment navigates the
-            genome view, approximately: wherever the two differ by an insertion
-            or a deletion, every residue after it lands one codon off.
+            genome view, approximately
+            {detected.offset === 0
+              ? ''
+              : `, taking its first residue as your protein's residue ${detected.offset + 1}`}
+            : wherever the two differ by an insertion or a deletion, every
+            residue after it lands one codon off.
           </Alert>
         ) : (
           <Alert severity="success" className={classes.alert}>
@@ -113,6 +117,13 @@ const QueryRowSelector = observer(function QueryRowSelector({
             Clicking the alignment will navigate the genome view.
           </Alert>
         )
+      ) : names.includes(querySeqName) && sequenceStatus === 'ready' ? (
+        <Alert severity="warning" className={classes.alert}>
+          The residues of <strong>{querySeqName}</strong> do not match your
+          protein. Clicking the alignment takes its first residue as your
+          protein&apos;s first, so if the row is trimmed or is another isoform
+          the genome view lands on the wrong codon.
+        </Alert>
       ) : names.length > 0 && !querySeqName && sequenceStatus !== 'loading' ? (
         <Alert severity="warning" className={classes.alert}>
           {sequenceStatus === 'ready'

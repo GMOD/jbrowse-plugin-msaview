@@ -42,3 +42,18 @@ test('a protein that never arrived is not reported as a failed match', () => {
     /no protein sequence to match/,
   )
 })
+
+test('a row taken by its name alone is said not to match the protein', () => {
+  render(
+    <QueryRowSelector
+      names={['seq1', 'seq2']}
+      querySeqName="seq1"
+      setQuerySeqName={() => {}}
+      isAutoDetected={false}
+      sequenceStatus="ready"
+    />,
+  )
+  expect(screen.getByRole('alert').textContent).toMatch(
+    /The residues of seq1 do not match your protein/,
+  )
+})

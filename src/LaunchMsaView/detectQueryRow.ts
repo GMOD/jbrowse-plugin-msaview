@@ -31,8 +31,8 @@ export interface QueryRowMatch {
    * the transcript's first residue would put every navigation off by the
    * trimmed amount. Negative when the row is the longer of the two.
    *
-   * Zero for a `similar` match, which is the one arm this cannot measure: the
-   * row is not the query, so where it starts is a guess.
+   * For a `similar` match, the shift that lines the most of the two up, which
+   * is right up to the first insertion or deletion between them.
    */
   offset: number
 }
@@ -45,18 +45,39 @@ function normalize(seq: string) {
   return cleanProteinSequence(seq).toUpperCase()
 }
 
-function identityOverOverlap(a: string, b: string) {
-  const len = Math.min(a.length, b.length)
-  if (len === 0) {
-    return 0
-  }
+/** how a row laid `offset` residues into the query agrees with it */
+function overlapAt(row: string, query: string, offset: number) {
+  const from = Math.max(0, -offset)
+  const to = Math.min(row.length, query.length - offset)
   let same = 0
-  for (let i = 0; i < len; i++) {
-    if (a[i] === b[i]) {
+  for (let i = from; i < to; i++) {
+    if (row[i] === query[i + offset]) {
       same++
     }
   }
-  return same / len
+  const length = Math.max(to - from, 0)
+  return { length, identity: length > 0 ? same / length : 0 }
+}
+
+const SEED = 6
+
+/** the shift most of the row's six-residue words agree on */
+function bestShift(row: string, query: string) {
+  const at = new Map<string, number[]>()
+  for (let i = 0; i + SEED <= query.length; i++) {
+    const word = query.slice(i, i + SEED)
+    at.set(word, [...(at.get(word) ?? []), i])
+  }
+  const votes = new Map<number, number>()
+  for (let i = 0; i + SEED <= row.length; i++) {
+    for (const j of at.get(row.slice(i, i + SEED)) ?? []) {
+      votes.set(j - i, (votes.get(j - i) ?? 0) + 1)
+    }
+  }
+  return [...votes].reduce(
+    (best, vote) => (vote[1] > best[1] ? vote : best),
+    [0, 0],
+  )[0]
 }
 
 /**
@@ -67,7 +88,7 @@ function identityOverOverlap(a: string, b: string) {
 const SIMILARITY_FLOOR = 0.9
 
 /**
- * How much of the query a contained row has to cover. A short fragment is a
+ * How much of the query a contained or similar row has to cover. A short fragment is a
  * substring of almost any protein, so without a floor the first few residues of
  * a half-pasted alignment match the query and the field fills in with a row the
  * user is still typing.
@@ -115,6 +136,21 @@ export function findQueryRow(
   }
 }
 
+/** a match where the row, `offset` residues in, is nearly the query over
+ * enough of it */
+function similarAt(
+  name: string,
+  row: string,
+  query: string,
+  offset: number,
+): QueryRowMatch | undefined {
+  const { length, identity } = overlapAt(row, query, offset)
+  return identity >= SIMILARITY_FLOOR &&
+    length >= PARTIAL_COVERAGE_FLOOR * Math.max(row.length, query.length)
+    ? { name, quality: 'similar', identity, offset }
+    : undefined
+}
+
 function scoreRow(
   parsed: { getRow: (name: string) => string },
   name: string,
@@ -142,12 +178,22 @@ function scoreRow(
           }
         : undefined
     } else {
-      const identity = identityOverOverlap(row, query)
-      return identity >= SIMILARITY_FLOOR
-        ? { name, quality: 'similar', identity, offset: 0 }
-        : undefined
+      return similarAt(name, row, query, 0)
     }
   }
+}
+
+/**
+ * A trimmed row with a substitution, which neither contains the query nor lines
+ * up with it from the first residue.
+ */
+function scoreShifted(
+  parsed: { getRow: (name: string) => string },
+  name: string,
+  query: string,
+): QueryRowMatch | undefined {
+  const row = normalize(getUngappedSequence(parsed.getRow(name)))
+  return similarAt(name, row, query, bestShift(row, query))
 }
 
 const qualityOrder: MatchQuality[] = ['exact', 'partial', 'similar']
@@ -163,13 +209,16 @@ function bestMatch(
   query: string,
   preferredName?: string,
 ) {
-  return names
-    .map(name => scoreRow(parsed, name, query))
-    .filter(match => match !== undefined)
-    .sort(
-      (a, b) =>
-        qualityOrder.indexOf(a.quality) - qualityOrder.indexOf(b.quality) ||
-        b.identity - a.identity ||
-        Number(b.name === preferredName) - Number(a.name === preferredName),
-    )[0]
+  const best = (score: typeof scoreRow) =>
+    names
+      .map(name => score(parsed, name, query))
+      .filter(match => match !== undefined)
+      .sort(
+        (a, b) =>
+          qualityOrder.indexOf(a.quality) - qualityOrder.indexOf(b.quality) ||
+          b.identity - a.identity ||
+          Number(b.name === preferredName) - Number(a.name === preferredName),
+      )[0]
+  // every row's words are looked up only where no row matches without
+  return best(scoreRow) ?? best(scoreShifted)
 }
