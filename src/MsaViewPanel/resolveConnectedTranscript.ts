@@ -6,7 +6,7 @@ import { transaction, untracked } from 'mobx'
 
 import { fetchSeq } from '../LaunchMsaView/components/fetchSeq'
 import { getTranscriptFeatures } from '../LaunchMsaView/util'
-import { transcriptIdMatches } from '../utils/transcriptId'
+import { findByTranscriptId } from '../utils/transcriptId'
 import { errorMessage } from './util'
 
 import type {
@@ -43,16 +43,13 @@ interface GenomeView {
   dynamicBlocks?: { contentBlocks?: Region[] }
 }
 
-function transcriptMatches(transcript: Feature, id: string) {
-  return transcriptIdMatches(
-    [
-      transcript.get('name'),
-      transcript.get('id'),
-      transcript.get('transcript_id'),
-      transcript.id(),
-    ],
-    id,
-  )
+function transcriptIds(transcript: Feature) {
+  return [
+    transcript.get('name'),
+    transcript.get('id'),
+    transcript.get('transcript_id'),
+    transcript.id(),
+  ]
 }
 
 function plainRegions(regions: Region[]) {
@@ -112,13 +109,13 @@ async function findTranscript(
           statusCallback,
         },
       )
-      for (const feat of feats) {
-        const hit = getTranscriptFeatures(feat).find(t =>
-          transcriptMatches(t, transcriptId),
-        )
-        if (hit) {
-          return hit
-        }
+      const hit = findByTranscriptId(
+        feats.flatMap(getTranscriptFeatures),
+        transcriptIds,
+        transcriptId,
+      )
+      if (hit) {
+        return hit
       }
     }
   }

@@ -50,6 +50,48 @@ describe('getTranscriptFeatures', () => {
     const mrna = feature('mRNA', [feature('exon'), feature('CDS')])
     expect(getTranscriptFeatures(mrna)).toEqual([mrna])
   })
+
+  // NCBI's SARS-CoV-2 ORF1ab: pp1ab in two rows around the ribosomal slip, and
+  // pp1a in one, all directly under the gene
+  it('offers one transcript per protein where a gene holds the CDS rows of several', () => {
+    const cds = (id: string, protein: string, start: number, end: number) =>
+      feature('CDS', [], {
+        uniqueId: `${id}-${start}`,
+        id,
+        name: protein,
+        protein_id: protein,
+        start,
+        end,
+        phase: 0,
+      })
+    const gene = feature(
+      'gene',
+      [
+        cds('cds-1', 'YP_009724389.1', 265, 13468),
+        cds('cds-1', 'YP_009724389.1', 13467, 21555),
+        cds('cds-2', 'YP_009725295.1', 265, 13483),
+      ],
+      { start: 265, end: 21555 },
+    )
+    const transcripts = getTranscriptFeatures(gene)
+    expect(
+      transcripts.map(t => [t.get('name'), getTranscriptLength(t).len]),
+    ).toEqual([
+      ['YP_009724389.1', 7097],
+      ['YP_009725295.1', 4406],
+    ])
+    expect(new Set(transcripts.map(t => t.id())).size).toBe(2)
+    expect(featureMatchesId(transcripts[1]!, 'YP_009725295.1')).toBe(true)
+    // the same objects each time, since the picker keys its choice by them
+    expect(getTranscriptFeatures(gene)).toBe(transcripts)
+  })
+
+  it("keeps a gene's exons together where each CDS row has an ID of its own", () => {
+    const row = (id: string, start: number, end: number) =>
+      feature('CDS', [], { id, start, end, phase: 0 })
+    const gene = feature('gene', [row('a', 0, 30), row('b', 60, 90)])
+    expect(getTranscriptFeatures(gene)).toEqual([gene])
+  })
 })
 
 describe('getTranscriptLength', () => {

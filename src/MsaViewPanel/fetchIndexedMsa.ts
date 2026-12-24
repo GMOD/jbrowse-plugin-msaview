@@ -1,6 +1,7 @@
 import { openLocation } from '@jbrowse/core/util/io'
 
 import { parseMsaIndex, readMsaBlock } from '../utils/msaIndex'
+import { findByTranscriptId } from '../utils/transcriptId'
 
 // Pull one transcript's whole multiple-alignment out of a single bgzip file
 // keyed by NAME. Given the `.fa.gz` uri, the bgzip index (`.gzi`) and name index
@@ -18,10 +19,13 @@ export async function fetchIndexedMsa({
   const open = (uri: string) =>
     openLocation({ uri, locationType: 'UriLocation' as const })
 
-  const want = versionless(name)
-  const entry = parseMsaIndex(
-    await open(`${location.uri}.idx`).readFile('utf8'),
-  ).find(e => versionless(e.name) === want)
+  // version drift between the alignment build and the live annotation does not
+  // break the lookup
+  const entry = findByTranscriptId(
+    parseMsaIndex(await open(`${location.uri}.idx`).readFile('utf8')),
+    e => [e.name],
+    name,
+  )
   return entry
     ? readMsaBlock({
         filehandle: open(location.uri),
@@ -30,7 +34,3 @@ export async function fetchIndexedMsa({
       })
     : undefined
 }
-
-// ids are matched versionless, so version drift between the alignment build and
-// the live annotation never breaks the lookup
-const versionless = (s: string) => s.replace(/\.\d+$/, '')

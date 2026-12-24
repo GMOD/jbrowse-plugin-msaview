@@ -1,6 +1,6 @@
 import { getContainingView, sum } from '@jbrowse/core/util'
 
-import { isCDS } from './codingFeature'
+import { isCDS, transcriptsUnder } from './codingFeature'
 
 import type { AbstractTrackModel, Feature } from '@jbrowse/core/util'
 import type { LinearGenomeViewModel } from '@jbrowse/plugin-linear-genome-view'
@@ -21,11 +21,25 @@ function joinDefined(sep: string, parts: unknown[]): string {
   return parts.filter(isNonEmptyString).join(sep)
 }
 
-export function getTranscriptFeatures(feature: Feature) {
-  const transcripts = (feature.get('subfeatures') ?? []).filter(f =>
-    f.get('subfeatures')?.some(isCDS),
-  )
+function findTranscriptFeatures(feature: Feature) {
+  const children = (feature.get('subfeatures') ?? [])
+    .filter(f => !isCDS(f))
+    .flatMap(transcriptsUnder)
+  const transcripts = children.length > 0 ? children : transcriptsUnder(feature)
   return transcripts.length > 0 ? transcripts : [feature]
+}
+
+const found = new WeakMap<Feature, Feature[]>()
+
+/**
+ * The transcripts to choose from, each holding the CDS rows of one protein: the
+ * feature's children that code, else one per protein its own CDS rows code for,
+ * else the feature itself. The same feature answers with the same objects.
+ */
+export function getTranscriptFeatures(feature: Feature) {
+  const transcripts = found.get(feature) ?? findTranscriptFeatures(feature)
+  found.set(feature, transcripts)
+  return transcripts
 }
 
 export function getTranscriptLength(feature: Feature) {
