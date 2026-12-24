@@ -27,6 +27,9 @@ const getDB = createDbOpener<SearchCacheDB>(DB_NAME, 1, db => {
   db.createObjectStore(STORE_NAME, { keyPath: 'id' })
 })
 
+// v2: each row's metadata names the region of its protein it holds
+const KEY_VERSION = 'v2'
+
 export function searchKey({
   searchProgram,
   database,
@@ -40,7 +43,14 @@ export function searchKey({
   querySeqName: string
   query: string
 }) {
-  return [searchProgram, database, maxHits ?? '', querySeqName, query].join(':')
+  return [
+    KEY_VERSION,
+    searchProgram,
+    database,
+    maxHits ?? '',
+    querySeqName,
+    query,
+  ].join(':')
 }
 
 export function getCachedSearch(id: string) {

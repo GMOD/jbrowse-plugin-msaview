@@ -165,3 +165,12 @@ describe('waitForEbiJob', () => {
     expect(fetchMock).toHaveBeenCalledTimes(2)
   })
 })
+
+test("a hit's range is the matched region of its protein, absent where EBI gives none", () => {
+  const hit = (hsp: object) =>
+    normalizeEbiBlastHits({
+      hits: [{ hit_acc: 'P1', hit_hsps: [{ hsp_hseq: 'MK-V', ...hsp }] }],
+    })[0]!.range
+  expect(hit({ hsp_hit_from: 25, hsp_hit_to: 445 })).toBe('25-445')
+  expect(hit({})).toBeUndefined()
+})

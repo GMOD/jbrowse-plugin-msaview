@@ -25,7 +25,12 @@ interface EbiBlastJson {
     hit_uni_os?: string
     /** NCBI taxon id, delivered as a string */
     hit_uni_ox?: string
-    hit_hsps?: { hsp_hseq?: string }[]
+    hit_hsps?: {
+      hsp_hseq?: string
+      /** the matched region of the hit, 1-based inclusive */
+      hsp_hit_from?: number
+      hsp_hit_to?: number
+    }[]
   }[]
 }
 
@@ -38,6 +43,7 @@ interface EbiBlastJson {
 export function normalizeEbiBlastHits(result: EbiBlastJson): SearchHit[] {
   return (result.hits ?? []).map(hit => {
     const taxid = Number.parseInt(hit.hit_uni_ox ?? '', 10)
+    const hsp = hit.hit_hsps?.[0]
     return {
       accession: hit.hit_acc ?? 'unknown',
       id: hit.hit_id ?? hit.hit_acc ?? 'unknown',
@@ -46,7 +52,11 @@ export function normalizeEbiBlastHits(result: EbiBlastJson): SearchHit[] {
       // hit_uni_de is the bare protein name; hit_desc repeats it with the
       // OS=/OX=/GN= suffix that makeId already covers with real columns
       title: hit.hit_uni_de ?? hit.hit_desc,
-      sequence: (hit.hit_hsps?.[0]?.hsp_hseq ?? '').replaceAll('-', ''),
+      range:
+        hsp?.hsp_hit_from && hsp.hsp_hit_to
+          ? `${hsp.hsp_hit_from}-${hsp.hsp_hit_to}`
+          : undefined,
+      sequence: (hsp?.hsp_hseq ?? '').replaceAll('-', ''),
     }
   })
 }

@@ -8,12 +8,14 @@ import type { DBSchema } from 'idb'
 // v2: a site's locations are its residues, where v1 stored one bounding span.
 // v3: each match keeps its GenPept key, Region or Site, which a v2 entry lacks
 // and which would otherwise class every cached site as a domain for good.
+// v4: the protein's length, which tells a row holding part of it.
 // A new name rather than a new version, so an older tab still open keeps its
 // own database instead of blocking the upgrade.
-const DB_NAME = 'jbrowse-msaview-domain-cache-v3'
+const DB_NAME = 'jbrowse-msaview-domain-cache-v4'
 const RETIRED_DB_NAMES = [
   'jbrowse-msaview-domain-cache',
   'jbrowse-msaview-domain-cache-v2',
+  'jbrowse-msaview-domain-cache-v3',
 ]
 const STORE_NAME = 'domains'
 const DB_VERSION = 1
@@ -21,6 +23,7 @@ const DB_VERSION = 1
 interface CachedDomain {
   accession: string
   matches: DomainMatch[]
+  length?: number
 }
 
 interface DomainCacheDB extends DBSchema {

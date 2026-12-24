@@ -33,3 +33,18 @@ test('row names carry no character a Newick tree gives meaning to', () => {
   ])
   expect(msa).toContain('>P0A7G6-Escherichia_coli_strain_K12\n')
 })
+
+test("a row's metadata names the region of its protein the search matched", () => {
+  const { treeMetadata } = buildSearchMsa({
+    hits: [
+      { ...hit('P02768', 'Homo sapiens', 9606), range: '503-912' },
+      hit('P1', 'Mus musculus', 10090),
+    ],
+    query: 'MK',
+    taxonomyInfo: new Map(),
+  })
+  expect(Object.values(treeMetadata).map(row => row.Region)).toEqual([
+    '503-912',
+    undefined,
+  ])
+})

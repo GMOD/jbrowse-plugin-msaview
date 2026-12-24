@@ -81,7 +81,7 @@ describe('parseCddDomains', () => {
     // every CDD Region/Site is kept (smaller features draw on top of larger
     // ones); only the non-CDD "Cytoplasmic retention motif" Region and the CDS
     // are dropped
-    const mapk = result.get('NP_002736.3')!
+    const mapk = result.get('NP_002736.3')!.matches
     expect(mapk.map(m => m.signature.entry!.name).sort()).toEqual([
       'STKc_ERK1_2_like',
       'active',
@@ -99,7 +99,7 @@ describe('parseCddDomains', () => {
   test('keeps each interval and point of a discontiguous site, under a distinct accession', () => {
     const site = parseCddDomains(xml)
       .get('NP_002736.3')!
-      .find(m => m.signature.entry!.name === 'active')!
+      .matches.find(m => m.signature.entry!.name === 'active')!
     expect(site.signature.entry!.accession).toBe('270839:active')
     expect(site.featureType).toBe('Site')
     expect(site.locations).toEqual([
@@ -127,7 +127,7 @@ describe('parseCddDomains', () => {
     </GBSeq></GBSet>`
     const names = parseCddDomains(multiXml)
       .get('XP_1.1')!
-      .map(m => m.signature.entry!.name)
+      .matches.map(m => m.signature.entry!.name)
       .sort()
     expect(names).toEqual(['dom1', 'dom1_inner'])
   })
@@ -135,12 +135,12 @@ describe('parseCddDomains', () => {
   test('keys results by both versioned and primary accession', () => {
     const result = parseCddDomains(xml)
     expect(result.get('NP_417595')).toEqual(result.get('NP_417595.1'))
-    expect(result.get('NP_417595')).toHaveLength(1)
+    expect(result.get('NP_417595')!.matches).toHaveLength(1)
   })
 
   test('falls back to region_name when no note qualifier is present', () => {
     const result = parseCddDomains(xml)
-    const entry = result.get('NP_417595.1')![0]!.signature.entry!
+    const entry = result.get('NP_417595.1')!.matches[0]!.signature.entry!
     expect(entry.name).toBe('PRK10558')
     expect(entry.description).toBe('PRK10558')
   })
@@ -163,14 +163,18 @@ const realXml = readFileSync(
 
 describe('parseCddDomains on a real recorded NCBI GenPept response', () => {
   test('extracts the kinase domain as one contiguous region', () => {
-    const matches = parseCddDomains(realXml).get('NP_002736.3')!
+    const { matches } = parseCddDomains(realXml).get('NP_002736.3')!
     const domain = matches.find(m => m.signature.entry!.accession === '270839')!
     expect(domain.signature.entry!.name).toBe('STKc_ERK1_2_like')
     expect(domain.locations).toEqual([{ start: 19, end: 353 }])
   })
 
+  test("reads the protein's length, which tells a row holding part of it", () => {
+    expect(parseCddDomains(realXml).get('NP_002736.3')!.length).toBe(360)
+  })
+
   test('keeps the kinase domain plus its functional sites, on their own residues', () => {
-    const matches = parseCddDomains(realXml).get('NP_002736.3')!
+    const { matches } = parseCddDomains(realXml).get('NP_002736.3')!
     const names = matches.map(m => m.signature.entry!.name)
     // the domain and its distinct functional sites are all kept; sites layer on
     // top of the domain since react-msaview draws longest-first
@@ -207,7 +211,7 @@ describe('efetch against the live NCBI endpoint', () => {
           retmode: 'xml',
         }),
       )
-      const matches = parseCddDomains(await res.text()).get('NP_002736.3')!
+      const { matches } = parseCddDomains(await res.text()).get('NP_002736.3')!
       expect(
         matches.some(m => m.signature.entry!.name === 'STKc_ERK1_2_like'),
       ).toBe(true)

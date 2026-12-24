@@ -1,3 +1,6 @@
+import { getUngappedSequence } from 'msa-parsers'
+
+import { REGION_FIELD } from '../utils/msaRows'
 import { fetchProteinDomains } from '../utils/ncbiDomains'
 import { errorMessage } from './util'
 
@@ -7,7 +10,26 @@ import type { Annotation } from 'react-msaview'
 // because it references this very action, creating a self-referential cycle
 interface DomainModel {
   rowData: Record<string, Record<string, string> | undefined>
+  rowSequence: (rowName: string) => string | undefined
   setAnnotations: (annotations: Annotation[]) => void
+}
+
+/**
+ * The residue of its protein a row starts at, 1-based: what its row data says,
+ * else 1 for a row as long as the protein. Undefined for one that holds part of
+ * it without saying which, as rows of a search launched before the row data did.
+ */
+function rowStart(
+  region: string | undefined,
+  residues: number,
+  proteinLength: number | undefined,
+) {
+  const from = /^(\d+)-\d+$/.exec(region ?? '')?.[1]
+  return from !== undefined
+    ? Number(from)
+    : proteinLength === undefined || proteinLength === residues
+      ? 1
+      : undefined
 }
 
 /**
@@ -19,6 +41,10 @@ interface DomainModel {
  * Throws when NCBI answered for none of the rows. When it answered for some,
  * their domains are drawn and the returned notice names what is missing. A
  * set of proteins with no CDD annotation leaves the overlay as it was.
+ *
+ * NCBI numbers a domain on the whole protein, and a search hit's row holds the
+ * matched region alone, so each location is moved to the row's own residues and
+ * cut to them.
  */
 export async function loadProteinDomains(
   self: DomainModel,
@@ -38,26 +64,55 @@ export async function loadProteinDomains(
     throw new Error(errorMessage(failure), { cause: failure })
   }
 
-  const annotations = rowAccessions.flatMap(({ rowName, accession }) =>
-    (byAccession.get(accession) ?? []).flatMap(
-      ({ signature, locations, featureType }) =>
-        signature.entry
-          ? locations.map(({ start, end }) => ({
-              id: rowName,
-              accession: signature.entry!.accession,
-              name: signature.entry!.name,
-              description: signature.entry!.description,
-              featureType,
-              start,
-              end,
-            }))
-          : [],
-    ),
-  )
+  let unplaced = 0
+  const annotations = rowAccessions.flatMap(({ rowName, accession }) => {
+    const { matches = [], length } = byAccession.get(accession) ?? {}
+    const residues = getUngappedSequence(self.rowSequence(rowName) ?? '').length
+    const first = rowStart(
+      self.rowData[rowName]?.[REGION_FIELD],
+      residues,
+      length,
+    )
+    if (first === undefined) {
+      unplaced += matches.length > 0 ? 1 : 0
+      return []
+    }
+    return matches.flatMap(({ signature: { entry }, locations, featureType }) =>
+      entry
+        ? locations.flatMap(location => {
+            const start = Math.max(location.start - first + 1, 1)
+            const end = Math.min(location.end - first + 1, residues)
+            return start <= end
+              ? [
+                  {
+                    id: rowName,
+                    accession: entry.accession,
+                    name: entry.name,
+                    description: entry.description,
+                    featureType,
+                    start,
+                    end,
+                  },
+                ]
+              : []
+          })
+        : [],
+    )
+  })
   if (annotations.length > 0) {
     self.setAnnotations(annotations)
   }
-  return failure === undefined
-    ? undefined
-    : `Protein domains loaded for ${answered} of ${asked.size} proteins; NCBI failed on the rest: ${errorMessage(failure)}`
+  const notices = [
+    ...(failure === undefined
+      ? []
+      : [
+          `Protein domains loaded for ${answered} of ${asked.size} proteins; NCBI failed on the rest: ${errorMessage(failure)}`,
+        ]),
+    ...(unplaced > 0
+      ? [
+          `Protein domains are left off ${unplaced} row(s) that hold part of their protein, since their row data has no ${REGION_FIELD} saying which part. Running a search again adds it.`,
+        ]
+      : []),
+  ]
+  return notices.length > 0 ? notices.join('. ') : undefined
 }

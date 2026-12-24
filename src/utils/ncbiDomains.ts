@@ -85,13 +85,19 @@ function parseFeature(featureXml: string): DomainMatch | undefined {
   return undefined
 }
 
+export interface ProteinDomains {
+  matches: DomainMatch[]
+  /** residues in the protein the matches are numbered on */
+  length?: number
+}
+
 /**
  * Parse a GenPept (efetch db=protein&rettype=gp&retmode=xml) document into CDD
  * domain and site annotations, keyed by both the versioned and primary
  * accession so callers can look up by whichever NCBI returned.
  */
-export function parseCddDomains(xml: string): Map<string, DomainMatch[]> {
-  const byAccession = new Map<string, DomainMatch[]>()
+export function parseCddDomains(xml: string): Map<string, ProteinDomains> {
+  const byAccession = new Map<string, ProteinDomains>()
   const seqRe = /<GBSeq>([\s\S]*?)<\/GBSeq>/g
   let seqMatch
   while ((seqMatch = seqRe.exec(xml)) !== null) {
@@ -107,12 +113,13 @@ export function parseCddDomains(xml: string): Map<string, DomainMatch[]> {
       }
     }
 
+    const length = Number(field(seqXml, 'GBSeq_length')) || undefined
     for (const acc of [
       field(seqXml, 'GBSeq_accession-version'),
       field(seqXml, 'GBSeq_primary-accession'),
     ]) {
       if (acc) {
-        byAccession.set(acc, matches)
+        byAccession.set(acc, { matches, length })
       }
     }
   }
@@ -141,20 +148,20 @@ export async function fetchProteinDomains(
   signal?: AbortSignal,
 ) {
   const unique = [...new Set(accessions)].filter(Boolean)
-  const byAccession = new Map<string, DomainMatch[]>()
+  const byAccession = new Map<string, ProteinDomains>()
 
   const cached = await getCachedDomains(unique)
   const uncached: string[] = []
   unique.forEach((acc, i) => {
     const hit = cached[i]
     if (hit) {
-      byAccession.set(acc, hit.matches)
+      byAccession.set(acc, hit)
     } else {
       uncached.push(acc)
     }
   })
 
-  const toCache: { accession: string; matches: DomainMatch[] }[] = []
+  const toCache: (ProteinDomains & { accession: string })[] = []
   let failure: unknown
   const batchSize = 100
   for (
@@ -198,10 +205,10 @@ export async function fetchProteinDomains(
       // accession the batch omitted comes back undefined — caching [] for it
       // would permanently hide its domains on later loads (the domain cache
       // never expires), so leave it uncached to be retried
-      const matches = parsed.get(acc)
-      if (matches !== undefined) {
-        byAccession.set(acc, matches)
-        toCache.push({ accession: acc, matches })
+      const protein = parsed.get(acc)
+      if (protein !== undefined) {
+        byAccession.set(acc, protein)
+        toCache.push({ accession: acc, ...protein })
       }
     }
   }
