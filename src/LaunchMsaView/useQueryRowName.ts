@@ -39,7 +39,7 @@ export function useQueryRowName(
 
   // parsing runs on every keystroke in the paste box otherwise, and an
   // alignment of a few hundred rows is not free
-  const { names, match } = useMemo(
+  const { names, match, matchOf } = useMemo(
     () => findQueryRow(msaText, proteinSequence, preferredName),
     [msaText, proteinSequence, preferredName],
   )
@@ -51,13 +51,18 @@ export function useQueryRowName(
       ? override.name
       : undefined
   const querySeqName = picked ?? match?.name ?? ''
+  const rowMatch = useMemo(
+    () => (picked === undefined ? match : matchOf(picked)),
+    [picked, match, matchOf],
+  )
   return {
     detected: match,
+    /** how the row in use matches the protein, undefined when it does not */
+    rowMatch,
     names,
     querySeqName,
-    // only the detected row's offset is known; a row the user picked instead is
-    // taken at face value, residue 1 to residue 1
-    querySeqOffset: querySeqName === match?.name ? match.offset : 0,
+    // a row that does not match is taken at face value, residue 1 to residue 1
+    querySeqOffset: rowMatch?.offset ?? 0,
     setQuerySeqName: (name: string) => {
       setOverride(name === match?.name ? undefined : { name, proteinSequence })
     },

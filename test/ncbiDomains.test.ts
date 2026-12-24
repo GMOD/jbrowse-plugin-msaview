@@ -55,6 +55,7 @@ const xml = `<GBSet>
         </GBFeature_intervals>
       </GBFeature>
     </GBSeq_feature-table>
+    <GBSeq_sequence>mapkkgkkg</GBSeq_sequence>
   </GBSeq>
   <GBSeq>
     <GBSeq_primary-accession>NP_417595</GBSeq_primary-accession>
@@ -132,6 +133,12 @@ describe('parseCddDomains', () => {
     expect(names).toEqual(['dom1', 'dom1_inner'])
   })
 
+  test('keeps the protein the domains are numbered on, in upper case', () => {
+    const result = parseCddDomains(xml)
+    expect(result.get('NP_002736.3')!.sequence).toBe('MAPKKGKKG')
+    expect(result.get('NP_417595.1')!.sequence).toBeUndefined()
+  })
+
   test('keys results by both versioned and primary accession', () => {
     const result = parseCddDomains(xml)
     expect(result.get('NP_417595')).toEqual(result.get('NP_417595.1'))
@@ -169,8 +176,10 @@ describe('parseCddDomains on a real recorded NCBI GenPept response', () => {
     expect(domain.locations).toEqual([{ start: 19, end: 353 }])
   })
 
-  test("reads the protein's length, which tells a row holding part of it", () => {
-    expect(parseCddDomains(realXml).get('NP_002736.3')!.length).toBe(360)
+  test('reads the protein, which places a row holding part of it', () => {
+    const { sequence } = parseCddDomains(realXml).get('NP_002736.3')!
+    expect(sequence).toHaveLength(360)
+    expect(sequence).toMatch(/^MAAAAAAGAG/)
   })
 
   test('keeps the kinase domain plus its functional sites, on their own residues', () => {

@@ -151,8 +151,9 @@ searched, and a name two species share can open the other's orthogroup.
 The dialog offers a transcript when OrthoFinder's name for the protein (the
 first word of its FASTA header) is the transcript's id, `name`, `transcript_id`,
 `locus_tag` or CDS `protein_id`, or its gene's `ID` without `gene-` or `gene:`.
-It ignores a trailing `.N` version and undoes OrthoFinder's `_` rewriting of
-whitespace and `: ; ( ) , [ ] = ' "` (`zgc:86896` is `zgc_86896`). Usual
+Either name may lack a trailing `.N`, which may differ where it is a version
+(`NM_000546.6`) and not an isoform (`AT1G01010.2`). OrthoFinder's `_` is undone
+for whitespace and `: ; ( ) , [ ] = ' "` (`zgc:86896` is `zgc_86896`). Usual
 proteomes line up with their GFF3:
 
 - `gffread -y proteins.fa -g genome.fa annotation.gff3` names each protein by
@@ -176,6 +177,6 @@ random-reads one alignment out of the same kind of file:
 ```
 
 Beside `genes.fa.gz` the plugin expects `genes.fa.gz.gzi` and `genes.fa.gz.idx`,
-found by suffix. It fetches the `.idx` once, looks up `msaName` ignoring any
-trailing version, and reads just that block, which is already plain FASTA. One
-file then serves every gene with no per-gene files or coordinates.
+found by suffix. It fetches the `.idx` once, looks up `msaName` by the same rule
+for a trailing `.N`, and reads just that block, which is already plain FASTA.
+One file then serves every gene with no per-gene files or coordinates.

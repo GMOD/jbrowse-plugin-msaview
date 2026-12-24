@@ -319,7 +319,9 @@ test('one species is enough to align against the query', async () => {
       onProgress: () => {},
     })
   expect((await find([10090])).rows.map(r => r.protein)).toEqual(['NP_1'])
-  await expect(find([7955])).rejects.toThrow('No orthologs found')
+  await expect(find([7955])).rejects.toThrow(
+    'NCBI has no ortholog of this gene in the species asked for',
+  )
   vi.unstubAllGlobals()
 })
 

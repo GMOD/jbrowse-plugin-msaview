@@ -447,7 +447,9 @@ export async function fetchOrthologRows({
   // one is enough: the query makes the second row
   if (genes.length === 0) {
     throw new Error(
-      'No orthologs found for this gene, so there is nothing to align',
+      taxa
+        ? 'NCBI has no ortholog of this gene in the species asked for, so there is nothing to align'
+        : 'No orthologs found for this gene, so there is nothing to align',
     )
   }
 

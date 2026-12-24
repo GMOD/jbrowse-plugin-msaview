@@ -4,9 +4,13 @@ import { translateTranscript } from '@jbrowse/core/util/translateTranscript'
 import { isAlive } from '@jbrowse/mobx-state-tree'
 import { transaction, untracked } from 'mobx'
 
+import { isCDS } from '../LaunchMsaView/codingFeature'
 import { fetchSeq } from '../LaunchMsaView/components/fetchSeq'
-import { getTranscriptFeatures } from '../LaunchMsaView/util'
-import { findByTranscriptId } from '../utils/transcriptId'
+import {
+  getTranscriptFeatures,
+  getTranscriptLength,
+} from '../LaunchMsaView/util'
+import { findByTranscriptId, findExactId } from '../utils/transcriptId'
 import { errorMessage } from './util'
 
 import type {
@@ -87,6 +91,25 @@ export function transcriptTracks<
   return tracks.filter(t => isTranscriptTrack(t))
 }
 
+/**
+ * The longest protein of a gene that holds its CDS rows itself, asked for by the
+ * gene's name: ORF1ab is pp1ab. A gene with transcripts is not one of them.
+ */
+function longestOfGene(features: Feature[], geneId: string) {
+  const gene = findByTranscriptId(
+    features.filter(f => f.get('subfeatures')?.some(isCDS)),
+    transcriptIds,
+    geneId,
+  )
+  return gene
+    ? getTranscriptFeatures(gene).reduce((a, b) =>
+        getTranscriptLength(b).len > getTranscriptLength(a).len ? b : a,
+      )
+    : undefined
+}
+
+/** The transcript of that very id in any open track, else one of another
+ * version: a track of superseded transcripts may be listed first. */
 async function findTranscript(
   self: JBrowsePluginMsaViewModel,
   transcriptId: string,
@@ -98,6 +121,7 @@ async function findTranscript(
   const sessionId = 'msaview-connectedTranscript'
   const tracks = transcriptTracks(view.tracks)
   for (const regions of searchWindows(view)) {
+    const read: Feature[][] = []
     for (const track of tracks) {
       const feats = await session.rpcManager.call(
         sessionId,
@@ -109,14 +133,25 @@ async function findTranscript(
           statusCallback,
         },
       )
-      const hit = findByTranscriptId(
+      const exact = findExactId(
         feats.flatMap(getTranscriptFeatures),
         transcriptIds,
         transcriptId,
       )
-      if (hit) {
-        return hit
+      if (exact) {
+        return exact
       }
+      read.push(feats)
+    }
+    const features = read.flat()
+    const hit =
+      findByTranscriptId(
+        features.flatMap(getTranscriptFeatures),
+        transcriptIds,
+        transcriptId,
+      ) ?? longestOfGene(features, transcriptId)
+    if (hit) {
+      return hit
     }
   }
   return undefined

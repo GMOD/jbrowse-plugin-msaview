@@ -18,6 +18,11 @@ const useStyles = makeStyles()({
   },
 })
 
+/** Rounded down, since 100% is a row that is the protein */
+function percent(fraction: number) {
+  return `${Math.floor(fraction * 100)}%`
+}
+
 /**
  * Where a trimmed row sits in the protein. The offset is what the view maps
  * through, so the alert says it rather than leaving the user to wonder why the
@@ -30,12 +35,20 @@ function partialCoverage({
   identity: number
   offset: number
 }) {
-  const covering = `, covering ${Math.round(identity * 100)}% of it`
+  const covering = `, covering ${percent(identity)} of it`
   return offset > 0
     ? `${covering} from residue ${offset + 1}`
     : offset < 0
       ? `${covering} and running ${-offset} residues past its start`
       : covering
+}
+
+function shifted(offset: number) {
+  return offset === 0
+    ? 'n'
+    : offset > 0
+      ? `n + ${offset}`
+      : `n \u2212 ${-offset}`
 }
 
 /**
@@ -48,16 +61,17 @@ function partialCoverage({
 const QueryRowSelector = observer(function QueryRowSelector({
   names,
   detected,
+  rowMatch,
   querySeqName,
   setQuerySeqName,
-  isAutoDetected,
   sequenceStatus,
 }: {
   names: string[]
   detected?: QueryRowMatch
+  /** how the row in use matches the protein, undefined when it does not */
+  rowMatch?: QueryRowMatch
   querySeqName: string
   setQuerySeqName: (arg: string) => void
-  isAutoDetected: boolean
   sequenceStatus: SequenceStatus
 }) {
   const { classes } = useStyles()
@@ -97,23 +111,21 @@ const QueryRowSelector = observer(function QueryRowSelector({
         />
       )}
 
-      {isAutoDetected && detected ? (
-        detected.quality === 'similar' ? (
+      {rowMatch ? (
+        rowMatch.quality === 'similar' ? (
           <Alert severity="warning" className={classes.alert}>
-            <strong>{detected.name}</strong> is{' '}
-            {Math.round(detected.identity * 100)}% identical to your protein but
-            is not the same sequence. Clicking the alignment navigates the
-            genome view, approximately
-            {detected.offset === 0
-              ? ''
-              : `, taking its first residue as your protein's residue ${detected.offset + 1}`}
-            : wherever the two differ by an insertion or a deletion, every
-            residue after it lands one codon off.
+            <strong>{rowMatch.name}</strong> is {percent(rowMatch.identity)}{' '}
+            identical to your protein where the two overlap, but is not the same
+            sequence. Clicking the alignment navigates the genome view,
+            approximately: residue n of the row is read as residue{' '}
+            {shifted(rowMatch.offset)} of your protein, so where one of them has
+            an insertion or a deletion, the residues to one side of it land on
+            the wrong codon.
           </Alert>
         ) : (
           <Alert severity="success" className={classes.alert}>
-            Matched <strong>{detected.name}</strong> to your protein sequence
-            {detected.quality === 'exact' ? '' : partialCoverage(detected)}.
+            Matched <strong>{rowMatch.name}</strong> to your protein sequence
+            {rowMatch.quality === 'exact' ? '' : partialCoverage(rowMatch)}.
             Clicking the alignment will navigate the genome view.
           </Alert>
         )

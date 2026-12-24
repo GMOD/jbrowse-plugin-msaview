@@ -140,3 +140,38 @@ test('a named row that matches worse than another does not win', () => {
   const msa = '>sp_exact\nMSGRGKGG\n>sp_named\nMSGRGKAA\n'
   expect(findQueryRow(msa, 'MSGRGKGG', 'sp_named').match?.name).toBe('sp_exact')
 })
+
+describe('a row that is a small part of the protein, or much more than it', () => {
+  const long = `${protein}WQNKRPEYTHLACDMSGVFIWQNKRPEYTHLACDMSGVFI`
+  const substituted = (s: string) => `${s.slice(0, 20)}G${s.slice(21)}`
+
+  test('matches from the first residue where no row covers more', () => {
+    for (const row of [
+      substituted(long.slice(0, 45)),
+      substituted(long) + 'CWYH'.repeat(30),
+    ]) {
+      expect(findQueryRow(`>t\n${row}\n`, long).match).toMatchObject({
+        name: 't',
+        quality: 'similar',
+        offset: 0,
+      })
+    }
+  })
+
+  test('does not match on a few residues', () => {
+    expect(
+      findQueryRow(`>t\n${substituted(long.slice(0, 25))}\n`, long).match,
+    ).toBeUndefined()
+  })
+})
+
+test("a trimmed row the dataset names as the protein's own wins over a nearer ortholog", () => {
+  const long = `${protein}WQNKRPEYTHLACDMSGVFIWQNKRPEYTHLACDMSGVFI`
+  const at = (s: string, i: number) => `${s.slice(0, i)}G${s.slice(i + 1)}`
+  const msa = `>chimp\n${at(long, 50)}\n>human\n${at(at(long.slice(30), 40), 45)}\n`
+  expect(findQueryRow(msa, long).match?.name).toBe('chimp')
+  expect(findQueryRow(msa, long, 'human').match).toMatchObject({
+    name: 'human',
+    offset: 30,
+  })
+})

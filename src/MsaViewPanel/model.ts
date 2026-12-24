@@ -835,11 +835,12 @@ export default function stateModelFactory() {
         const pieces = msaCoordToGenomeRegions({ model: self, coord })
         const first = pieces[0]
         const last = pieces.at(-1)
-        if (!first || !last || !connectedView) {
+        const assemblyName = connectedView?.assemblyNames[0]
+        // a genome view showing nothing yet has no assembly to navigate in
+        if (!first || !last || !connectedView || !assemblyName) {
           return
         }
         const { displayedRegions } = connectedView
-        const assemblyName = connectedView.assemblyNames[0] ?? ''
         const refName = displayedRefName({
           displayedRegions,
           assembly: session.assemblyManager.get(assemblyName),

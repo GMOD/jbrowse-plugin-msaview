@@ -16,20 +16,24 @@ interface DomainModel {
 
 /**
  * The residue of its protein a row starts at, 1-based: what its row data says,
- * else 1 for a row as long as the protein. Undefined for one that holds part of
- * it without saying which, as rows of a search launched before the row data did.
+ * else the one place in the protein its residues are found, which is all that
+ * places a row of a search saved before the row data said it. A row as long as
+ * the protein is the protein with substitutions. Undefined for any other.
  */
 function rowStart(
   region: string | undefined,
-  residues: number,
-  proteinLength: number | undefined,
+  row: string,
+  protein: string | undefined,
 ) {
   const from = /^(\d+)-\d+$/.exec(region ?? '')?.[1]
-  return from !== undefined
-    ? Number(from)
-    : proteinLength === undefined || proteinLength === residues
-      ? 1
-      : undefined
+  if (from !== undefined) {
+    return Number(from)
+  }
+  if (protein === undefined || protein.length === row.length) {
+    return 1
+  }
+  const at = protein.indexOf(row)
+  return at !== -1 && at === protein.lastIndexOf(row) ? at + 1 : undefined
 }
 
 /**
@@ -66,22 +70,24 @@ export async function loadProteinDomains(
 
   let unplaced = 0
   const annotations = rowAccessions.flatMap(({ rowName, accession }) => {
-    const { matches = [], length } = byAccession.get(accession) ?? {}
-    const residues = getUngappedSequence(self.rowSequence(rowName) ?? '').length
-    const first = rowStart(
-      self.rowData[rowName]?.[REGION_FIELD],
-      residues,
-      length,
-    )
+    const { matches = [], sequence } = byAccession.get(accession) ?? {}
+    const row = getUngappedSequence(self.rowSequence(rowName) ?? '')
+      .toUpperCase()
+      .replace(/\*$/, '')
+    // row data may name a row the alignment does not have
+    if (matches.length === 0 || row === '') {
+      return []
+    }
+    const first = rowStart(self.rowData[rowName]?.[REGION_FIELD], row, sequence)
     if (first === undefined) {
-      unplaced += matches.length > 0 ? 1 : 0
+      unplaced++
       return []
     }
     return matches.flatMap(({ signature: { entry }, locations, featureType }) =>
       entry
         ? locations.flatMap(location => {
             const start = Math.max(location.start - first + 1, 1)
-            const end = Math.min(location.end - first + 1, residues)
+            const end = Math.min(location.end - first + 1, row.length)
             return start <= end
               ? [
                   {
@@ -110,7 +116,7 @@ export async function loadProteinDomains(
         ]),
     ...(unplaced > 0
       ? [
-          `Protein domains are left off ${unplaced} row(s) that hold part of their protein, since their row data has no ${REGION_FIELD} saying which part. Running a search again adds it.`,
+          `Protein domains are left off ${unplaced} row(s) whose residues are not one stretch of the protein their Accession names`,
         ]
       : []),
   ]

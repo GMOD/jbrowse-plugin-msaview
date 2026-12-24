@@ -95,12 +95,20 @@ const SIMILARITY_FLOOR = 0.9
  */
 const PARTIAL_COVERAGE_FLOOR = 0.5
 
+/** Residues a row covering less than that has to share with the query from the
+ * first residue of both, where no row covers more. */
+const SHARED_START = 30
+
 interface MsaQueryRow {
   /** every row name, in file order, for the picker to offer */
   names: string[]
   /** the row whose residues are the query's, if one of them is */
   match?: QueryRowMatch
+  /** how one row, picked by name, matches the query, if it does */
+  matchOf: (name: string) => QueryRowMatch | undefined
 }
+
+const NO_ROWS: MsaQueryRow = { names: [], matchOf: () => undefined }
 
 /**
  * The picker's whole answer for a pasted alignment: its row names, and which of
@@ -116,16 +124,16 @@ export function findQueryRow(
   preferredName?: string,
 ): MsaQueryRow {
   if (!msaText.trim()) {
-    return { names: [] }
+    return NO_ROWS
   }
 
-  let parsed
+  let parsed: ReturnType<typeof parseMSA>
   try {
     parsed = parseMSA(msaText)
   } catch {
     // a half-pasted alignment throws here on every keystroke; the caller shows
     // the field rather than an error
-    return { names: [] }
+    return NO_ROWS
   }
 
   const names = parsed.getNames()
@@ -133,6 +141,8 @@ export function findQueryRow(
   return {
     names,
     match: query ? bestMatch(parsed, names, query, preferredName) : undefined,
+    matchOf: name =>
+      query && names.includes(name) ? matchRow(parsed, name, query) : undefined,
   }
 }
 
@@ -143,10 +153,10 @@ function similarAt(
   row: string,
   query: string,
   offset: number,
+  atLeast = PARTIAL_COVERAGE_FLOOR * Math.max(row.length, query.length),
 ): QueryRowMatch | undefined {
   const { length, identity } = overlapAt(row, query, offset)
-  return identity >= SIMILARITY_FLOOR &&
-    length >= PARTIAL_COVERAGE_FLOOR * Math.max(row.length, query.length)
+  return identity >= SIMILARITY_FLOOR && length >= atLeast
     ? { name, quality: 'similar', identity, offset }
     : undefined
 }
@@ -196,12 +206,42 @@ function scoreShifted(
   return similarAt(name, row, query, bestShift(row, query))
 }
 
+/** A row that starts where the protein does and is under half of it, or over
+ * twice as long */
+function scoreStart(
+  parsed: { getRow: (name: string) => string },
+  name: string,
+  query: string,
+): QueryRowMatch | undefined {
+  const row = normalize(getUngappedSequence(parsed.getRow(name)))
+  return similarAt(name, row, query, 0, SHARED_START)
+}
+
+/** surest first: a later one is asked only where no row passes those before */
+const scorers = [scoreRow, scoreShifted, scoreStart]
+
+function matchRow(
+  parsed: { getRow: (name: string) => string },
+  name: string,
+  query: string,
+) {
+  for (const score of scorers) {
+    const match = score(parsed, name, query)
+    if (match) {
+      return match
+    }
+  }
+  return undefined
+}
+
 const qualityOrder: MatchQuality[] = ['exact', 'partial', 'similar']
 
 /**
  * The row matching the protein best. A paralog with an identical protein
  * matches exactly as well as the query does, so a row the dataset itself names
- * as the protein's own wins any tie.
+ * as the protein's own wins any tie, and wins over a merely similar row where it
+ * matches at all: an ortholog can be nearer the protein than a trimmed row of
+ * the protein itself.
  */
 function bestMatch(
   parsed: { getRow: (name: string) => string },
@@ -219,6 +259,12 @@ function bestMatch(
           b.identity - a.identity ||
           Number(b.name === preferredName) - Number(a.name === preferredName),
       )[0]
-  // every row's words are looked up only where no row matches without
-  return best(scoreRow) ?? best(scoreShifted)
+  const found = best(scoreRow) ?? best(scoreShifted) ?? best(scoreStart)
+  const own =
+    found?.quality === 'similar' &&
+    preferredName !== undefined &&
+    names.includes(preferredName)
+      ? matchRow(parsed, preferredName, query)
+      : undefined
+  return own ?? found
 }

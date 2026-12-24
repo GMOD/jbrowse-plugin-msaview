@@ -121,10 +121,10 @@ function rank(a: UnirefMember, b: UnirefMember) {
 }
 
 /**
- * An entry of the gene `symbol` names outranks one that lists it as a synonym,
- * which `gene_exact` matches alike: `ACAT1` in human is also SOAT1's, whose
- * protein is the longer. Case decides before a case-blind match, as in
- * pickBySymbol.
+ * Among entries equally reviewed, one of the gene `symbol` names outranks one
+ * that lists it as a synonym, which `gene_exact` matches alike: `ACAT1` in human
+ * is also SOAT1's, whose protein is the longer. Case decides before a case-blind
+ * match, as in pickBySymbol.
  */
 function geneNameRank(symbol: string, { geneNames }: UnirefMember) {
   const lower = symbol.toLowerCase()
@@ -135,11 +135,38 @@ function geneNameRank(symbol: string, { geneNames }: UnirefMember) {
       : 2
 }
 
+interface UniProtTaxa {
+  results?: {
+    taxonId: number
+    rank?: string
+    lineage?: { taxonId: number; rank?: string }[]
+  }[]
+}
+
+/**
+ * Whether two taxa are one species. UniProt files a reference proteome's
+ * entries under its strain, E. coli's under 83333 and S. pombe's under 284812,
+ * where NCBI's assembly is of 511145 or of the species.
+ */
+async function sameSpecies(a: number, b: number, signal?: AbortSignal) {
+  const { results = [] } = await jsonfetch<UniProtTaxa>(
+    `${UNIPROT}/taxonomy/taxonIds/${a},${b}?fields=id,rank,lineage`,
+    { signal },
+  )
+  const [first, second] = results.map(
+    taxon =>
+      [taxon, ...(taxon.lineage ?? [])].find(t => t.rank === 'species')
+        ?.taxonId,
+  )
+  return first !== undefined && first === second
+}
+
 /**
  * The query as UniProt knows it. A candidate that already is a UniProt
  * accession is fetched directly; a gene symbol is searched in the query
- * organism, entries of the gene itself first, then reviewed ones. `taxId` 0 is
- * a caller with an accession and no organism.
+ * organism, reviewed entries first, then those of the gene itself. An old symbol
+ * is a synonym on the reviewed entry and the name of unreviewed fragments, as
+ * `p53` is. `taxId` 0 is a caller with an accession and no organism.
  */
 export async function resolveUniProtEntry(
   candidates: string[],
@@ -153,7 +180,7 @@ export async function resolveUniProtEntry(
     }
     // gene symbols fit the accession grammar too -- P2RY12, B3GAT1 -- and
     // UniProt answers those with an error or, for human B4GAT1, with a fruit
-    // fly's protein, so a miss or another organism's goes on to the gene search
+    // fly's protein, so a miss or another species' goes on to the gene search
     if (UNIPROT_ACCESSION.test(candidate)) {
       try {
         const entry = parseEntry(
@@ -162,7 +189,12 @@ export async function resolveUniProtEntry(
             { signal },
           ),
         )
-        if (entry && (taxId === 0 || entry.taxId === taxId)) {
+        if (
+          entry &&
+          (taxId === 0 ||
+            entry.taxId === taxId ||
+            (await sameSpecies(entry.taxId, taxId, signal)))
+        ) {
           return entry
         }
       } catch (e) {
@@ -181,7 +213,9 @@ export async function resolveUniProtEntry(
     )
     const [best] = parseEntries(json).sort(
       (a, b) =>
-        geneNameRank(candidate, a) - geneNameRank(candidate, b) || rank(a, b),
+        Number(b.reviewed) - Number(a.reviewed) ||
+        geneNameRank(candidate, a) - geneNameRank(candidate, b) ||
+        rank(a, b),
     )
     if (best) {
       return best

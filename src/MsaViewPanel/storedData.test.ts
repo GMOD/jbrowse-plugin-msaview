@@ -198,10 +198,11 @@ describe('restoring a view from IndexedDB', () => {
     await settle()
     expect(String(expired.error)).toMatch(/Retry runs the original search/)
     expect(isLaunching(expired)).toBe(true)
-    // the browser refused the write, so there is no row to look for
+    // no row to look for: the browser refused the write, or an earlier reload
+    // found the row expired and dropped its id
     const neverStored = view(search)
     expect(String(neverStored.error)).toMatch(
-      /could not be saved to browser storage.*Retry runs/,
+      /is not in browser storage.*Retry runs/,
     )
     expect(isLaunching(neverStored)).toBe(true)
   })

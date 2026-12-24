@@ -1,3 +1,4 @@
+import { SimpleFeature } from '@jbrowse/core/util'
 import { destroy } from '@jbrowse/mobx-state-tree'
 import { observable } from 'mobx'
 import { beforeEach, describe, expect, test, vi } from 'vitest'
@@ -84,7 +85,10 @@ function transcript(id: string, extra: Record<string, unknown> = {}) {
 const settle = () => new Promise(res => setTimeout(res, 0))
 
 function connectedView(
-  { connectedViewId }: { connectedViewId?: string } = {
+  {
+    connectedViewId,
+    connectedTranscript = 'NM_000546.6',
+  }: { connectedViewId?: string; connectedTranscript?: string } = {
     connectedViewId: 'lgv1',
   },
 ) {
@@ -92,7 +96,7 @@ function connectedView(
     type: 'MsaView',
     id: 'msa1',
     connectedViewId,
-    connectedTranscript: 'NM_000546.6',
+    connectedTranscript,
     blastParams: {
       searchProgram: 'blastp',
       blastDatabase: 'uniprotkb_swissprot',
@@ -346,6 +350,64 @@ describe('where a lookup searches', () => {
       ],
       ['genes', lgv.displayedRegions],
     ])
+  })
+})
+
+describe('which transcript a lookup takes', () => {
+  test('the version asked for, though an earlier track has another', async () => {
+    lgv.tracks = [
+      { type: 'FeatureTrack', adapter: 'superseded' },
+      { type: 'FeatureTrack', adapter: 'curated' },
+    ]
+    rpcCall.mockImplementation(async (_session, _method, { adapterConfig }) => [
+      transcript(
+        adapterConfig === 'superseded' ? 'NM_000546.5' : 'NM_000546.6',
+      ),
+    ])
+    const model = connectedView()
+    await settle()
+    expect(model.connectedFeature).toMatchObject({ id: 'NM_000546.6' })
+  })
+
+  test('another version where no track has the one asked for', async () => {
+    rpcCall.mockResolvedValue([transcript('NM_000546.5')])
+    const model = connectedView()
+    await settle()
+    expect(model.connectedFeature).toMatchObject({ id: 'NM_000546.5' })
+  })
+
+  test('the longest protein of a gene that holds the CDS rows of several', async () => {
+    const cds = (protein: string, start: number, end: number) => ({
+      uniqueId: `${protein}-${start}`,
+      type: 'CDS',
+      refName: 'c',
+      name: protein,
+      protein_id: protein,
+      start,
+      end,
+      phase: 0,
+    })
+    rpcCall.mockResolvedValue([
+      new SimpleFeature({
+        uniqueId: 'gene1',
+        type: 'gene',
+        name: 'ORF1ab',
+        refName: 'c',
+        start: 265,
+        end: 21555,
+        subfeatures: [
+          cds('pp1a', 265, 13483),
+          cds('pp1ab', 265, 13468),
+          cds('pp1ab', 13467, 21555),
+        ],
+      }),
+    ])
+    const model = connectedView({
+      connectedViewId: 'lgv1',
+      connectedTranscript: 'ORF1ab',
+    })
+    await settle()
+    expect(model.connectedFeature).toMatchObject({ name: 'pp1ab' })
   })
 })
 

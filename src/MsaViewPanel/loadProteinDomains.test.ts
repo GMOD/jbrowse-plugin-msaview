@@ -26,7 +26,9 @@ function model(
 
 test('an accession row becomes one annotation per location, keyed by row name', async () => {
   vi.mocked(fetchProteinDomains).mockResolvedValue({
-    byAccession: new Map([['NP_1', { matches: [MATCH], length: 100 }]]),
+    byAccession: new Map([
+      ['NP_1', { matches: [MATCH], sequence: 'M'.repeat(100) }],
+    ]),
     failure: undefined,
   })
   const self = model({
@@ -77,7 +79,9 @@ test('a fetch that failed outright throws its failure', async () => {
 
 test('a fetch that half failed draws what loaded and names what did not', async () => {
   vi.mocked(fetchProteinDomains).mockResolvedValue({
-    byAccession: new Map([['NP_1', { matches: [MATCH], length: 100 }]]),
+    byAccession: new Map([
+      ['NP_1', { matches: [MATCH], sequence: 'M'.repeat(100) }],
+    ]),
     failure: new Error('HTTP 429 fetching efetch'),
   })
   const self = model({
@@ -109,7 +113,7 @@ test("a row holding part of its protein draws the domain on the row's own residu
               ],
             },
           ],
-          length: 500,
+          sequence: 'M'.repeat(500),
         },
       ],
     ]),
@@ -132,14 +136,60 @@ test("a row holding part of its protein draws the domain on the row's own residu
   ])
 })
 
-test('a row holding part of its protein without saying which draws no domain, and is counted', async () => {
+const PROTEIN = Array.from(
+  { length: 100 },
+  (_, i) => 'ACDEFGHIKLMNPQRSTVWY'[((i * i + 3 * i) % 97) % 20],
+).join('')
+
+function rowsOf(
+  row: string,
+  extra: Record<string, Record<string, string>> = {},
+) {
   vi.mocked(fetchProteinDomains).mockResolvedValue({
-    byAccession: new Map([['P1', { matches: [MATCH], length: 500 }]]),
+    byAccession: new Map([
+      ['P1', { matches: [MATCH], sequence: PROTEIN }],
+      ['P2', { matches: [MATCH], sequence: PROTEIN }],
+    ]),
     failure: undefined,
   })
-  const self = model({ hit: { Accession: 'P1' } })
-  expect(await loadProteinDomains(self)).toMatch(
-    /^Protein domains are left off 1 row\(s\) that hold part of their protein/,
+  return {
+    ...model({ hit: { Accession: 'P1' }, ...extra }),
+    rowSequence: (name: string) => (name === 'hit' ? row : undefined),
+  }
+}
+
+// a search saved before its row data said which part each row holds
+test.each([
+  ['the start of its protein', PROTEIN.slice(0, 95), [5, 40]],
+  ['the middle of it', PROTEIN.slice(10, 60), [1, 30]],
+  ['all of it and a stop', `${PROTEIN}*`, [5, 40]],
+  [
+    'all of it, in lower case and with gaps',
+    `--${PROTEIN.toLowerCase()}-`,
+    [5, 40],
+  ],
+  ['all of it with a substitution', `W${PROTEIN.slice(1)}`, [5, 40]],
+])(
+  'a row holding %s is placed by its residues',
+  async (_, row, [start, end]) => {
+    const self = rowsOf(row)
+    expect(await loadProteinDomains(self)).toBeUndefined()
+    expect(self.setAnnotations.mock.calls[0]![0]).toMatchObject([
+      { start, end },
+    ])
+  },
+)
+
+test('a row that is no stretch of its protein draws no domain, and is counted', async () => {
+  const self = rowsOf(`${PROTEIN.slice(0, 20)}${PROTEIN.slice(40)}`)
+  expect(await loadProteinDomains(self)).toBe(
+    'Protein domains are left off 1 row(s) whose residues are not one stretch of the protein their Accession names',
   )
   expect(self.setAnnotations).not.toHaveBeenCalled()
+})
+
+test('row data for a row the alignment does not have is not counted', async () => {
+  const self = rowsOf(PROTEIN, { absent: { Accession: 'P2' } })
+  expect(await loadProteinDomains(self)).toBeUndefined()
+  expect(self.setAnnotations.mock.calls[0]![0]).toHaveLength(1)
 })

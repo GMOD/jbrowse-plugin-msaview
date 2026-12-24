@@ -87,8 +87,8 @@ function parseFeature(featureXml: string): DomainMatch | undefined {
 
 export interface ProteinDomains {
   matches: DomainMatch[]
-  /** residues in the protein the matches are numbered on */
-  length?: number
+  /** the protein the matches are numbered on */
+  sequence?: string
 }
 
 /**
@@ -113,13 +113,13 @@ export function parseCddDomains(xml: string): Map<string, ProteinDomains> {
       }
     }
 
-    const length = Number(field(seqXml, 'GBSeq_length')) || undefined
+    const sequence = field(seqXml, 'GBSeq_sequence')?.toUpperCase()
     for (const acc of [
       field(seqXml, 'GBSeq_accession-version'),
       field(seqXml, 'GBSeq_primary-accession'),
     ]) {
       if (acc) {
-        byAccession.set(acc, { matches, length })
+        byAccession.set(acc, { matches, sequence })
       }
     }
   }

@@ -15,7 +15,7 @@ const navToLocations = vi.fn(async () => {})
 const connectedView = (displayedRefName: string) => ({
   id: 'lgv1',
   type: 'LinearGenomeView',
-  assemblyNames: ['hg38'],
+  assemblyNames: ['hg38'] as string[],
   displayedRegions: [{ refName: displayedRefName, start: 0, end: 1000 }],
   centerAt: (coord: number, refName: string) => {
     centerAtCalls.push([coord, refName])
@@ -41,11 +41,16 @@ function clickColumn({
   displayed,
   refName,
 }: {
-  displayed: string
+  displayed: string | (typeof session)['views'][number]
   refName: string
 }) {
   centerAtCalls.length = 0
-  session = { ...session, views: [connectedView(displayed)] }
+  session = {
+    ...session,
+    views: [
+      typeof displayed === 'string' ? connectedView(displayed) : displayed,
+    ],
+  }
   const model = stateModelFactory().create({
     type: 'MsaView',
     id: 'msaview1',
@@ -69,6 +74,17 @@ describe('clicking an alignment column recenters the connected view', () => {
     expect(clickColumn({ displayed: 'chr1', refName: 'chr1' })).toEqual([
       [503, 'chr1'],
     ])
+  })
+
+  test('not at all while the view shows nothing', () => {
+    navToLocations.mockClear()
+    const empty = {
+      ...connectedView('1'),
+      assemblyNames: [],
+      displayedRegions: [],
+    }
+    expect(clickColumn({ displayed: empty, refName: 'chr1' })).toEqual([])
+    expect(navToLocations).not.toHaveBeenCalled()
   })
 
   test('on the chromosome of the codon when the view displays another, at the zoom it has', () => {

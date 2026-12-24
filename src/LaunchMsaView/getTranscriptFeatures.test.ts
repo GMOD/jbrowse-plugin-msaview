@@ -91,6 +91,36 @@ describe('getTranscriptFeatures', () => {
       feature('CDS', [], { id, start, end, phase: 0 })
     const gene = feature('gene', [row('a', 0, 30), row('b', 60, 90)])
     expect(getTranscriptFeatures(gene)).toEqual([gene])
+    // a ribosomal slip, and a row listed twice
+    for (const rows of [
+      [row('a', 0, 31), row('b', 30, 90)],
+      [row('a', 0, 30), row('b', 0, 30), row('c', 60, 90)],
+    ]) {
+      const mrna = feature('mRNA', rows)
+      expect(getTranscriptFeatures(mrna)).toEqual([mrna])
+    }
+  })
+
+  // the GFF3 specification's own example, EDEN.3
+  it('offers both proteins of an mRNA translated from two starts', () => {
+    const row = (id: string, start: number, end: number) =>
+      feature('CDS', [], { id, start, end, phase: 0 })
+    const mrna = feature('mRNA', [
+      row('cds00003', 3300, 3902),
+      row('cds00003', 4999, 5500),
+      row('cds00004', 3390, 3902),
+      row('cds00004', 4999, 5500),
+    ])
+    expect(
+      getTranscriptFeatures(mrna).map(t => getTranscriptLength(t).len),
+    ).toEqual([367, 337])
+  })
+
+  it('reads a protein_id of two values as one', () => {
+    const row = (start: number, end: number) =>
+      feature('CDS', [], { start, end, phase: 0, protein_id: ['a', 'b'] })
+    const mrna = feature('mRNA', [row(0, 30), row(60, 90)])
+    expect(getTranscriptFeatures(mrna)).toEqual([mrna])
   })
 })
 

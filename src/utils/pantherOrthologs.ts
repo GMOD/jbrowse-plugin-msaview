@@ -353,7 +353,7 @@ export async function fetchPantherOrthologs({
   // one is enough: the query makes the second row
   if (picks.length === 0) {
     throw new Error(
-      `No PANTHER orthologs found for ${match.matched}, so there is nothing to align`,
+      `No PANTHER orthologs found for ${match.matched}${targets ? ' in the species asked for' : ''}, so there is nothing to align`,
     )
   }
 

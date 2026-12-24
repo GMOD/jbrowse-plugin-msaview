@@ -14,15 +14,25 @@ describe('useQueryRowName', () => {
     expect(result.current.querySeqOffset).toBe(5)
   })
 
-  // the offset was measured against the detected row; another row is a row the
-  // user vouched for, and nothing here knows where in the protein it sits
-  test('a row the user picks instead is taken at face value', () => {
+  test('a row the user picks instead is placed by its own residues', () => {
+    const msa = `${trimmed}>copy\n${protein}\n>shorter\n${protein.slice(8, 45)}\n`
+    const { result } = renderHook(() => useQueryRowName(msa, protein))
+    expect(result.current.querySeqName).toBe('copy')
+    act(() => {
+      result.current.setQuerySeqName('shorter')
+    })
+    expect(result.current.querySeqOffset).toBe(8)
+    expect(result.current.rowMatch?.name).toBe('shorter')
+  })
+
+  test('a row the user picks that does not match is taken at face value', () => {
     const { result } = renderHook(() => useQueryRowName(trimmed, protein))
     act(() => {
       result.current.setQuerySeqName('other')
     })
     expect(result.current.querySeqName).toBe('other')
     expect(result.current.querySeqOffset).toBe(0)
+    expect(result.current.rowMatch).toBeUndefined()
   })
 
   // the pick outlived the alignment it was made in, and the launch then named

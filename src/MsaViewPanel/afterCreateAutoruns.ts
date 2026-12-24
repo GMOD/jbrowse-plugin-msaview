@@ -37,7 +37,7 @@ const RELAUNCHABLE = ' Retry runs the original search again and rebuilds it.'
 const START_OVER = ' Relaunch it from the gene to rebuild it.'
 
 const NEVER_STORED_MESSAGE =
-  "This view's alignment was too large for the session and could not be saved to browser storage, so it was lost when the view was reopened."
+  "This view's alignment was too large to keep in the session and is not in browser storage, so it was lost when the view was reopened."
 
 const UNREADABLE_MESSAGE =
   "This view's alignment could not be read from browser storage."
