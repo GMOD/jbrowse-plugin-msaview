@@ -52,6 +52,10 @@ interface UniProtEntry {
     commonName?: string
     taxonId?: number
   }
+  genes?: {
+    geneName?: { value?: string }
+    orderedLocusNames?: { value?: string }[]
+  }[]
   proteinDescription?: {
     recommendedName?: { fullName?: { value?: string } }
     submissionNames?: { fullName?: { value?: string } }[]
@@ -67,11 +71,13 @@ export interface UnirefMember {
   scientificName: string
   commonName?: string
   title?: string
+  /** the gene's own names, not the synonyms a search also matches */
+  geneNames: string[]
   sequence: string
 }
 
 const ENTRY_FIELDS =
-  'accession,id,reviewed,organism_name,organism_id,protein_name,sequence'
+  'accession,id,reviewed,gene_names,organism_name,organism_id,protein_name,sequence'
 
 export function parseEntry(entry: UniProtEntry): UnirefMember | undefined {
   const { primaryAccession, uniProtkbId, organism, sequence } = entry
@@ -88,6 +94,9 @@ export function parseEntry(entry: UniProtEntry): UnirefMember | undefined {
     title:
       entry.proteinDescription?.recommendedName?.fullName?.value ??
       entry.proteinDescription?.submissionNames?.[0]?.fullName?.value,
+    geneNames: (entry.genes ?? []).flatMap(({ geneName, orderedLocusNames }) =>
+      [geneName, ...(orderedLocusNames ?? [])].flatMap(n => n?.value ?? []),
+    ),
     sequence: sequence.value,
   }
 }
@@ -112,9 +121,25 @@ function rank(a: UnirefMember, b: UnirefMember) {
 }
 
 /**
+ * An entry of the gene `symbol` names outranks one that lists it as a synonym,
+ * which `gene_exact` matches alike: `ACAT1` in human is also SOAT1's, whose
+ * protein is the longer. Case decides before a case-blind match, as in
+ * pickBySymbol.
+ */
+function geneNameRank(symbol: string, { geneNames }: UnirefMember) {
+  const lower = symbol.toLowerCase()
+  return geneNames.includes(symbol)
+    ? 0
+    : geneNames.some(n => n.toLowerCase() === lower)
+      ? 1
+      : 2
+}
+
+/**
  * The query as UniProt knows it. A candidate that already is a UniProt
  * accession is fetched directly; a gene symbol is searched in the query
- * organism, reviewed entries first.
+ * organism, entries of the gene itself first, then reviewed ones. `taxId` 0 is
+ * a caller with an accession and no organism.
  */
 export async function resolveUniProtEntry(
   candidates: string[],
@@ -127,7 +152,8 @@ export async function resolveUniProtEntry(
       continue
     }
     // gene symbols fit the accession grammar too -- P2RY12, B3GAT1 -- and
-    // UniProt answers those with an error, so a miss goes on to the gene search
+    // UniProt answers those with an error or, for human B4GAT1, with a fruit
+    // fly's protein, so a miss or another organism's goes on to the gene search
     if (UNIPROT_ACCESSION.test(candidate)) {
       try {
         const entry = parseEntry(
@@ -136,7 +162,7 @@ export async function resolveUniProtEntry(
             { signal },
           ),
         )
-        if (entry) {
+        if (entry && (taxId === 0 || entry.taxId === taxId)) {
           return entry
         }
       } catch (e) {
@@ -153,7 +179,10 @@ export async function resolveUniProtEntry(
       `${UNIPROT}/uniprotkb/search?query=${encodeURIComponent(query)}&fields=${ENTRY_FIELDS}&size=25`,
       { signal },
     )
-    const [best] = parseEntries(json).sort(rank)
+    const [best] = parseEntries(json).sort(
+      (a, b) =>
+        geneNameRank(candidate, a) - geneNameRank(candidate, b) || rank(a, b),
+    )
     if (best) {
       return best
     }

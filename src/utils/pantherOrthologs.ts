@@ -122,7 +122,9 @@ function parseGeneRef(ref: string | undefined): PantherGene | undefined {
 
 /**
  * `matchortho` -> the query gene (PANTHER names it in every row) and one hit
- * per target gene. An unknown gene comes back under `unmapped_ids`; a gene with
+ * per target gene. A name two genes answer to, as IMP3 is IGF2BP3's synonym,
+ * brings back both genes' orthologs, the gene of that symbol first, and only
+ * the first gene's are kept. An unknown gene comes back under `unmapped_ids`; a gene with
  * no ortholog in the target set comes back as a bare `{ id }`.
  */
 export function parseMatches(json: MatchResponse): {
@@ -136,9 +138,14 @@ export function parseMatches(json: MatchResponse): {
   const hits: PantherHit[] = []
   let query: PantherGene | undefined
   for (const row of rows) {
-    query ??= parseGeneRef(row.gene)
+    const gene = parseGeneRef(row.gene)
+    query ??= gene
     const target = parseGeneRef(row.target_gene)
-    if (target && (row.ortholog === 'LDO' || row.ortholog === 'O')) {
+    if (
+      target &&
+      gene?.accession === query?.accession &&
+      (row.ortholog === 'LDO' || row.ortholog === 'O')
+    ) {
       hits.push({
         ...target,
         symbol:
@@ -343,9 +350,10 @@ export async function fetchPantherOrthologs({
       targets ? rank.get(a.genome.taxId)! - rank.get(b.genome.taxId)! : 0,
     )
     .slice(0, limit)
-  if (picks.length < 2) {
+  // one is enough: the query makes the second row
+  if (picks.length === 0) {
     throw new Error(
-      `Only ${picks.length} PANTHER ortholog(s) found for ${match.matched} — not enough to align`,
+      `No PANTHER orthologs found for ${match.matched}, so there is nothing to align`,
     )
   }
 
@@ -381,7 +389,7 @@ export async function fetchPantherOrthologs({
         ]
       : []
   })
-  if (described.length < 2) {
+  if (described.length === 0) {
     throw new Error('Could not fetch protein sequences for the orthologs')
   }
   const labels = dedupeLabels(described.map(d => d.name))

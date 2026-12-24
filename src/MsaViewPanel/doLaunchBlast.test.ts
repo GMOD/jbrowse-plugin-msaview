@@ -141,6 +141,7 @@ test('a UniProt accession supplies the query and names its row', async () => {
     reviewed: true,
     taxId: 9606,
     scientificName: 'Homo sapiens',
+    geneNames: ['TP53'],
     sequence: 'MEEPQ',
   })
   phmmer.mockResolvedValue({

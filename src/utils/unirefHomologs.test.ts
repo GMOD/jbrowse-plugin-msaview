@@ -231,3 +231,69 @@ test('a C. elegans sequence name is searched whole, since T05G5 is another gene'
   )
   expect(decodeURIComponent(calls[0]!)).toContain('gene_exact:"T05G5.3"')
 })
+
+const swissProt = { entryType: 'UniProtKB reviewed (Swiss-Prot)' }
+
+// gene_exact matches synonyms too, and SOAT1's 550 residues outranked ACAT1's 427
+test("a gene's own entry outranks a longer one that lists the symbol as a synonym", async () => {
+  const calls = stubFetch([
+    {
+      body: {
+        results: [
+          entry('P35610', 9606, {
+            ...swissProt,
+            genes: [{ geneName: { value: 'SOAT1' } }],
+            sequence: { value: 'M'.repeat(550) },
+          }),
+          entry('P24752', 9606, {
+            ...swissProt,
+            genes: [{ geneName: { value: 'ACAT1' } }],
+            sequence: { value: 'M'.repeat(427) },
+          }),
+        ],
+      },
+    },
+  ])
+  expect((await resolveUniProtEntry(['ACAT1'], 9606))?.accession).toBe('P24752')
+  expect(calls[0]).toContain('gene_names')
+})
+
+test('an alias no entry is named by still resolves', async () => {
+  stubFetch([
+    {
+      body: {
+        results: [
+          entry('Q1', 9606),
+          entry('P04637', 9606, {
+            ...swissProt,
+            genes: [{ geneName: { value: 'TP53' } }],
+          }),
+        ],
+      },
+    },
+  ])
+  expect((await resolveUniProtEntry(['p53'], 9606))?.accession).toBe('P04637')
+})
+
+// B4GAT1 is a human gene and a Drosophila persimilis accession
+test("a gene symbol that is another organism's accession resolves by gene search", async () => {
+  const stub = () => {
+    vi.stubGlobal('fetch', (url: string) =>
+      Promise.resolve(
+        new Response(
+          JSON.stringify(
+            url.includes('/uniprotkb/search')
+              ? { results: [entry('O43505', 9606)] }
+              : entry('B4GAT1', 7234),
+          ),
+        ),
+      ),
+    )
+  }
+  stub()
+  expect((await resolveUniProtEntry(['B4GAT1'], 9606))?.accession).toBe(
+    'O43505',
+  )
+  // a caller with an accession and no organism takes it as it is
+  expect((await resolveUniProtEntry(['B4GAT1'], 0))?.accession).toBe('B4GAT1')
+})

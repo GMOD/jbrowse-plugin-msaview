@@ -56,6 +56,30 @@ describe('parseMatches', () => {
     })
   })
 
+  // IMP3 is also IGF2BP3's synonym, and PANTHER answers for both genes
+  test('keeps the orthologs of one gene where the name answers to two', () => {
+    const row = (gene: string, target: string, symbol: string) => ({
+      id: 'IMP3',
+      ortholog: 'LDO',
+      gene: `HUMAN|HGNC=1|UniProtKB=${gene}`,
+      target_gene: target,
+      target_gene_symbol: symbol,
+    })
+    const { query, hits } = parseMatches({
+      search: {
+        mapping: {
+          mapped: [
+            row('Q9NV31', 'MOUSE|MGI=1|UniProtKB=Q921Y2', 'Imp3'),
+            row('O00425', 'MOUSE|MGI=2|UniProtKB=Q9CPN8', 'Igf2bp3'),
+            row('O00425', 'RAT|RGD=1|UniProtKB=A0A0G2K0Y2', 'Igf2bp3'),
+          ],
+        },
+      },
+    })
+    expect(query?.accession).toBe('Q9NV31')
+    expect(hits.map(h => h.symbol)).toEqual(['Imp3'])
+  })
+
   test('an unknown gene is unmapped, not empty', () => {
     const { unmapped, hits } = parseMatches(fixture('panther-unmapped'))
     expect(unmapped).toBe(true)
@@ -289,7 +313,7 @@ describe('fetchPantherOrthologs', () => {
     expect(seen.some(u => u.includes('uniprot'))).toBe(false)
   })
 
-  test('a known gene with too few orthologs says so', async () => {
+  test('a known gene with no orthologs says so', async () => {
     stubFetch(fixture('panther-empty'))
     await expect(
       fetchPantherOrthologs({
@@ -297,6 +321,6 @@ describe('fetchPantherOrthologs', () => {
         taxId: 7227,
         onProgress: () => {},
       }),
-    ).rejects.toThrow(/Only 0 PANTHER ortholog/)
+    ).rejects.toThrow(/No PANTHER orthologs found for Antp/)
   })
 })

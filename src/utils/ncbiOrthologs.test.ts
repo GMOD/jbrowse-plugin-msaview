@@ -260,10 +260,66 @@ test('resolveGeneId takes a bare number only when no name resolves', async () =>
     geneId: '7157',
     matched: 'TP53',
   })
-  expect(await resolveGeneId(['12345', 'nonesuch'], 9606)).toEqual({
+  vi.unstubAllGlobals()
+})
+
+// NCBI's gene 12345 is mouse Capzb
+test("resolveGeneId takes a bare number only as a gene of the query's own taxon", async () => {
+  vi.stubGlobal('fetch', (url: string) =>
+    Promise.resolve(
+      new Response(
+        JSON.stringify(
+          url.endsWith('/gene/id/12345')
+            ? { reports: [{ gene: { gene_id: '12345', tax_id: '10090' } }] }
+            : {},
+        ),
+      ),
+    ),
+  )
+  expect(await resolveGeneId(['12345', 'nonesuch'], 4577)).toBeUndefined()
+  expect(await resolveGeneId(['12345', 'nonesuch'], 10090)).toEqual({
     geneId: '12345',
     matched: '12345',
   })
+  vi.unstubAllGlobals()
+})
+
+test('one species is enough to align against the query', async () => {
+  vi.stubGlobal('fetch', (url: string) =>
+    Promise.resolve(
+      new Response(
+        url.includes('/orthologs')
+          ? JSON.stringify({
+              reports: [
+                {
+                  gene: { gene_id: '1', tax_id: '10090', common_name: 'mouse' },
+                },
+                { gene: { gene_id: '2', tax_id: '10116', common_name: 'rat' } },
+              ],
+            })
+          : url.includes('product_report')
+            ? JSON.stringify({
+                reports: [
+                  {
+                    product: {
+                      gene_id: '1',
+                      transcripts: [{ protein: { accession_version: 'NP_1' } }],
+                    },
+                  },
+                ],
+              })
+            : '>NP_1\nMK\n',
+      ),
+    ),
+  )
+  const find = (taxa: number[]) =>
+    fetchOrthologRows({
+      geneId: '7157',
+      taxa: new Set(taxa),
+      onProgress: () => {},
+    })
+  expect((await find([10090])).rows.map(r => r.protein)).toEqual(['NP_1'])
+  await expect(find([7955])).rejects.toThrow('No orthologs found')
   vi.unstubAllGlobals()
 })
 
