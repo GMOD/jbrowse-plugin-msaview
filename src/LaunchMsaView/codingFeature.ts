@@ -38,20 +38,23 @@ function transcriptOfRows(rows: readonly Feature[]) {
 /** bases a ribosome slips back over, which one protein's rows then share */
 const SLIP = 2
 
-/** Whether two rows cannot be one protein's: they share bases, and are neither
- * a ribosomal slip apart nor one row listed twice */
-function clash(a: Feature, b: Feature) {
-  const start = Math.max(a.get('start'), b.get('start'))
-  const end = Math.min(a.get('end'), b.get('end'))
-  const same =
-    a.get('start') === b.get('start') && a.get('end') === b.get('end')
-  return end - start > SLIP && !same
+/** bases two rows share, none or fewer where they are apart */
+function shared(a: Feature, b: Feature) {
+  return (
+    Math.min(a.get('end'), b.get('end')) -
+    Math.max(a.get('start'), b.get('start'))
+  )
+}
+
+function sameSpan(a: Feature, b: Feature) {
+  return a.get('start') === b.get('start') && a.get('end') === b.get('end')
 }
 
 /**
  * CDS rows by the protein they code for. A `protein_id` says which; without
- * one an ID does, but only where rows of two IDs clash: some files give every
- * exon's row an ID of its own.
+ * one an ID does, but only where rows of two IDs overlap, as no protein's own
+ * exons do: some files give every exon's row an ID of its own. In such a file,
+ * where no ID has two rows, a slip or a row listed twice is an overlap too.
  */
 function rowsByProtein(rows: readonly Feature[]) {
   const by = (attribute: string) => {
@@ -67,6 +70,9 @@ function rowsByProtein(rows: readonly Feature[]) {
     return by('protein_id')
   }
   const groups = by('id')
+  const idPerRow = groups.every(g => g.length === 1)
+  const clash = (x: Feature, y: Feature) =>
+    idPerRow ? shared(x, y) > SLIP && !sameSpan(x, y) : shared(x, y) > 0
   const apart = groups.every((a, i) =>
     groups.slice(i + 1).every(b => !a.some(x => b.some(y => clash(x, y)))),
   )

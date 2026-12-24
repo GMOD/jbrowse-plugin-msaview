@@ -116,6 +116,29 @@ describe('getTranscriptFeatures', () => {
     ).toEqual([367, 337])
   })
 
+  // an ID with several rows is a protein's, so an exon two share is not one row
+  // listed twice, nor a shared base a slip
+  it('keeps isoforms apart that share whole exons, or a base', () => {
+    const row = (id: string, start: number, end: number) =>
+      feature('CDS', [], { id, start, end, phase: 0 })
+    const lengths = (rows: SimpleFeature[]) =>
+      getTranscriptFeatures(feature('gene', rows)).map(
+        t => getTranscriptLength(t).len,
+      )
+    expect(
+      lengths([
+        row('a', 0, 90),
+        row('a', 200, 290),
+        row('a', 400, 490),
+        row('b', 0, 90),
+        row('b', 400, 490),
+      ]),
+    ).toEqual([90, 60])
+    expect(
+      lengths([row('a', 0, 30), row('a', 60, 91), row('b', 90, 180)]),
+    ).toEqual([20, 30])
+  })
+
   it('reads a protein_id of two values as one', () => {
     const row = (start: number, end: number) =>
       feature('CDS', [], { start, end, phase: 0, protein_id: ['a', 'b'] })

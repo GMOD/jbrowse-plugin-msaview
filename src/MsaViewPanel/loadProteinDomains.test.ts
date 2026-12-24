@@ -180,6 +180,21 @@ test.each([
   },
 )
 
+// polyubiquitin's repeats are one sequence, and so carry one domain
+test('a row its protein repeats is placed at the first', async () => {
+  vi.mocked(fetchProteinDomains).mockResolvedValue({
+    byAccession: new Map([
+      ['P1', { matches: [MATCH], sequence: PROTEIN.repeat(3) }],
+    ]),
+    failure: undefined,
+  })
+  const self = model({ hit: { Accession: 'P1' } }, PROTEIN)
+  expect(await loadProteinDomains(self)).toBeUndefined()
+  expect(self.setAnnotations.mock.calls[0]![0]).toMatchObject([
+    { start: 5, end: 40 },
+  ])
+})
+
 test('a row that is no stretch of its protein draws no domain, and is counted', async () => {
   const self = rowsOf(`${PROTEIN.slice(0, 20)}${PROTEIN.slice(40)}`)
   expect(await loadProteinDomains(self)).toBe(

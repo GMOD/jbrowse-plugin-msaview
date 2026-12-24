@@ -15,6 +15,7 @@ test('a version may be missing from either side, and differ on an accession', ()
     ['transcript:ENST00000269305.4', 'transcript:ENST00000269305.9'],
     ['MGP_C57BL6NJ_T0012345.1', 'MGP_C57BL6NJ_T0012345.2'],
     ['QHD43415.1', 'QHD43415.2'],
+    ['OTTHUMT00000123456.1', 'OTTHUMT00000123456.2'],
     ['Q9H2X6.2', 'Q9H2X6.3'],
   ] as const) {
     expect(transcriptIdMatches([a], b)).toBe(true)
@@ -40,6 +41,13 @@ test('the id asked for wins over another version listed before it', () => {
   const find = (id: string) => findByTranscriptId(items, item => [item], id)
   expect(find('NM_1234567.2')).toBe('NM_1234567.2')
   expect(find('NM_1234567.3')).toBe('NM_1234567.1')
+  expect(
+    findByTranscriptId(
+      ['NM_1234567.1', 'NM_1234567'],
+      item => [item],
+      'NM_1234567.3',
+    ),
+  ).toBe('NM_1234567')
   expect(find('AT1G01010.2')).toBe('AT1G01010.2')
   expect(find('AT1G01010.3')).toBeUndefined()
 })

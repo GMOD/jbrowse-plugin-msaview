@@ -269,6 +269,12 @@ export default function LaunchMsaViewExtensionPointF(
         for (const notice of notices) {
           view.addWarning(notice)
         }
+        const asked = named.querySeqName ?? named.query
+        if (init.querySeqName !== asked) {
+          view.addWarning(
+            `The query row is named ${init.querySeqName}, since a search's row names have no spaces: write that wherever the launch names ${asked}`,
+          )
+        }
         for (const { from, to } of view.liftedSpellings) {
           view.addWarning(
             `${from} is react-msaview's earlier spelling of ${to}, which the view read: docs/launching.md lists the current parameters`,

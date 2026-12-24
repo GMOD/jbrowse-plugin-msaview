@@ -194,44 +194,30 @@ function scoreRow(
 }
 
 /**
- * A trimmed row with a substitution, which neither contains the query nor lines
- * up with it from the first residue.
+ * A row with substitutions that `scoreRow` leaves: one trimmed at its start,
+ * placed by the residues it shares, or one that starts where the protein does
+ * and is under half of it, or over twice as long. Without a substitution the
+ * latter is a fragment still being pasted.
  */
-function scoreShifted(
+function scoreLoosely(
   parsed: { getRow: (name: string) => string },
   name: string,
   query: string,
 ): QueryRowMatch | undefined {
   const row = normalize(getUngappedSequence(parsed.getRow(name)))
-  return similarAt(name, row, query, bestShift(row, query))
+  const placed = similarAt(name, row, query, bestShift(row, query))
+  const start = similarAt(name, row, query, 0, SHARED_START)
+  return start && start.identity < 1 && start.identity > (placed?.identity ?? 0)
+    ? start
+    : placed
 }
-
-/** A row that starts where the protein does and is under half of it, or over
- * twice as long */
-function scoreStart(
-  parsed: { getRow: (name: string) => string },
-  name: string,
-  query: string,
-): QueryRowMatch | undefined {
-  const row = normalize(getUngappedSequence(parsed.getRow(name)))
-  return similarAt(name, row, query, 0, SHARED_START)
-}
-
-/** surest first: a later one is asked only where no row passes those before */
-const scorers = [scoreRow, scoreShifted, scoreStart]
 
 function matchRow(
   parsed: { getRow: (name: string) => string },
   name: string,
   query: string,
 ) {
-  for (const score of scorers) {
-    const match = score(parsed, name, query)
-    if (match) {
-      return match
-    }
-  }
-  return undefined
+  return scoreRow(parsed, name, query) ?? scoreLoosely(parsed, name, query)
 }
 
 const qualityOrder: MatchQuality[] = ['exact', 'partial', 'similar']
@@ -259,7 +245,7 @@ function bestMatch(
           b.identity - a.identity ||
           Number(b.name === preferredName) - Number(a.name === preferredName),
       )[0]
-  const found = best(scoreRow) ?? best(scoreShifted) ?? best(scoreStart)
+  const found = best(scoreRow) ?? best(scoreLoosely)
   const own =
     found?.quality === 'similar' &&
     preferredName !== undefined &&

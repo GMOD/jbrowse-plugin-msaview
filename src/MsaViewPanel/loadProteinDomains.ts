@@ -16,9 +16,10 @@ interface DomainModel {
 
 /**
  * The residue of its protein a row starts at, 1-based: what its row data says,
- * else the one place in the protein its residues are found, which is all that
- * places a row of a search saved before the row data said it. A row as long as
- * the protein is the protein with substitutions. Undefined for any other.
+ * else where in the protein its residues are found, which is all that places a
+ * row of a search saved before the row data said it; the first place, where the
+ * protein repeats them. A row as long as the protein is the protein with
+ * substitutions. Undefined for any other.
  */
 function rowStart(
   region: string | undefined,
@@ -33,7 +34,7 @@ function rowStart(
     return 1
   }
   const at = protein.indexOf(row)
-  return at !== -1 && at === protein.lastIndexOf(row) ? at + 1 : undefined
+  return at === -1 ? undefined : at + 1
 }
 
 /**

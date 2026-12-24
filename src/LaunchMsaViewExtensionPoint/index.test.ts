@@ -149,6 +149,10 @@ test("a search's query row is named without spaces", async () => {
   const searched = await launch({ query: 'Homo sapiens', blastParams })
   expect(searched.init).toMatchObject({ querySeqName: 'Homo_sapiens' })
   expect(searched.relativeTo).toBe('Homo_sapiens')
+  const view = await launchedView({ query: 'Homo sapiens', blastParams })
+  expect(view.notices).toContainEqual(
+    expect.stringMatching(/^The query row is named Homo_sapiens/),
+  )
   const loaded = await launch({
     query: 'Homo sapiens',
     msa: 'https://example.com/p53.afa',

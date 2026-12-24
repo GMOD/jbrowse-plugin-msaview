@@ -158,10 +158,20 @@ describe('a row that is a small part of the protein, or much more than it', () =
     }
   })
 
-  test('does not match on a few residues', () => {
-    expect(
-      findQueryRow(`>t\n${substituted(long.slice(0, 25))}\n`, long).match,
-    ).toBeUndefined()
+  test('does not match on a few residues, or while it is still being pasted', () => {
+    for (const row of [substituted(long.slice(0, 25)), long.slice(0, 40)]) {
+      expect(findQueryRow(`>t\n${row}\n`, long).match).toBeUndefined()
+    }
+  })
+
+  test('wins over a trimmed row that is less like the protein', () => {
+    const far = long.slice(30).replaceAll(/(.{14})./g, '$1G')
+    const msa = `>chimp\n${far}\n>human\n${substituted(long.slice(0, 45))}\n`
+    expect(findQueryRow(`>chimp\n${far}\n`, long).match?.offset).toBe(30)
+    expect(findQueryRow(msa, long).match).toMatchObject({
+      name: 'human',
+      offset: 0,
+    })
   })
 })
 

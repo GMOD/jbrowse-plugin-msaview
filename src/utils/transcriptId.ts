@@ -2,8 +2,8 @@
 // it may be an isoform (`AT1G01010.2`, `Smp_131110.2`) or part of another gene's
 // name (`Y74C9A.3`)
 const ACCESSIONS = [
-  // Ensembl, and its mouse strains
-  String.raw`ENS[A-Z]*\d{11}(?:_PAR_Y)?`,
+  // Ensembl, its mouse strains, and Havana
+  String.raw`(?:ENS|OTT)[A-Z]*\d{11}(?:_PAR_Y)?`,
   String.raw`MGP_[A-Za-z0-9]+_[A-Z]\d{7}`,
   // RefSeq
   String.raw`[A-Z]{2}_\d{6,}`,
@@ -25,44 +25,56 @@ function splitVersion(id: string) {
   return { base, version }
 }
 
+/** How nearly two ids name one transcript, nearest first */
+const SAME_ID = 0
+const NO_VERSION = 1
+export const OTHER_VERSION = 2
+
 /**
- * Whether two ids name one transcript: the same id, or the same but for a
- * version, which one side may lack or, on an accession, may differ.
+ * How two ids name one transcript: the same id, the same but for a version one
+ * side lacks, or on an accession the same but for a version that differs.
+ * Undefined for two transcripts.
  */
-function sameTranscript(a: string, b: string) {
+function nearness(a: string, b: string) {
   const left = splitVersion(a)
   const right = splitVersion(b)
-  return (
-    a === b ||
-    (left.base === right.base &&
-      (left.version === undefined ||
-        right.version === undefined ||
-        VERSIONED.test(left.base)))
-  )
+  return a === b
+    ? SAME_ID
+    : left.base !== right.base
+      ? undefined
+      : left.version === undefined || right.version === undefined
+        ? NO_VERSION
+        : VERSIONED.test(left.base)
+          ? OTHER_VERSION
+          : undefined
+}
+
+/** the nearest of a transcript's ids to `id`, undefined when none names it */
+export function idNearness(candidates: unknown[], id: string) {
+  const found = candidates
+    .map(c => (typeof c === 'string' ? nearness(c, id) : undefined))
+    .filter(n => n !== undefined)
+  return found.length > 0 ? Math.min(...found) : undefined
 }
 
 /** whether one of a transcript's ids names `id`, a version on either side optional */
 export function transcriptIdMatches(candidates: unknown[], id: string) {
-  return candidates.some(c => typeof c === 'string' && sameTranscript(c, id))
+  return idNearness(candidates, id) !== undefined
 }
 
-/** The item one of whose ids is `id`, version and all. */
-export function findExactId<T>(
-  items: readonly T[],
-  idsOf: (item: T) => unknown[],
-  id: string,
-) {
-  return items.find(item => idsOf(item).includes(id))
-}
-
-/** The item one of whose ids is `id`, else one that is another version of it. */
+/** The item one of whose ids is nearest to `id`: that very id, else one without
+ * the version, else another version of it. */
 export function findByTranscriptId<T>(
   items: readonly T[],
   idsOf: (item: T) => unknown[],
   id: string,
 ) {
-  return (
-    findExactId(items, idsOf, id) ??
-    items.find(item => transcriptIdMatches(idsOf(item), id))
-  )
+  let best: { item: T; distance: number } | undefined
+  for (const item of items) {
+    const distance = idNearness(idsOf(item), id)
+    if (distance !== undefined && (!best || distance < best.distance)) {
+      best = { item, distance }
+    }
+  }
+  return best?.item
 }
