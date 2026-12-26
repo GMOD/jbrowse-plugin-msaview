@@ -79,7 +79,7 @@ the same name there.
 ### ColumnTrackShorthand
 
 - `name` (required): `string`
-- `values`: `string | number[]`
+- `values`: `string | (null | number)[]`
 - `arcs`: `ArcSpec[]`
 - `features`: `SpanSpec[]`
 - `encoding`: `ColumnTrackEncoding`

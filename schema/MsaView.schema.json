@@ -1197,7 +1197,14 @@
             {
               "type": "array",
               "items": {
-                "type": "number"
+                "anyOf": [
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ]
               }
             }
           ]
