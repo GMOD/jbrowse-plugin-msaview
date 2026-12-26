@@ -1,3 +1,13 @@
+## [6.4.1](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.4.0...v6.4.1) (2026-12-26)
+
+### Bug Fixes
+
+- Settings in an alignment beside other views covers its right side, where it opened past the view's edge and the alignment went blank, through react-msaview 13.6.5 ([2d186b0](https://github.com/GMOD/jbrowse-plugin-msaview/commit/2d186b0301ab7d32fc0167a77eaf8965d068798f))
+
+### Other Changes
+
+- Show domains on the genome is listed, disabled with the reason, while the query row has no domains, where the item was missing for a predicted isoform NCBI annotates nothing on ([1da8115](https://github.com/GMOD/jbrowse-plugin-msaview/commit/1da8115341ac1f16e0034be0f30546ea4ac342c5))
+
 ## [6.4.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.3.1...v6.4.0) (2026-12-26)
 
 ### Other Changes
