@@ -1,3 +1,12 @@
+## [6.4.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.3.1...v6.4.0) (2026-12-26)
+
+### Other Changes
+
+- Update to react-msaview 13.6.4, where a column track has no value before its start ([7d2acbe](https://github.com/GMOD/jbrowse-plugin-msaview/commit/7d2acbeb64feeb08d6214e784e2bcbfe252cb5f4))
+- Restore a screenshot a test run rewrote ([d915c8e](https://github.com/GMOD/jbrowse-plugin-msaview/commit/d915c8e8c9218a1e3e69d577e0b7cc71ed698ae7))
+- Regenerate the schema for react-msaview 13.6.4, whose column values may be null ([d26c463](https://github.com/GMOD/jbrowse-plugin-msaview/commit/d26c463e75efb4913c190a947e065f4e6d5f10ad))
+- An alignment of proteins NCBI holds no record of, as most of UniProt's unreviewed ones are, opens without a warning that its domains failed to load; a mixed one warned each time it was reopened, when only those were left to ask for ([949cedd](https://github.com/GMOD/jbrowse-plugin-msaview/commit/949cedd47e852af67bd51f8fa50d6dc6ef956a7c))
+
 ## [6.3.1](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.3.0...v6.3.1) (2026-12-24)
 
 ### Other Changes
