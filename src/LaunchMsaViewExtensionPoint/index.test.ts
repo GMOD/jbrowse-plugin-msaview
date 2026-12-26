@@ -185,7 +185,7 @@ test('highlights, region and column tracks expand onto the query row', async () 
       name: 'ClinVar',
       mark: 'bar',
       row: 'Human',
-      values: [0, 0, 2, 1],
+      values: [null, null, 2, 1],
     },
   ])
 })
