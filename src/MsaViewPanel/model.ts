@@ -964,10 +964,14 @@ export default function stateModelFactory() {
                 self.setZoomToBaseLevel(!self.zoomToBaseLevel)
               },
             },
-            ...(self.connectedView && self.connectedDomains.features.length > 0
+            ...(self.connectedView
               ? [
                   {
                     label: 'Show domains on the genome',
+                    disabled: self.connectedDomains.features.length === 0,
+                    disabledHelpText: self.loadingDomains
+                      ? 'The domains are still loading'
+                      : `No domains are shown on ${self.querySeqName}, the row linked to the genome. NCBI may have none for a predicted isoform`,
                     onClick: () => {
                       self.showDomainsOnGenome()
                     },

@@ -178,7 +178,8 @@ one as no domains and leaves the structure grey.
 
 The view menu's **Show domains on the genome** adds `connectedDomains` to the
 connected genome view as a session `FeatureTrack` and shows it there. The menu
-offers it once the view is connected and the query row has domains.
+has it once the view is connected, disabled with the reason while the query row
+has no domains.
 
 - `FromConfigAdapter` holds one feature per entry, with one subfeature per
   region, so a domain spanning exons, or a site's scattered residues, draw as

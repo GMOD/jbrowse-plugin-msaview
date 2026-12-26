@@ -332,6 +332,20 @@ describe('domainsOnGenome', () => {
     expect(model.showLoading).toBe(true)
   })
 
+  test('the menu item says why it is disabled while the query row has none', () => {
+    const model = domainsAsked()
+    const item = () =>
+      model
+        .menuItems()
+        .find(i => 'label' in i && i.label === 'Show domains on the genome')
+    expect(item()).toMatchObject({ disabled: false })
+    model.setAnnotations([])
+    expect(item()).toMatchObject({
+      disabled: true,
+      disabledHelpText: expect.stringContaining('shown on QUERY'),
+    })
+  })
+
   test('does not hold it once that view has settled', () => {
     const model = domainsAsked()
     expect(model.domainsOnGenome).toBe(true)
