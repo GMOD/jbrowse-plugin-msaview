@@ -44,6 +44,32 @@ test('a failed batch keeps and caches the batches before it, and says why', asyn
   expect(getCachedDomains).toHaveBeenCalled()
 })
 
+test('a batch NCBI holds no protein of is an answer, and the next is asked', async () => {
+  let call = 0
+  vi.stubGlobal('fetch', () =>
+    Promise.resolve(
+      call++ === 0
+        ? new Response(
+            '<eFetchResult><ERROR> Error: CEFetchPApplication::proxy_stream(): Error: F a i l e d  t o  r e t r i e v e  s e q u e n c e :  A 0 A 8</ERROR></eFetchResult>',
+            { status: 400 },
+          )
+        : new Response(genpept(accessions.slice(100))),
+    ),
+  )
+  const { byAccession, failure } = await fetchProteinDomains(accessions)
+  expect(failure).toBeUndefined()
+  expect(byAccession.size).toBe(50)
+})
+
+test('any other 400 is a failure', async () => {
+  vi.stubGlobal('fetch', () =>
+    Promise.resolve(new Response('bad request', { status: 400 })),
+  )
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const { failure } = await fetchProteinDomains(accessions)
+  expect(String(failure)).toMatch(/400/)
+})
+
 test('an abort ends the fetch rather than counting as a failed batch', async () => {
   const controller = new AbortController()
   vi.stubGlobal('fetch', () => {
