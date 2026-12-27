@@ -232,6 +232,52 @@ const reverseTranscript = {
   ],
 }
 
+describe('a nucleotide alignment linked to a transcript', () => {
+  // two exons of four and two coding bases, on the forward strand
+  const split = {
+    refName: 'chr1',
+    strand: 1,
+    start: 100,
+    end: 210,
+    subfeatures: [
+      { type: 'CDS', start: 100, end: 104 },
+      { type: 'CDS', start: 200, end: 202 },
+    ],
+  }
+
+  function linked(msa: string, querySeqName: string) {
+    return stateModelFactory().create({
+      type: 'MsaView',
+      id: 'msaview1',
+      data: { msa },
+      connectedFeature: split,
+      querySeqName,
+    })
+  }
+
+  test('maps a column to one coding base', () => {
+    const model = linked('>human\nATGAAA\n>whale\nATG-AA', 'human')
+    expect(model.sequenceType).toBe('dna')
+    model.setMousePos(3)
+    expect(model.connectedHoverHighlights).toEqual([
+      { refName: 'chr1', start: 103, end: 104 },
+    ])
+    model.setMousePos(4)
+    expect(model.connectedHoverHighlights).toEqual([
+      { refName: 'chr1', start: 200, end: 201 },
+    ])
+  })
+
+  test('a protein alignment of the same transcript maps a column to a codon', () => {
+    const model = linked('>human\nMK\n>whale\nMK', 'human')
+    model.setMousePos(1)
+    expect(model.connectedHoverHighlights).toEqual([
+      { refName: 'chr1', start: 103, end: 104 },
+      { refName: 'chr1', start: 200, end: 202 },
+    ])
+  })
+})
+
 describe('connectedDomains', () => {
   function domainView() {
     const model = stateModelFactory().create({

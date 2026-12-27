@@ -43,6 +43,27 @@ Both directions have a coordinate-base conversion to get right:
 `src/MsaViewPanel/msaCoordToGenomeCoord.ts` converts MSA to genome, and
 `src/MsaViewPanel/genomeToMSA.ts` genome to MSA.
 
+### A coding-sequence alignment
+
+A nucleotide alignment whose query row is the transcript's coding sequence maps
+a column to one base. Position _n_ of the row is the _n_th base of the CDS rows
+joined in transcription order, the sequence a CDS FASTA holds.
+
+- The view reads the query row as a coding sequence when the alignment's letters
+  are nucleotides and the row holds more letters than the transcript has codons.
+  `queryRowUnit` is then `base`, and `residue` for every other alignment.
+- A hovered column lights its base on the genome and that base's residue on a
+  connected structure. A residue hovered on the structure lights the three
+  columns of its codon.
+- `querySeqOffset` counts bases for such a row.
+- A nucleotide row shorter than a third of the coding sequence is read as
+  residues, so trim a coding-sequence alignment by column and keep the whole
+  query row, or set `region`.
+
+F12 across mammals is the example: four cetaceans share a one-base deletion in
+codon 69, which a protein alignment shows as a frameshifted tail and a
+coding-sequence alignment shows as one gapped column.
+
 ## Clicking and hovering
 
 Clicking an MSA column navigates the connected genome view to the codon under

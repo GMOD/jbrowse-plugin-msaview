@@ -27,12 +27,14 @@ view an alignment you made.
 
 A connected alignment maps each column through the query row's residue to its
 codon, so a hover in the alignment lights the codon on the genome and the other
-way round. The mapping runs through the transcript's exon model,
-`connectedFeature`, ~1.5 kB of coordinates a person cannot type.
-`connectedTranscript` is its short form: a transcript id (`NM_000546.6`, version
-optional) that the view looks up in the connected genome view's open tracks once
-that view has loaded. The genome view has to be on the gene's locus with a gene
-track open, which is what a spec pinning its `id` already does.
+way round. An alignment of coding sequences maps each column to one base
+([linked views](linked-views.md#a-coding-sequence-alignment)). The mapping runs
+through the transcript's exon model, `connectedFeature`, ~1.5 kB of coordinates
+a person cannot type. `connectedTranscript` is its short form: a transcript id
+(`NM_000546.6`, version optional) that the view looks up in the connected genome
+view's open tracks once that view has loaded. The genome view has to be on the
+gene's locus with a gene track open, which is what a spec pinning its `id`
+already does.
 
 ```
 session=spec-{"views":[

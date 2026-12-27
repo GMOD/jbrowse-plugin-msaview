@@ -46,6 +46,10 @@ server hosting the files must send `Access-Control-Allow-Origin`.
 [Launching](launching.md) covers `highlights`, `region`, `columnTracks` and
 placement.
 
+An alignment of coding sequences connects the same way: name the row holding the
+transcript's CDS in `querySeqName`, and each column maps to one base
+([linked views](linked-views.md#a-coding-sequence-alignment)).
+
 ## A dataset for every gene
 
 A site can offer a set of alignments, one per gene or transcript, in the

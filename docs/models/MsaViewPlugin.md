@@ -338,6 +338,17 @@ lists. A notice does not end `showLoading`.
 notices: string[]
 ```
 
+#### getter: queryRowUnit
+
+what a position of the query row is. A protein alignment's row counts residues,
+so a column maps to a codon. A nucleotide alignment's row, when it is longer
+than the linked transcript's protein, is the coding sequence, so a column maps
+to one base
+
+```ts
+queryRowUnit: RowUnit
+```
+
 #### getter: report
 
 what the view resolved to, as plain JSON. See docs/launching.md
@@ -359,7 +370,8 @@ showLoading: boolean
 
 #### getter: transcriptMapping
 
-the linked transcript's genome mapping, or why it has none
+the linked transcript's genome mapping, counted in `queryRowUnit`, or why it has
+none
 
 ```ts
 transcriptMapping: { reason: string; } | { map: { g2p: Record<…>; p2g: Record<…>; p2gCodon: Record<number, number[]>; refName: string; strand: number; codingPositions: number[]; }; } | undefined
