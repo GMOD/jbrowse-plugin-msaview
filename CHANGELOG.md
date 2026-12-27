@@ -1,3 +1,9 @@
+## [6.5.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.4.2...v6.5.0) (2026-12-27)
+
+### Features
+
+- An alignment of coding sequences links to the genome base by base, so a column lights its base on the gene and that base's residue on a structure, where each column was read as a codon and landed three times too far along ([f36d5e4](https://github.com/GMOD/jbrowse-plugin-msaview/commit/f36d5e4f331c5b3e5e41ae6898f6886e23e244ff))
+
 ## [6.4.2](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.4.1...v6.4.2) (2026-12-27)
 
 ### Bug Fixes
