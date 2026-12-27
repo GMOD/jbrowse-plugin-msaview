@@ -474,6 +474,45 @@ describe('genomeToMSA', () => {
     expect(genomeToMSA({ model })).toBeUndefined()
   })
 
+  test('of a connected view showing two genomes, reads a hover on its own', () => {
+    const hg38 = { initialized: true, getCanonicalRefName: (r: string) => r }
+    const mm39 = { ...hg38 }
+    const assemblies: Record<string, unknown> = { hg38, GRCh38: hg38, mm39 }
+    const shared = {
+      connectedView: { initialized: true, assemblyNames: ['hg38', 'mm39'] },
+      querySeqName: 'QUERY',
+      querySeqOffset: 0,
+      rowSequence: () => 'MKVLTAEEK',
+      seqPosToVisibleCol: (_name: string, pos: number) => pos,
+      visibleColToSeqPos: (_name: string, col: number) => col,
+    }
+    const transcript = {
+      ...shared,
+      transcriptToMsaMap: { refName: 'chr1', g2p: { 1004: 7 } },
+    } as any
+    const maf = {
+      ...shared,
+      mafRegion: {
+        refName: 'chr1',
+        start: 1000,
+        end: 1010,
+        assemblyName: 'mm39',
+      },
+    } as any
+    const columns = (assemblyName: string) => {
+      mockGetSession.mockReturnValue({
+        assemblyManager: { get: (name: string) => assemblies[name] },
+        hovered: {
+          hoverPosition: { coord: 1005, refName: 'chr1', assemblyName },
+        },
+      } as any)
+      return [transcript, maf].map(model => genomeToMSA({ model }))
+    }
+    expect(columns('hg38')).toEqual([7, undefined])
+    expect(columns('GRCh38')).toEqual([7, undefined])
+    expect(columns('mm39')).toEqual([undefined, 4])
+  })
+
   test('returns undefined when neither mafRegion nor transcriptToMsaMap is set', () => {
     mockSession({
       hovered: {

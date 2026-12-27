@@ -121,7 +121,9 @@ export function transcriptPosToVisibleCol(
 export function isHoverInView(
   hovered: unknown,
   viewId: string,
-): hovered is { hoverPosition: { coord: number; refName: string } } {
+): hovered is {
+  hoverPosition: { coord: number; refName: string; assemblyName?: string }
+} {
   return (
     isRecord(hovered) &&
     !!hovered.hoverPosition &&
