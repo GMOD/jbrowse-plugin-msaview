@@ -14,6 +14,7 @@ const transcript: QueryOnGenome = {
   kind: 'transcript',
   map: {
     g2p,
+    p2gCodon: { 0: [109, 108, 107], 1: [106, 105, 104], 2: [103, 102, 101] },
     refName: 'chr12',
     codingPositions: Object.keys(g2p).map(Number),
   },

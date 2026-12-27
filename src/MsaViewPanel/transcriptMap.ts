@@ -124,19 +124,35 @@ function lowerBound(sorted: number[], value: number) {
   return lo
 }
 
+/**
+ * The transcript residues whose codons have a base in a genome range. A
+ * ribosome that slips back reads a base in two codons, and `g2p` keeps the
+ * later. A range holding all of one of them names that one alone, since the
+ * codon a structure publishes spans the other's base too.
+ */
 export function proteinPositionsInRange(
-  map: Pick<TranscriptMap, 'g2p' | 'codingPositions'>,
+  map: Pick<TranscriptMap, 'g2p' | 'p2gCodon' | 'codingPositions'>,
   start: number,
   end: number,
 ) {
   const positions = new Set<number>()
-  const { codingPositions, g2p } = map
+  const { codingPositions, g2p, p2gCodon } = map
+  const isWhole = (pos: number) =>
+    p2gCodon[pos]!.every(base => base >= start && base < end)
   for (
     let i = lowerBound(codingPositions, start);
     i < codingPositions.length && codingPositions[i]! < end;
     i++
   ) {
-    positions.add(g2p[codingPositions[i]!]!)
+    const base = codingPositions[i]!
+    const later = g2p[base]!
+    const readBy = p2gCodon[later - 1]?.includes(base)
+      ? [later - 1, later]
+      : [later]
+    const whole = readBy.filter(isWhole)
+    for (const pos of whole.length > 0 ? whole : readBy) {
+      positions.add(pos)
+    }
   }
   return positions
 }

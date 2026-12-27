@@ -38,6 +38,7 @@ function makeModel({ querySeqOffset = 0 }: { querySeqOffset?: number } = {}) {
     transcriptToMsaMap: {
       refName: 'chr1',
       g2p: Object.fromEntries([...Array(200).keys()].map(i => [i, i])),
+      p2gCodon: Object.fromEntries([...Array(200).keys()].map(i => [i, [i]])),
       codingPositions: [...Array(200).keys()],
     },
     highlightedColumns: undefined as number[] | undefined,

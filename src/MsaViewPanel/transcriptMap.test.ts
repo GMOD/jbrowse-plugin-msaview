@@ -140,4 +140,28 @@ describe('proteinPositionsInRange', () => {
     expect([...proteinPositionsInRange(reverse, 0, 3)]).toEqual([1])
     expect([...proteinPositionsInRange(reverse, 10_000, 10_003)]).toEqual([0])
   })
+
+  // SARS-CoV-2's ORF1ab, join(266..13468,13468..21555) of NC_045512.2: base
+  // 13468 ends N4401 and starts R4402. A structure publishes a hovered residue
+  // as its codon
+  describe('a codon beside a ribosomal slip', () => {
+    const orf1ab = mapped(
+      transcript({ subfeatures: [cds(265, 13_468), cds(13_467, 21_555)] }),
+    )
+
+    test('names its own residue alone', () => {
+      for (const pos of [4399, 4400, 4401, 4402]) {
+        const codon = orf1ab.p2gCodon[pos]!
+        expect([
+          ...proteinPositionsInRange(orf1ab, codon[0]!, codon[2]! + 1),
+        ]).toEqual([pos])
+      }
+    })
+
+    test('the base both read names both', () => {
+      expect([...proteinPositionsInRange(orf1ab, 13_467, 13_468)]).toEqual([
+        4400, 4401,
+      ])
+    })
+  })
 })
