@@ -1,3 +1,11 @@
+## [6.4.2](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.4.1...v6.4.2) (2026-12-27)
+
+### Bug Fixes
+
+- In a connected view showing two genomes, a hover on the other one's chromosome of the same name lights no column, where it lit the one its coordinate falls on in the alignment's own genome ([ed75da9](https://github.com/GMOD/jbrowse-plugin-msaview/commit/ed75da9c0cc850d13d8cd955bf0386f34d6d386f))
+- A structure's residue beside a ribosomal slip lights its own column alone, where SARS-CoV-2's N4401 lit R4402's too, and a highlight on the base both read lights both ([dfd2180](https://github.com/GMOD/jbrowse-plugin-msaview/commit/dfd2180fc3dc7b8eac78d1a1e47b3b79f205af38))
+- A clicked residue stays the clicked one when columns are hidden or rows move, where its pin and codon band passed to another residue, through react-msaview 13.6.6 ([514ebee](https://github.com/GMOD/jbrowse-plugin-msaview/commit/514ebeeeca3c3966fecf1298c6ddf23f6d40fd8a))
+
 ## [6.4.1](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.4.0...v6.4.1) (2026-12-26)
 
 ### Bug Fixes
