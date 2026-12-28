@@ -9,8 +9,8 @@ importers:
   .:
     dependencies:
       '@gmod/bgzf-filehandle':
-        specifier: ^6.8.5
-        version: 6.8.5
+        specifier: ^6.8.7
+        version: 6.8.7
       g2p_mapper:
         specifier: ^2.3.1
         version: 2.3.1
@@ -442,8 +442,11 @@ packages:
   '@floating-ui/utils@0.2.12':
     resolution: {integrity: sha512-HpCo8tmWzLVad5s2d19EhAz5zqrrQ6s69qd6moPMQvkOuSwDT1YgRfWSVuc4ennqrgv3OHppiOGMQ7oC13yIww==}
 
-  '@gmod/bgzf-filehandle@6.8.5':
-    resolution: {integrity: sha512-kVM/7/OSMkUba9PEokm7kZ3jZqXxZdtYNFjZe6S2a48Xpci7SL74dTBwyFAYCoLm5/ynd8Pr9S2Ycy7Fbvjs2A==}
+  '@gmod/bgzf-filehandle@6.8.6':
+    resolution: {integrity: sha512-/J1+ScgMOaPr3U/pYiS0Z5o48hvaIMJLnojT3AOBQNxkOj2IILece4n3wuRxqB7CmuX2AT2pBCCROKC8KuLHQQ==}
+
+  '@gmod/bgzf-filehandle@6.8.7':
+    resolution: {integrity: sha512-qcBRHr/YYBD/5YTIef80dxI98e8S9V7OrnRHcLxUrB0owPoL7nUakNmUsOhMXm+TmPg3WcTmjP1+D2qTCM9kbQ==}
 
   '@gmod/newick@1.1.0':
     resolution: {integrity: sha512-sqJ9AwgLqCKvmwufTNf9GhmGcxrDv8Mp7boCj390J40gSQkdAF9yyFteL/bcGWUxTJfGQXH928ezMyW/KHOuFQ==}
@@ -1612,9 +1615,6 @@ packages:
   g2p_mapper@2.3.1:
     resolution: {integrity: sha512-98h9iBRszDWUhTLVARBMZpJFrkmSZEvuL5jgTLHqXx8alnCzmTaoo5ptc7qRq89ppGYRDgGSGYOqSEb7rCPMvA==}
 
-  generic-filehandle2@2.5.1:
-    resolution: {integrity: sha512-+0F0k0xH4erZEB3xOVBdrlJi0hyURYb/CygF8QyqAjLsitmoZYl86pMfTZ91/w2Z1CPK610mBy93bxyiby1CHA==}
-
   generic-filehandle2@2.7.1:
     resolution: {integrity: sha512-hz3T5fzPiZy3geYrGVqeEo17USv+dGmz8uore4PvsLnm/xDZos/RTYZqy1URirdyn0feto8HrV1xt/7ODrmmhQ==}
 
@@ -2775,9 +2775,14 @@ snapshots:
 
   '@floating-ui/utils@0.2.12': {}
 
-  '@gmod/bgzf-filehandle@6.8.5':
+  '@gmod/bgzf-filehandle@6.8.6':
     dependencies:
-      generic-filehandle2: 2.5.1
+      generic-filehandle2: 2.7.1
+      pako-esm2: 2.0.2
+
+  '@gmod/bgzf-filehandle@6.8.7':
+    dependencies:
+      generic-filehandle2: 2.7.1
       pako-esm2: 2.0.2
 
   '@gmod/newick@1.1.0': {}
@@ -2807,7 +2812,7 @@ snapshots:
       '@emotion/serialize': 1.3.3
       '@emotion/utils': 1.4.2
       '@floating-ui/react': 0.27.20(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@gmod/bgzf-filehandle': 6.8.5
+      '@gmod/bgzf-filehandle': 6.8.6
       '@gmod/range-cache-filehandle': 2.1.1
       '@gmod/shared-read-cache': 2.1.0
       '@gmod/vcf': 7.4.0
@@ -3720,8 +3725,6 @@ snapshots:
   function-bind@1.1.2: {}
 
   g2p_mapper@2.3.1: {}
-
-  generic-filehandle2@2.5.1: {}
 
   generic-filehandle2@2.7.1: {}
 

@@ -9,7 +9,7 @@ minimumReleaseAgeExclude:
   - msa-parsers
   - msa-coordinates
   - '@gmod/newick@1.0.3'
-  - '@gmod/bgzf-filehandle@6.8.4'
+  - '@gmod/bgzf-filehandle@6.8.4 || 6.8.7'
   - '@jbrowse/add-track-core@5.0.0-beta.19'
   - '@jbrowse/cigar-utils@5.0.0-beta.19'
   - '@jbrowse/core@5.0.0-beta.19'
