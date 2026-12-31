@@ -27,12 +27,16 @@ export function getJBrowseVersion() {
   return JBROWSE_VERSION
 }
 
+// SKIP_BUILD=1 tests the dist/ already there: each suite builds in place, so two
+// runs in one checkout need it, with a JBROWSE_PORT and TEST_JBROWSE_VERSION each
 export function buildPlugin() {
-  execSync('pnpm build', {
-    cwd: process.cwd(),
-    stdio: 'inherit',
-    timeout: 60_000,
-  })
+  if (process.env.SKIP_BUILD !== '1') {
+    execSync('pnpm build', {
+      cwd: process.cwd(),
+      stdio: 'inherit',
+      timeout: 60_000,
+    })
+  }
 }
 
 export function setupJBrowse() {

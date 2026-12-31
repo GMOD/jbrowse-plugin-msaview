@@ -8,6 +8,10 @@
       "description": "hardcoded view type",
       "const": "MsaView"
     },
+    "id": {
+      "description": "id of view, randomly generated if not provided",
+      "type": "string"
+    },
     "displayName": {
       "description": "displayName is displayed in the header of the view, or assembly names\nbeing used if none is specified",
       "type": "string"
@@ -42,10 +46,6 @@
       "description": "the whole tree drawn small above the tree panel, with the focused\nsubtree boxed: `show` draws it, and `height` is its band's height in\npx. A click on it focuses the subtree under the pointer",
       "$ref": "#/$defs/Overview"
     },
-    "id": {
-      "description": "id of view, randomly generated if not provided",
-      "type": "string"
-    },
     "showDomains": {
       "type": "boolean",
       "default": true
@@ -66,6 +66,11 @@
     "allowedGappyness": {
       "type": "number",
       "default": 100
+    },
+    "embeddedMode": {
+      "description": "react-msaview draws its short toolbar of icons, since a JBrowse view\nshares its row with other panels. A session spec sets it false for\nthe labeled toolbar.",
+      "type": "boolean",
+      "default": true
     },
     "scrollZoom": {
       "description": "what a plain mouse wheel does without ctrl held: `false` scrolls,\nand an axis, `both`, `horizontal` or `vertical`, zooms the cell\ndimensions it names, which ctrl+wheel then zooms too",
@@ -742,11 +747,6 @@
     "mafRegion": {
       "description": "the genome bases a MAF query row spans; columns map to them base for\nbase, in place of a transcript",
       "$ref": "#/$defs/MafRegion"
-    },
-    "embeddedMode": {
-      "description": "react-msaview draws its short toolbar of icons, since a JBrowse view\nshares its row with other panels. A session spec sets it false for\nthe labeled toolbar.",
-      "type": "boolean",
-      "default": true
     },
     "domainsOnGenome": {
       "description": "a launch asking for the domains on the genome: once the connected\nview and the query row's domains are both there, the view adds the\ndomain track and clears this",

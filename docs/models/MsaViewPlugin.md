@@ -374,13 +374,13 @@ the linked transcript's genome mapping, counted in `queryRowUnit`, or why it has
 none
 
 ```ts
-transcriptMapping: { reason: string; } | { map: { g2p: Record<…>; p2g: Record<…>; p2gCodon: Record<number, number[]>; refName: string; strand: number; codingPositions: number[]; }; } | undefined
+transcriptMapping: { reason: string; } | { map: { g2p: Record<…>; p2g: Record<…>; p2gCodon: Record<number, number[]>; refName: string; strand: -1 | 1; codingPositions: number[]; }; } | undefined
 ```
 
 #### getter: transcriptToMsaMap
 
 ```ts
-transcriptToMsaMap: { g2p: Record<number, number>; p2g: Record<number, number>; p2gCodon: Record<number, number[]>; refName: string; strand: number; codingPositions: number[]; } | undefined
+transcriptToMsaMap: { g2p: Record<number, number>; p2g: Record<number, number>; p2gCodon: Record<number, number[]>; refName: string; strand: -1 | 1; codingPositions: number[]; } | undefined
 ```
 
 #### getter: unsavedDocuments

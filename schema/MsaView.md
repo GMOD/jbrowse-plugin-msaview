@@ -18,6 +18,7 @@ comment. A type name refers to a section under Types.
 ## Members
 
 - `type` (required): `"MsaView"` — hardcoded view type
+- `id`: `string` — id of view, randomly generated if not provided
 - `displayName`: `string` — displayName is displayed in the header of the view,
   or assembly names being used if none is specified
 - `minimized`: `boolean` — collapse the view to its header bar and keep it in
@@ -42,7 +43,6 @@ comment. A type name refers to a section under Types.
 - `overview`: `Overview` — the whole tree drawn small above the tree panel, with
   the focused subtree boxed: `show` draws it, and `height` is its band's height
   in px. A click on it focuses the subtree under the pointer
-- `id`: `string` — id of view, randomly generated if not provided
 - `showDomains`: `boolean`, default `true`
 - `legend`: `Legend` — the key floating over the top-right of the alignment,
   which lists every scale's sections: `show: false` collapses it to its button,
@@ -52,6 +52,9 @@ comment. A type name refers to a section under Types.
   `selection`, the way `hideGaps` hides the gappy ones. Without a selection
   every column shows.
 - `allowedGappyness`: `number`, default `100`
+- `embeddedMode`: `boolean`, default `true` — react-msaview draws its short
+  toolbar of icons, since a JBrowse view shares its row with other panels. A
+  session spec sets it false for the labeled toolbar.
 - `scrollZoom`: `"both" | "horizontal" | "vertical" | false`, default `false` —
   what a plain mouse wheel does without ctrl held: `false` scrolls, and an axis,
   `both`, `horizontal` or `vertical`, zooms the cell dimensions it names, which
@@ -228,9 +231,6 @@ comment. A type name refers to a section under Types.
   already produced this view's alignment.
 - `mafRegion`: `MafRegion` — the genome bases a MAF query row spans; columns map
   to them base for base, in place of a transcript
-- `embeddedMode`: `boolean`, default `true` — react-msaview draws its short
-  toolbar of icons, since a JBrowse view shares its row with other panels. A
-  session spec sets it false for the labeled toolbar.
 - `domainsOnGenome`: `boolean`, default `false` — a launch asking for the
   domains on the genome: once the connected view and the query row's domains are
   both there, the view adds the domain track and clears this

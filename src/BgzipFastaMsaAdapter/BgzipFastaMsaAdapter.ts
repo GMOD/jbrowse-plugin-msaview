@@ -20,17 +20,12 @@ export default class BgzipFastaMsaAdapter extends BaseAdapter {
   bgzf: BgzfFilehandle | undefined
 
   async configurePre() {
-    const getSubAdapter = this.getSubAdapter
-    if (getSubAdapter) {
-      const adapter = await getSubAdapter({
-        ...readConfObject(this.config),
-        type: 'BgzipFastaAdapter',
-      })
+    const adapter = await this.getSubAdapter({
+      ...readConfObject(this.config),
+      type: 'BgzipFastaAdapter',
+    })
 
-      return adapter.dataAdapter as BaseFeatureDataAdapter
-    } else {
-      throw new Error('no get subadapter')
-    }
+    return adapter.dataAdapter as BaseFeatureDataAdapter
   }
   configure() {
     this.configureP ??= this.configurePre().catch((e: unknown) => {

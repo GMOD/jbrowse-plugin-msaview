@@ -74,6 +74,11 @@ const STANDARD_CODON_TABLE: Record<string, string> = {
   GGT: 'G',
 }
 
+// core also lists a start written with IUPAC codes, such as ATR
+function spelledOut(starts: string[]) {
+  return starts.filter(codon => /^[ACGT]{3}$/.test(codon)).toSorted()
+}
+
 describe('genetic codes', () => {
   it('table 1 is the standard code', () => {
     const { codonTable } = getGeneticCode(1)
@@ -96,7 +101,7 @@ describe('genetic codes', () => {
     expect(codonTable.ATA).toBe('M')
     expect(codonTable.AGA).toBe('*')
     expect(codonTable.AGG).toBe('*')
-    expect(starts).toEqual(['ATT', 'ATC', 'ATA', 'ATG', 'GTG'])
+    expect(spelledOut(starts)).toEqual(['ATA', 'ATC', 'ATG', 'ATT', 'GTG'])
     expect(getGeneticCode(1).codonTable.TGA).toBe('*')
     expect(getGeneticCode(1).codonTable.ATA).toBe('I')
   })
@@ -107,8 +112,16 @@ describe('genetic codes', () => {
   it('bacterial (11) shares table 1 codons but adds start codons', () => {
     const { codonTable, starts } = getGeneticCode(11)
     expect(codonTable).toEqual(getGeneticCode(1).codonTable)
-    expect(starts).toEqual(['TTG', 'CTG', 'ATT', 'ATC', 'ATA', 'ATG', 'GTG'])
-    expect(getGeneticCode(1).starts).toEqual(['TTG', 'CTG', 'ATG'])
+    expect(spelledOut(starts)).toEqual([
+      'ATA',
+      'ATC',
+      'ATG',
+      'ATT',
+      'CTG',
+      'GTG',
+      'TTG',
+    ])
+    expect(spelledOut(getGeneticCode(1).starts)).toEqual(['ATG', 'CTG', 'TTG'])
   })
 
   it('falls back to the standard code for an unknown table', () => {
@@ -172,17 +185,25 @@ describe('translateTranscript', () => {
   })
 
   it('offsets by the phase of the first CDS', () => {
-    // phase 1 skips one base and marks the partial leading codon with '&'
+    // phase 1 skips one base and marks the partial leading codon with '&'; the
+    // two bases left at the end decide no residue
     expect(protein(seq, transcript([{ start: 0, end: 12, phase: 1 }]))).toBe(
-      '&WLD&',
+      '&WLD',
     )
     expect(
       protein('GCTGCTGTAA', transcript([{ start: 0, end: 10, phase: 1 }])),
     ).toBe('&LL*')
   })
 
-  it('marks an unknown or partial codon with &', () => {
-    expect(protein(seq, transcript([{ start: 0, end: 5 }]))).toBe('M&')
+  it('reads a codon the CDS ends inside where its bases decide a residue', () => {
+    expect(protein(seq, transcript([{ start: 0, end: 5 }]))).toBe('MA')
+    expect(protein(seq, transcript([{ start: 0, end: 4 }]))).toBe('M')
+  })
+
+  it('marks a codon that names no one residue with X', () => {
+    expect(protein('ATGATNGCTTAA', transcript([{ start: 0, end: 12 }]))).toBe(
+      'MXA*',
+    )
   })
 
   it('is undefined for a transcript with no CDS', () => {
