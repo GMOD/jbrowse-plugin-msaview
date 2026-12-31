@@ -28,7 +28,7 @@ genome connection.
 | ----------------------- | --------------------------------------------------------------------- |
 | `pnpm lint`             | oxlint with type information                                          |
 | `pnpm test`             | Unit tests plus the e2e suite on a freshly fetched nightly JBrowse    |
-| `pnpm host-compat`      | Boots `dist/` on hosted JBrowse `main`                                |
+| `pnpm host-compat`      | Boots `dist/` on the oldest supported host, the newest and `main`     |
 | `pnpm check-host-floor` | Builds against what JBrowse v5.0.0-beta.18 serves to plugins          |
 | `pnpm autogen --check`  | `schema/` and `docs/models/` match the model's types and doc comments |
 
