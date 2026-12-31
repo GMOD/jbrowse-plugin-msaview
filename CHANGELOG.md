@@ -1,3 +1,20 @@
+## [6.5.1](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.5.0...v6.5.1) (2026-12-31)
+
+### Chores
+
+- Take @gmod/bgzf-filehandle 6.8.7 ([ef7f7e8](https://github.com/GMOD/jbrowse-plugin-msaview/commit/ef7f7e88b4c63641b10016b8896ac7692dfdec60))
+- JBrowse 5.0.0-rc.4 and mobx-state-tree 7, and the unit tests run in parallel ([7042113](https://github.com/GMOD/jbrowse-plugin-msaview/commit/70421139c40ee712abd753206b34af892e536e58))
+- Take @jbrowse/autogen 2.0.3, which reads an overridden member's default from the later model ([94bad63](https://github.com/GMOD/jbrowse-plugin-msaview/commit/94bad6366c6a12c0c1fceb49862770b98810d00f))
+
+### Documentation
+
+- Host-compat boots three hosts ([c16233e](https://github.com/GMOD/jbrowse-plugin-msaview/commit/c16233e57f151ad52850ef6c95fcab54a9991277))
+
+### Tests
+
+- The boot check runs on the oldest supported host, rc.4 and main, where it ran on main alone ([056c68c](https://github.com/GMOD/jbrowse-plugin-msaview/commit/056c68ca82197663e638c4b7baa710bc3afbaa4a))
+- The domain contract opens protein3d's current color grammar, where 5.0 stopped reading the one it wrote and every run since tested nothing ([75e9d2e](https://github.com/GMOD/jbrowse-plugin-msaview/commit/75e9d2e58878524035096e76b21fe79d484b1919))
+
 ## [6.5.0](https://github.com/GMOD/jbrowse-plugin-msaview/compare/v6.4.2...v6.5.0) (2026-12-27)
 
 ### Features
