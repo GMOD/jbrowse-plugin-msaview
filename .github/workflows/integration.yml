@@ -56,15 +56,15 @@ jobs:
           path: dist/
 
   # Boots the CANDIDATE build on hosted JBrowse against a config that actually
-  # names this plugin. The ESM build needs JBrowse 5, so until 5.0.0 is
-  # released the hosted `main` is the only host it gates on. The `test` job below runs on a `jbrowse create`
-  # install -- the host we develop on -- so it cannot see the failures that only
-  # exist on hosts already in the wild, which is where the damage lands: the
+  # names this plugin, on the oldest supported release, the newest and `main`.
+  # The `test` job below runs on a `jbrowse create` install -- the host we
+  # develop on -- so it cannot see the failures that only exist on hosts already
+  # in the wild, which is where the damage lands: the
   # store serves `latest/` no-cache, so a publish reaches configs shipped months
   # ago with no staging step. See the script header for the two outages that got
   # through tsc, lint, and a url check.
   host-compat:
-    name: Host compat (candidate build on hosted main)
+    name: Host compat (candidate build on hosted releases)
     needs: build-and-lint
     runs-on: ubuntu-latest
     steps:
@@ -85,7 +85,7 @@ jobs:
           path: dist/
       - name: Install Puppeteer browsers
         run: npx puppeteer browsers install chrome
-      - name: Boot the built bundle on hosted main
+      - name: Boot the built bundle on hosted releases
         run: pnpm host-compat --json host-compat.json
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()

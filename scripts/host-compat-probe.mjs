@@ -31,11 +31,12 @@ import { parseArgs } from 'node:util'
 
 import puppeteer from 'puppeteer'
 
+import { OLDEST_SUPPORTED_HOST } from './hostFloor.mjs'
 import { candidateServer } from './serveCandidate.mjs'
 
-// The ESM build needs JBrowse 5, and `main` is the only hosted 5.x build until
-// 5.0.0 is released. v4 hosts load the frozen 3.10.0 UMD from pinned urls.
-const DEFAULT_VERSIONS = ['main']
+// The oldest and newest JBrowse 5 releases, and what the next one will be. v4
+// hosts load the frozen 3.10.0 UMD from pinned urls.
+const DEFAULT_VERSIONS = [OLDEST_SUPPORTED_HOST, 'v5.0.0-rc.4', 'main']
 
 // A real shipped config that names this plugin, rather than a fixture: the point
 // is to reproduce what a user's url actually loads. It names the plugin by
@@ -58,9 +59,11 @@ if (!values.bundle) {
 }
 const versions = values.versions?.split(',') ?? DEFAULT_VERSIONS
 const timeout = Number(values.timeout)
-const serveCandidate = candidateServer(values.bundle)
 
 async function probeOne(browser, version) {
+  // a server of its own, since the hosts boot together and each has to have
+  // asked for the candidate itself
+  const serveCandidate = candidateServer(values.bundle)
   const page = await browser.newPage()
   await serveCandidate(page)
   const consoleErrors = []
@@ -74,7 +77,6 @@ async function probeOne(browser, version) {
   })
 
   const result = { version, consoleErrors }
-  const entryRequestsBefore = serveCandidate.entryRequests
   try {
     const url = `https://jbrowse.org/code/jb2/${version}/?config=${encodeURIComponent(CONFIG)}`
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60_000 })
@@ -106,7 +108,7 @@ async function probeOne(browser, version) {
         ),
       PLUGIN_CLASS_NAME,
     )
-    result.candidateServed = serveCandidate.entryRequests > entryRequestsBefore
+    result.candidateServed = serveCandidate.entryRequests > 0
   } catch (e) {
     result.threw = String(e).slice(0, 300)
   }
@@ -139,12 +141,10 @@ console.log(
     `hosts: ${versions.join(', ')}\n`,
 )
 
-const results = []
-for (const version of versions) {
-  const r = await probeOne(browser, version)
-  results.push(r)
+const results = await Promise.all(versions.map(v => probeOne(browser, v)))
+for (const r of results) {
   const bad = failure(r)
-  console.log(`${version.padEnd(10)} ${bad ?? 'ok'}`)
+  console.log(`${r.version.padEnd(16)} ${bad ?? 'ok'}`)
   if (bad) {
     for (const e of [...new Set(r.consoleErrors)].slice(0, 4)) {
       console.log(`           · ${e}`)

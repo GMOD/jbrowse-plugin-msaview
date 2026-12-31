@@ -10,9 +10,9 @@ bundles, after the fact.
 3.10.0 was the last UMD build. Later releases are ESM-only for JBrowse 5: the
 plugin store lists them under `>=5.0.0`, and the jb2hubs configs carry
 `storePlugin: "MsaView"` beside a url pinned to the 3.10.0 UMD, so a v5 host
-resolves this build and a v4 host never sees it. Until 5.0.0 is released, hosted
-`main` and the nightly zip are the only hosts, and `pnpm host-compat` and the
-e2e run there.
+resolves this build and a v4 host never sees it. `pnpm host-compat` boots it on
+the oldest supported release, the newest and hosted `main`; the e2e runs on the
+nightly zip.
 
 ## Host imports
 
@@ -20,8 +20,8 @@ Host imports go through core's `hostShim` (`scripts/buildOptions.mjs`), which
 binds each re-exported specifier to `JBrowseExports` and fails the build on a
 name the installed core does not serve. A host lacking a name at runtime gets a
 function that throws naming it. `pnpm check-host-floor` builds against what the
-`FLOOR` in `scripts/check-host-floor.mjs` serves, the oldest host supported, and
-runs in CI and from `preversion`; raising `FLOOR` drops every host below it.
+`OLDEST_SUPPORTED_HOST` in `scripts/hostFloor.mjs` serves, and runs in CI and
+from `preversion`; raising it drops every host below it.
 
 What the shim exists to catch:
 
