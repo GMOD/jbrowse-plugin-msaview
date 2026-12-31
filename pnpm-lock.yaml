@@ -25,8 +25,8 @@ importers:
         specifier: ^11.14.1
         version: 11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.4)(react@19.3.1)(supports-color@7.2.0)
       '@jbrowse/autogen':
-        specifier: ^2.0.2
-        version: 2.0.2
+        specifier: ^2.0.3
+        version: 2.0.3
       '@jbrowse/core':
         specifier: 5.0.0-rc.4
         version: 5.0.0-rc.4(@emotion/styled@11.14.1(@emotion/react@11.14.0(@types/react@19.3.4)(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.4)(react@19.3.1)(supports-color@7.2.0))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@7.2.0)
@@ -445,8 +445,8 @@ packages:
   '@jbrowse/add-track-core@5.0.0-rc.4':
     resolution: {integrity: sha512-u4xZD66MXKU8j4VEZxvg8gne4M8EF2BsdfYSXrywSfos2C9oyJIBHEcgpwyM6KtAQM/SsKNkPcEaQCIbs9pHIg==}
 
-  '@jbrowse/autogen@2.0.2':
-    resolution: {integrity: sha512-WV8ezwDJuoo4uGpCsw5NwljBfS6m5keOmAibxuPE54vwBvwq4zdqvPiO9lsxAURb4WsWAMDjCN7kHG5RPT22AQ==}
+  '@jbrowse/autogen@2.0.3':
+    resolution: {integrity: sha512-ln9zU866/ZaOGQx1y8+HW+4IIqi8zM65QFduGiEvn/OikcS1ABSNyMKIIVGNpczpRC42I+D++jGY3S3CCv3yPg==}
     engines: {node: '>=22.15.0'}
 
   '@jbrowse/cigar-utils@5.0.0-rc.4':
@@ -2740,7 +2740,7 @@ snapshots:
 
   '@jbrowse/add-track-core@5.0.0-rc.4': {}
 
-  '@jbrowse/autogen@2.0.2':
+  '@jbrowse/autogen@2.0.3':
     dependencies:
       typescript: 7.1.2
 

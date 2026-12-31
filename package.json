@@ -54,7 +54,7 @@
   "devDependencies": {
     "@emotion/react": "^11.14.0",
     "@emotion/styled": "^11.14.1",
-    "@jbrowse/autogen": "^2.0.2",
+    "@jbrowse/autogen": "^2.0.3",
     "@jbrowse/core": "5.0.0-rc.4",
     "@jbrowse/display-kit": "5.0.0-rc.4",
     "@jbrowse/mobx-state-tree": "^7.0.2",
